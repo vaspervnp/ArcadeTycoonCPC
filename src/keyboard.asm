@@ -27,6 +27,16 @@ ACT2_REPAIR     equ %00100000       ; R: repair the machine under the cursor
 ACT2_PRICE_DN   equ %01000000       ; , : token price -5
 ACT2_PRICE_UP   equ %10000000       ; . : token price +5
 
+; third action byte
+ACT3_VIEW       equ %00000001       ; V: look at the other floor
+ACT3_DIG        equ %00000010       ; U: dig the basement
+ACT3_ELEC       equ %00000100       ; E: hire / fire the electrician
+ACT3_GUARD      equ %00001000       ; G: hire / fire the guard
+ACT3_LOOKOUT    equ %00010000       ; T: hire / fire the lookout
+ACT3_FRAPPE     equ %00100000       ; F: order frappe
+ACT3_B          equ %01000000       ; B: order bougatsa / pay a fakelaki
+ACT3_HIDE       equ %10000000       ; H: hide the machines (raid)
+
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
 REPEAT_RATE     equ 3
 
@@ -92,15 +102,28 @@ key_table:
         db 6,%00000100, 1,ACT2_REPAIR   ; R
         db 4,%10000000, 1,ACT2_PRICE_DN ; ,
         db 3,%10000000, 1,ACT2_PRICE_UP ; .
+        db 6,%10000000, 2,ACT3_VIEW     ; V
+        db 5,%00000100, 2,ACT3_DIG      ; U
+        db 7,%00000100, 2,ACT3_ELEC     ; E
+        db 6,%00010000, 2,ACT3_GUARD    ; G
+        db 6,%00001000, 2,ACT3_LOOKOUT  ; T
+        db 6,%00100000, 2,ACT3_FRAPPE   ; F
+        db 6,%01000000, 2,ACT3_B        ; B
+        db 5,%00010000, 2,ACT3_HIDE     ; H
         db #FF
 
 ; -----------------------------------------------------------------------------
-; input_update -- scan, map, edge-detect. Results in act_edge / act2_edge
-; (newly pressed this iteration; held directions auto-repeat).
+; input_update -- scan, map, edge-detect. Results in act_edge / act2_edge /
+; act3_edge (newly pressed this pass; held directions auto-repeat).
+; act_prev/act2_prev/act3_prev and act_edge/act2_edge/act3_edge are laid out
+; as two 3-byte arrays (see vars.asm).
 ; -----------------------------------------------------------------------------
 input_update:
         call kbd_scan
-        ld bc,0                         ; B = actions, C = actions2
+        xor a
+        ld (act_now),a
+        ld (act_now+1),a
+        ld (act_now+2),a
         ld hl,key_table
 .key:   ld a,(hl)
         cp #FF
@@ -118,35 +141,36 @@ input_update:
         ld e,(hl)                       ; which byte
         inc hl
         jr z,.skip
-        ld a,e
-        or a
+        push hl
         ld a,(hl)
-        jr nz,.second
-        or b
-        ld b,a
-        jr .skip
-.second:
-        or c
-        ld c,a
+        ld hl,act_now
+        add hl,de
+        or (hl)
+        ld (hl),a
+        pop hl
 .skip:  inc hl
         jr .key
 
 .mapped:
-        ; edges for byte 2
-        ld a,(act2_prev)
+        ld hl,act_now                   ; edge = now AND NOT prev; prev = now
+        ld de,act_prev
+        ld bc,act_edge
+        ld a,3
+.e:     push af
+        ld a,(de)
         cpl
-        and c
-        ld (act2_edge),a
-        ld a,c
-        ld (act2_prev),a
-        ; edges for byte 1
-        ld a,(act_prev)
-        cpl
-        and b
-        ld (act_edge),a
-        ld a,b
-        ld (act_prev),a
-        ; auto-repeat for held directions
+        and (hl)
+        ld (bc),a
+        ld a,(hl)
+        ld (de),a
+        inc hl
+        inc de
+        inc bc
+        pop af
+        dec a
+        jr nz,.e
+
+        ld a,(act_now)                  ; auto-repeat for held directions
         and ACT_DIRS
         ret z
         ld c,a

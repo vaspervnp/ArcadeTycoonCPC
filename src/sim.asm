@@ -1,10 +1,17 @@
 ; =============================================================================
-; sim.asm -- the shop open for a month, and the month report
+; sim.asm -- the shop open for a month, police raids, and the month report
 ;
 ; One open session is one month: DAYS game days of DAY_FRAMES frames each
 ; (about 90 s, or a quarter of that with fast forward). At the end the doors
 ; close, the last customers leave and the report is shown on a full Mode 1
 ; page. 240 sessions take you from January 1982 to the 2002 ban.
+;
+; Police: every gambling play (and every kid caught downstairs) raises the
+; heat; it cools a little each day. Once a day a hot shop may be raided.
+; A raid starts with an alert - long with a lookout on the street, a moment
+; without - while the border flashes: H hides the machines (the basement is
+; shut for the rest of the month), B pays a fakelaki. If the police get in,
+; it is a big fine, the gambling machines are taken and the shop closes.
 ; =============================================================================
 
 PH_PREP         equ 0
@@ -17,27 +24,48 @@ MAX_TICKS       equ 8               ; per main-loop pass (slow frames catch up)
 
 ; monthly costs (1982 drachmas). Milestone 6 adds inflation.
 RENT            equ 30000
-DEI_PER_MACHINE equ 3000
+RENT_BASEMENT   equ 10000
+DEI_PER_ITEM    equ 3000
 WAGE_CASHIER    equ 25000
+WAGE_ELEC       equ 30000
+WAGE_GUARD      equ 28000
+WAGE_LOOKOUT    equ 15000
+
+; police
+HEAT_DECAY      equ 4               ; per day
+RAID_HEAT       equ 80              ; no raids below this
+ALERT_LOOKOUT   equ 300             ; frames of warning with a lookout
+ALERT_NONE      equ 75              ; ... and without
+BRIBE           equ 100000
+FINE            equ 250000
 
 ; frames between arrivals, by number of working machines (0..8+)
 spawn_gap:
         db 255, 140, 110, 90, 75, 65, 58, 52, 48
 
 ; -----------------------------------------------------------------------------
-; count_machines -- A = cabinets in the shop, C = how many of them work
+; count_machines -- A = items in the shop (they all pay electricity),
+; C = machines that work, B = all machines (kantinas not counted in B/C)
 ; -----------------------------------------------------------------------------
 count_machines:
         ld hl,obj_map
         ld de,cond_map
         ld bc,0
-        ld a,ROOM_W*ROOM_H
+        xor a
+        ld (cm_items),a
+        ld a,WORLD
 .l:     push af
         ld a,(hl)
-        or a
+        call obj_item
+        jr c,.n
+        push hl
+        ld hl,cm_items
+        inc (hl)
+        ld hl,item_kind
+        call item_byte
+        pop hl
+        cp IK_KANTINA
         jr z,.n
-        cp OBJ_CABINET_MAX+1
-        jr nc,.n
         inc b
         ld a,(de)
         or a
@@ -48,7 +76,7 @@ count_machines:
         pop af
         dec a
         jr nz,.l
-        ld a,b
+        ld a,(cm_items)
         ret
 
 ; -----------------------------------------------------------------------------
@@ -62,6 +90,7 @@ sim_open:
         jp z,set_msg
         call build_walk
         call cust_reset
+        call elec_start
         ld a,1
         ld (day),a
         ld a,DAY_FRAMES
@@ -72,6 +101,10 @@ sim_open:
         ld (closing),a
         ld (go_report),a
         ld (fast),a
+        ld (bsmt_closed),a
+        ld (alarm),a
+        ld hl,0
+        ld (alert),hl
         ld a,PH_OPEN
         ld (phase),a
         ld a,(frame_count)
@@ -93,6 +126,9 @@ sim_run:
         jr c,.n
         ld a,MAX_TICKS
 .n:     ld b,a
+        push bc
+        call alert_frames               ; the police count real time
+        pop bc
         ld a,(fast)
         or a
         jr z,.go
@@ -125,6 +161,7 @@ sim_tick:
         add ix,de
         pop bc
         djnz .c
+        call elec_update
 
         ld a,(closing)                  ; after closing: report once empty
         or a
@@ -142,17 +179,168 @@ sim_tick:
         ld (hl),DAY_FRAMES
         ld a,3
         ld (hud_dirty),a
+        call new_day
         ld hl,day
         ld a,(hl)
         cp DAYS
-        jr nc,.close
+        jr nc,close_shop
         inc (hl)
         ret
-.close: ld a,1
+
+close_shop:
+        ld a,1
         ld (closing),a
         call cust_all_leave
         ld a,STR_MSG_CLOSING
         jp set_msg
+
+; new_day -- the heat cools; a hot shop may get a visit
+new_day:
+        ld hl,heat
+        ld a,(hl)
+        sub HEAT_DECAY
+        jr nc,.c
+        xor a
+.c:     ld (hl),a
+        ld a,(alarm)
+        or a
+        ret nz
+        ld a,(basement)
+        or a
+        ret z
+        ld a,(bsmt_closed)
+        or a
+        ret nz
+        ld a,(heat)
+        cp RAID_HEAT
+        ret c
+        sub RAID_HEAT-16                ; chance (heat - 64) / 256 a day
+        ld b,a
+        call rand
+        cp b
+        ret nc
+        ; fall through: here they come
+
+; raid_start -- police on the way
+raid_start:
+        ld a,1
+        ld (alarm),a
+        xor a
+        ld (fast),a                     ; no fast forward through a raid
+        ld hl,ALERT_NONE
+        ld a,(obj_map+LOOKOUT_POST)
+        cp OBJ_LOOKOUT
+        jr nz,.t
+        ld hl,ALERT_LOOKOUT
+.t:     ld (alert),hl
+        ld a,STR_MSG_POLICE
+        jp set_msg
+
+; alert_frames -- B = frames gone by: count the alert down
+alert_frames:
+        ld a,(alarm)
+        or a
+        ret z
+        ld hl,(alert)
+        ld e,b
+        ld d,0
+        or a
+        sbc hl,de
+        jr z,raid_hit
+        jr c,raid_hit
+        ld (alert),hl
+        ret
+
+; raid_hit -- too late: fine, the gambling machines are taken, doors shut
+raid_hit:
+        xor a
+        ld (alarm),a
+        ld (heat),a
+        ld a,1
+        ld (bsmt_closed),a
+        ld (m_raided),a
+        ld hl,fine_value                ; the fine, as far as the cash goes
+        ld de,fine_due
+        ld bc,4
+        ldir
+        ld hl,money
+        ld de,fine_due
+        call sub32
+        jr nc,.paid
+        ld hl,money                     ; not enough: everything that is there
+        ld de,fine_due
+        ld bc,4
+        ldir
+        ld hl,0
+        ld (money),hl
+        ld (money+2),hl
+.paid:  ld hl,m_fines
+        ld de,fine_due
+        call add32
+        ld hl,obj_map                   ; confiscate the gambling machines
+        ld b,0
+.conf:  ld a,(hl)
+        call obj_item
+        jr c,.cn
+        push hl
+        ld hl,item_kind
+        call item_byte
+        pop hl
+        cp IK_GAMBLE
+        jr nz,.cn
+        ld (hl),OBJ_NONE
+.cn:    inc hl
+        inc b
+        ld a,b
+        cp WORLD
+        jr nz,.conf
+        ld a,(view)
+        or a
+        call nz,render_all
+        call close_shop
+        ld a,STR_MSG_RAIDED
+        jp set_msg
+
+; raid_hide -- H in time: the machines vanish behind the false wall
+raid_hide:
+        ld a,(alarm)
+        or a
+        ret z
+        xor a
+        ld (alarm),a
+        ld (heat),a
+        ld a,1
+        ld (bsmt_closed),a
+        call cust_basement_leave
+        ld a,STR_MSG_HIDDEN
+        jp set_msg
+
+; raid_bribe -- B: a fakelaki for the sergeant
+raid_bribe:
+        ld a,(alarm)
+        or a
+        ret z
+        ld hl,money
+        ld de,bribe_value
+        call sub32
+        ld a,STR_MSG_NOCASH
+        jp c,set_msg
+        ld hl,m_fines
+        ld de,bribe_value
+        call add32
+        xor a
+        ld (alarm),a
+        ld hl,heat
+        srl (hl)
+        ld hl,bribe_value
+        ld de,msg_val
+        ld bc,4
+        ldir
+        ld a,STR_MSG_BRIBED
+        jp set_msg_val
+
+fine_value:     dw FINE & #FFFF, FINE >> 16
+bribe_value:    dw BRIBE & #FFFF, BRIBE >> 16
 
 ; -----------------------------------------------------------------------------
 ; sim_spawn -- let somebody in now and then
@@ -195,35 +383,82 @@ sim_spawn:
 ; month report
 ; =============================================================================
 
-rent_value:     dw RENT & #FFFF, RENT >> 16
-wage_value:     dw WAGE_CASHIER & #FFFF, WAGE_CASHIER >> 16
+; add_const -- (HL) += the 16-bit value stored right after the call
+add_const:
+        ex (sp),hl                      ; HL = return address = the constant
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ex (sp),hl                      ; return past the constant
+        jp add32_16
+
+; -----------------------------------------------------------------------------
+; month_bills -- rent, electricity and wages for this month into m_rent,
+; m_dei, m_wages
+; -----------------------------------------------------------------------------
+month_bills:
+        ld hl,m_rent
+        call add_const
+        dw RENT
+        ld a,(basement)
+        or a
+        jr z,.dei
+        ld hl,m_rent
+        call add_const
+        dw RENT_BASEMENT
+.dei:   call count_machines             ; A = items installed
+        push bc
+        ld hl,DEI_PER_ITEM
+        call mul16x8
+        ld iy,m_dei
+        call store24
+        pop bc
+        ld a,b
+        sub c
+        ld (m_broken),a
+        ld hl,m_wages
+        call add_const
+        dw WAGE_CASHIER
+        ld a,(elec_hired)
+        or a
+        jr z,.g
+        ld hl,m_wages
+        call add_const
+        dw WAGE_ELEC
+.g:     ld a,(guard_hired)
+        or a
+        jr z,.t
+        ld hl,m_wages
+        call add_const
+        dw WAGE_GUARD
+.t:     ld a,(lookout_hired)
+        or a
+        ret z
+        ld hl,m_wages
+        call add_const
+        dw WAGE_LOOKOUT
+        ret
 
 ; -----------------------------------------------------------------------------
 ; show_report -- costs, profit, the page, wait for SPACE, next month
 ; -----------------------------------------------------------------------------
 show_report:
-        ; costs this month
-        ld hl,rent_value
-        ld de,m_rent
-        ld bc,4
-        ldir
-        ld hl,wage_value
-        ld de,m_wages
-        ld bc,4
-        ldir
-        call count_machines             ; A = installed, C = working
-        push af
-        push bc
-        ld hl,DEI_PER_MACHINE           ; DEI bills every installed machine
-        call mul16x8
-        ld iy,m_dei
-        call store24
-        pop bc
-        pop af
-        sub c
-        ld (m_broken),a
+        call month_bills
 
-        ; total out = rent + DEI + wages (+ repairs already paid)
+        ; income = tokens + kantina + froutakia
+        ld hl,m_takings
+        ld de,m_income
+        ld bc,4
+        ldir
+        ld hl,m_income
+        ld de,m_kantina
+        call add32
+        ld hl,m_income
+        ld de,m_gambling
+        call add32
+
+        ; bills paid now = rent + DEI + wages
         ld hl,m_rent
         ld de,m_bills
         ld bc,4
@@ -234,16 +469,24 @@ show_report:
         ld hl,m_bills
         ld de,m_wages
         call add32
-        ld hl,m_bills                   ; pay the bills
+        ; outgo = bills + supplies + repairs + fines (the last three already paid)
+        ld hl,m_bills
         ld de,m_outgo
         ld bc,4
         ldir
         ld hl,m_outgo
+        ld de,m_supplies
+        call add32
+        ld hl,m_outgo
         ld de,m_repairs
         call add32
+        ld hl,m_outgo
+        ld de,m_fines
+        call add32
+
         xor a
         ld (m_bankrupt),a
-        ld hl,money
+        ld hl,money                     ; pay the bills
         ld de,m_bills
         call sub32
         jr nc,.paid
@@ -253,8 +496,8 @@ show_report:
         ld a,1
         ld (m_bankrupt),a
 .paid:
-        ; result = takings - outgo, sign in m_loss
-        ld hl,m_takings
+        ; result = income - outgo, sign in m_loss
+        ld hl,m_income
         ld de,m_result
         ld bc,4
         ldir
@@ -269,11 +512,13 @@ show_report:
         ld bc,4
         ldir
         ld hl,m_result
-        ld de,m_takings
+        ld de,m_income
         call sub32
         ld a,1
         ld (m_loss),a
 .drawn:
+        xor a                           ; no flashing border on the report
+        ld (alarm),a
         call draw_report
         ld a,1
         ld (full_hud),a
@@ -307,26 +552,26 @@ show_report:
         xor a
         ld (phase),a
         ld (go_report),a
+        ld (bsmt_closed),a
         ld (erase_cnt),a
         ld (erase_cnt+1),a
         ld a,HUD_ROW
         ld (text_top),a
         ld a,1
         ld (full_hud_off),a             ; back to the split on the next flip
-        ld hl,col_dirty                 ; both buffers: whole playfield again
-        ld b,ROOM_W
-.cd:    ld (hl),3
-        inc hl
-        djnz .cd
-        ld a,(m_bankrupt)
+        call render_all                 ; both buffers: whole playfield again
+        ld a,(m_bankrupt_last)
         or a
         ld a,STR_MSG_NEWMONTH
         jr z,.msg
         ld a,STR_BANKRUPT
 .msg:   jp set_msg
 
-; month_reset -- clear the monthly counters
+; month_reset -- clear the monthly counters (remembering a bankruptcy for
+; the next prep's message)
 month_reset:
+        ld a,(m_bankrupt)
+        ld (m_bankrupt_last),a
         ld hl,m_start
         ld de,m_start+1
         ld bc,m_end-m_start-1
@@ -366,27 +611,29 @@ draw_report:
 
         ld a,STR_VISITORS
         ld hl,m_visitors
-        ld e,5
+        ld e,4
         call rep_count
         ld a,STR_TOKENS_SOLD
         ld hl,m_tokens
-        ld e,6
+        ld e,5
         call rep_count
-        ld a,STR_TOKEN                  ; token price
-        ld e,7
-        call rep_label
-        ld hl,token_price_32
-        ld a,(token_price)
-        ld (hl),a
-        call fmt_money
-        ld de,REP_R*256+7
-        call rep_value
 
         ld a,STR_TAKINGS
         ld hl,m_takings
+        ld e,7
+        call rep_money
+        ld a,STR_KANTINA_INC
+        ld hl,m_kantina
+        ld e,8
+        call rep_money
+        ld a,(basement)
+        or a
+        jr z,.nob
+        ld a,STR_GAMBLING
+        ld hl,m_gambling
         ld e,9
         call rep_money
-        ld a,STR_RENT
+.nob:   ld a,STR_RENT
         ld hl,m_rent
         ld e,10
         call rep_cost
@@ -398,9 +645,17 @@ draw_report:
         ld hl,m_wages
         ld e,12
         call rep_cost
+        ld a,STR_SUPPLIES
+        ld hl,m_supplies
+        ld e,13
+        call rep_cost
         ld a,STR_REPAIRS
         ld hl,m_repairs
-        ld e,13
+        ld e,14
+        call rep_cost
+        ld a,STR_FINES
+        ld hl,m_fines
+        ld e,15
         call rep_cost
 
         ld a,1                          ; result line
@@ -410,7 +665,7 @@ draw_report:
         ld a,STR_PROFIT
         jr z,.p
         ld a,STR_LOSS
-.p:     ld de,REP_L*256+15
+.p:     ld de,REP_L*256+17
         call print_id
         ld hl,m_result
         ld a,(m_loss)
@@ -419,12 +674,12 @@ draw_report:
         call fmt_money_neg
         jr .res
 .pos:   call fmt_money
-.res:   ld de,REP_R*256+15
+.res:   ld de,REP_R*256+17
         call print_right
 
         ld a,STR_CASH
         ld hl,money
-        ld e,17
+        ld e,18
         call rep_money
 
         ld a,(m_broken)
@@ -437,21 +692,26 @@ draw_report:
         ld (fmt_val+2),hl
         ld a,STR_BROKEN
         ld hl,fmt_val
-        ld e,19
+        ld e,20
         call rep_count
 .nobroken:
+        ld a,1
+        call set_pen
+        ld a,(m_raided)
+        or a
+        jr z,.noraid
+        ld a,STR_RAIDED_NOTE
+        ld de,REP_L*256+21
+        call print_id
+.noraid:
         ld a,(m_bankrupt)
         or a
         jr z,.ok
-        ld a,1
-        call set_pen
         ld a,STR_BANKRUPT
-        ld de,REP_L*256+21
+        ld de,REP_L*256+22
         call print_id
-.ok:    ld a,1
-        call set_pen
-        ld a,STR_PRESS_SPACE
-        ld de,14*256+23
+.ok:    ld a,STR_PRESS_SPACE
+        ld de,14*256+24
         jp print_id
 
 ; rep_label -- A = string id, E = row (pen 3, left column)

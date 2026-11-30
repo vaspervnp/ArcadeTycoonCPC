@@ -10,7 +10,10 @@
 ; Memory once running:
 ;   &0000-&003F  restart vectors (only &0038 = JP irq is used)
 ;   &0040-&3FFF  engine code, data, variables, stack (top)
-;   &4000-&7FFF  bank window: base bank 1 / &C4 sprites / &C5 db / &C6 background
+;   &4000-&7FFF  bank window: &C4 sprites / &C5 db / &C6 background, or in the
+;                plain map (&C0) base bank 1, which holds the "high" data and
+;                buffers: text, font, distance fields. Only code that runs
+;                with RAM_MAIN paged in may touch those.
 ;   &8000-&BFFF  screen B   } double buffer, flipped with CRTC R12
 ;   &C000-&FFFF  screen A   }
 ; =============================================================================
@@ -31,8 +34,15 @@ boot:
         ldir                            ; dest < src, so a forward copy is safe
         jp engine_start
 
+; ---- high data: stays where BASIC loaded it (&4000 window, RAM_MAIN only) ----
+hi_data:
+        include "../build/strings.asm"
+font_gfx:
+        incbin "../build/font.bin"
+hi_data_end:
+
 payload:
-        org ENGINE_ORG,payload          ; assemble for &0040, store after the stub
+        org ENGINE_ORG,payload          ; assemble for &0040, store after the data
 
 engine_start:
         ld sp,STACK_TOP
@@ -46,6 +56,11 @@ sys_init:
         ld hl,vars_start                ; zero all variables
         ld de,vars_start+1
         ld bc,vars_end-vars_start-1
+        ld (hl),0
+        ldir
+        ld hl,hivars_start              ; ... and the high buffers (over the
+        ld de,hivars_start+1            ; copy of the engine BASIC loaded)
+        ld bc,hivars_end-hivars_start-1
         ld (hl),0
         ldir
 
@@ -156,6 +171,19 @@ irq:
         out (c),c
         ld hl,ink_play+1
         call irq_inks123
+        ld a,(alarm)                    ; police on the way: flash the border
+        or a
+        ld a,#54
+        jr z,.border
+        ld a,(frame_count)
+        and 8
+        ld a,#4C                        ; bright red
+        jr z,.border
+        ld a,#55                        ; bright blue
+.border:
+        ld bc,#7F00+GA_BORDER
+        out (c),c
+        out (c),a
         jr .done
 .page:  ld bc,#7F00+GA_MODE1
         out (c),c
@@ -223,6 +251,7 @@ SPLIT_WAIT2     equ 85
         include "keyboard.asm"
         include "math.asm"
         include "text.asm"
+        include "items.asm"
         include "room.asm"
         include "path.asm"
         include "cust.asm"
@@ -231,12 +260,9 @@ SPLIT_WAIT2     equ 85
 
 ; ---- data ---------------------------------------------------------------------
         include "../build/palette.asm"
-        include "../build/strings.asm"
 
 tiles_gfx:
         incbin "../build/tiles.bin"
-font_gfx:
-        incbin "../build/font.bin"
 
 engine_end:
 
@@ -249,8 +275,19 @@ full_hud:       defs 1          ; non-zero: whole frame in Mode 1 (report pages)
         include "vars.asm"
 vars_end:
 
+; ---- high buffers: above the high data, RAM_MAIN only (see vars.asm) --------
+hivars_start    equ hi_data_end
+cust_fields     equ hivars_start                ; a distance field per walker
+walk_map        equ cust_fields+N_ENT*WORLD
+busy_map        equ walk_map+WORLD+10
+bfs_q           equ busy_map+WORLD
+cand            equ bfs_q+WORLD
+hivars_end      equ cand+WORLD
+        assert hivars_end < #8000, "high buffers overflow the &4000 window"
+
         assert vars_end < STACK_TOP-256, "engine too big: no room left for the stack"
         assert engine_end-engine_start < #3F00
 
         save "build/engine.bin",#4000,payload+(engine_end-engine_start)-#4000
         print "engine: ",{hex}engine_start,"-",{hex}engine_end," vars to ",{hex}vars_end
+        print "high:   data ",{hex}hi_data,"-",{hex}hi_data_end," buffers to ",{hex}hivars_end

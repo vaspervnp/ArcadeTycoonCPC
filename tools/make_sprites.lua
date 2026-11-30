@@ -150,6 +150,51 @@ T[#T+1] = { -- 12 COUNTER_R (brass tokens / markes)
   "5555655555555570", "5555555555555570", "7777777777777770", "FFFFFFFFFFFFFFF0",
   "FFFFFFFFFFFFF5F0", "FFFFFFFFFFFFF5F0", "FFFFFFFFFFFFF5F0", "FFFFFFFFFFFFF5F0",
   "FFFFFFFFFFFFF5F0", "55555555555555F0", "FFFFFFFFFFFFFFF0", "0000000000000000" }
+T[#T+1] = { -- 13 STAIRS_DOWN (ground floor, appears with the basement)
+  "7777777777777777", "8888888888888888", "0000000000000000", "0888888888888880",
+  "0000000000000000", "00FFFFFFFFFFFF00", "0000000000000000", "000FFFFFFFFFF000",
+  "0000000000000000", "0003333333333000", "0000000000000000", "0000333333330000",
+  "0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000" }
+local CURTAIN = {}
+for i = 1, 16 do
+  CURTAIN[i] = (i % 2 == 0) and "4334433443344334" or "3443344334433443"
+end
+CURTAIN[16] = "0000000000000000"
+T[#T+1] = CURTAIN -- 14 CURTAIN (hides the basement stairs)
+local STONE_A = "8888888088888888"
+local STONE_B = "8880888888808888"
+local BWALL = {
+  MORTAR, STONE_A, STONE_A, STONE_A, MORTAR, STONE_B, STONE_B, STONE_B,
+  MORTAR, STONE_A, STONE_A, STONE_A, MORTAR, STONE_B, STONE_B, STONE_B }
+T[#T+1] = BWALL -- 15 BWALL (basement, upper wall)
+local BWALL_LOW = {}
+for i, r in ipairs(BWALL) do BWALL_LOW[i] = r end
+BWALL_LOW[6] = "8880888668808888" -- a bare bulb
+BWALL_LOW[7] = "8880888668808888"
+BWALL_LOW[13] = "1111111111111111"
+BWALL_LOW[14] = "1111111111111111"
+BWALL_LOW[15] = "0000000000000000"
+BWALL_LOW[16] = "0000000000000000"
+T[#T+1] = BWALL_LOW -- 16 BWALL_LOW
+T[#T+1] = { -- 17 BFLOOR_A (dark red)
+  "3333333333333333", "3303333333333333", "3333333333303333", "3333333333333333",
+  "3333330333333333", "3333333333333303", "3333333333333333", "3033333333333333",
+  "3333333330333333", "3333333333333333", "3333333333333033", "3330333333333333",
+  "3333333333333333", "3333333033333333", "3333333333333333", "3333333333303333" }
+T[#T+1] = { -- 18 BFLOOR_B (black)
+  "0000000000000000", "0000000000030000", "0300000000000000", "0000000000000000",
+  "0000000300000000", "0000000000000030", "0000000000000000", "0000300000000000",
+  "0000000000000000", "0000000000300000", "0030000000000000", "0000000000000000",
+  "0000000000000300", "0000003000000000", "0000000000000000", "3000000000000000" }
+T[#T+1] = { -- 19 BFRONT (basement front wall)
+  "7777777777777777", "8888888888888888", "8888888888888888", MORTAR,
+  STONE_A, STONE_A, MORTAR, STONE_B, STONE_B, MORTAR,
+  STONE_A, STONE_A, MORTAR, STONE_B, STONE_B, MORTAR }
+T[#T+1] = { -- 20 STAIRS_UP (basement)
+  "0000333333330000", "0000000000000000", "000FFFFFFFFFF000", "0000000000000000",
+  "00FFFFFFFFFFFF00", "0000000000000000", "0888888888888880", "0000000000000000",
+  "8888888888888888", "0000000000000000", "8888888888888888", "7777777777777777",
+  "3333333333333333", "3303333333333333", "3333333333303333", "3333333333333333" }
 
 do
   local spr, img = newSprite(16 * #T, 16)
@@ -213,9 +258,82 @@ local GAMES = {
     s = { b = "8", d = "7", m = "1", x = "6" },
     screen = { "6A6A6A", "0A0A0A", "700070", "000700", "070000", "000000", "004000" } },
 }
+GAMES[#GAMES+1] = { -- 6 Video poker (basement): magenta casino cab, cards
+  s = { b = "9", d = "A", m = "4", x = "6" },
+  screen = { "000000", "770770", "740740", "770770", "700700", "000000", "0C0C0C" } }
+
+local KANTINA = { -- 4 snack bar: fridge with frappes, counter with bougatsa
+  "................",
+  "................",
+  "..000000000000..",
+  "..077777777770..",
+  "..074474744770..",
+  "..077777777770..",
+  "..000000000000..",
+  "..0EEEEEEEEEE0..",
+  "..0E7B7B7B7BE0..",
+  "..0EEEEEEEEEE0..",
+  "..0E5D5D5D5DE0..",
+  "..0EEEEEEEEEE0..",
+  "..0E6B6B6B6BE0..",
+  "..0EEEEEEEEEE0..",
+  "..0E7B7B7B7BE0..",
+  "..0EEEEEEEEEE0..",
+  ".00000000000000.",
+  ".05555555555550.",
+  ".05F7F7F55666F0.",
+  ".05555555555550.",
+  ".0FFFFFFFFFFFF0.",
+  ".0F5FFFFFFFF5F0.",
+  ".0F5FFFFFFFF5F0.",
+  ".0F5FFFFFFFF5F0.",
+  ".0F5FFFFFFFF5F0.",
+  ".0FFFFFFFFFFFF0.",
+  ".00000000000000.",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+}
+local FROUTAKI = { -- 5 fruit machine (basement): reels, payout tray, lever
+  "................",
+  "................",
+  "...0000000000...",
+  "..066666666660.4",
+  "..064646464660.8",
+  "..066666666660.8",
+  "..099999999990.8",
+  "..097707707790.8",
+  "..094406604490.8",
+  "..094406604490.8",
+  "..097707707790.8",
+  "..099999999990.8",
+  "..088888888880.8",
+  "..080006600080..",
+  "..088888888880..",
+  "..099999999990..",
+  "..099999999990..",
+  "..09AAAAAAAA90..",
+  "..096677776690..",
+  "..09AAAAAAAA90..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..000000000000..",
+  "................",
+  "................",
+  "................",
+  "................",
+}
+-- sheet order = item ids: 0-3 arcade, 4 kantina, 5 froutaki, 6 video poker
 do
-  local spr, img = newSprite(16 * #GAMES, 32)
-  for g, game in ipairs(GAMES) do
+  local spr, img = newSprite(16 * 7, 32)
+  local function cab(i, game)
     local rows = {}
     for y, r in ipairs(CAB) do
       if y >= 9 and y <= 15 then
@@ -223,8 +341,13 @@ do
       end
       rows[y] = r
     end
-    paint(img, (g - 1) * 16, 0, rows, game.s)
+    paint(img, i * 16, 0, rows, game.s)
   end
+  for g = 1, 4 do cab(g - 1, GAMES[g]) end
+  assert(#KANTINA == 32 and #FROUTAKI == 32)
+  paint(img, 4 * 16, 0, KANTINA)
+  paint(img, 5 * 16, 0, FROUTAKI)
+  cab(6, GAMES[5])
   finish(spr, img, "cabinets")
 end
 
@@ -324,8 +447,15 @@ local TYPES = {
   { h = "5", s = "D", S = "D", t = "C", W = "7", p = "F" },  -- B: green top, ginger
   { h = "2", s = "D", S = "D", t = "6", W = "4", p = "1" },  -- C: kid, blue cap
 }
+-- staff: 10-12 electrician (walk, walk, back view while fixing),
+--        13 guard (dark suit, shades), 14 lookout (grey jacket, cigarette)
+TYPES[#TYPES + 1] = { h = "5", s = "D", S = "D", t = "5", W = "6", p = "F" }
+local GUARD = { h = "0", s = "D", S = "D", t = "1", W = "7", p = "1" }
+local LOOKOUT = { h = "F", s = "D", S = "7", t = "8", W = "0", p = "1" }
+local SHADES = person({ "..0hh0..", ".0hhhh0.", ".0ssss0.", ".000000.", ".0ssss0.", "..0ss0.." },
+                      BODY_FRONT, LEGS_STAND)
 do
-  local spr, img = newSprite(8 * 10, 16)
+  local spr, img = newSprite(8 * 15, 16)
   paint(img, 0, 0, FRONT1, CASHIER)
   for i, colours in ipairs(TYPES) do
     local x = 8 + (i - 1) * 24
@@ -333,6 +463,8 @@ do
     paint(img, x + 8, 0, FRONT2, colours)
     paint(img, x + 16, 0, BACK, colours)
   end
+  paint(img, 13 * 8, 0, SHADES, GUARD)
+  paint(img, 14 * 8, 0, FRONT1, LOOKOUT)
   finish(spr, img, "people")
 end
 

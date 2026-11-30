@@ -16,6 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.environ.get("CPCEMU", os.path.expanduser("~/cpcemu")))
 from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE  # noqa: E402
 
+T_STAIRS_DOWN = 13
+OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
+
 DSK = os.path.join(ROOT, "build", "ufadiko.dsk")
 SHOTS = os.path.join(ROOT, "build", "shots")
 SYM = os.path.join(ROOT, "build", "rasmoutput.sym")
@@ -212,6 +215,128 @@ def month_test(c, sym, cash):
     check(byte("token_price") == 10, f"floor at 10 ({byte('token_price')})")
 
 
+def basement_test(c, sym, cash):
+    """Milestone 4: basement, froutakia, kantina, staff, police."""
+    def u32(name):
+        return int.from_bytes(c.read_ram(sym[name], 4), "little")
+
+    def byte(name, off=0):
+        return c.read_ram(sym[name] + off, 1)[0]
+
+    def poke(name, value, off=0):
+        c.write_ram(sym[name] + off, bytes([value]))
+
+    def run_until(cond, frames, step=10):
+        n = 0
+        while n < frames and not cond():
+            c.run_frames(step)
+            n += step
+        return n
+
+    c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
+    tap(c, "."); tap(c, ".")                     # tokens back to 20
+
+    print("dig the basement (U):")
+    before = cash()
+    tap(c, "U")
+    check(byte("basement") == 1, "basement dug")
+    check(before - cash() == 350000, f"digging costs 350.000 ({before - cash()})")
+    check(byte("room_map", 28) == T_STAIRS_DOWN, "stairs down in the back right corner")
+
+    print("downstairs (V): two froutakia and a video poker:")
+    tap(c, "V")
+    check(byte("view") == 1, "looking at the basement")
+    check(byte("sel_machine") == 5, "item switched to froutaki")
+    tap(c, " ")                                  # froutaki at (4,15)
+    tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
+    tap(c, " ")                                  # froutaki at (6,15)
+    poke("sel_machine", 6)                       # video poker (TAB cycles to it)
+    tap(c, KEY_LEFT); tap(c, KEY_LEFT); tap(c, KEY_DOWN); tap(c, KEY_DOWN)
+    tap(c, " ")                                  # video poker at (4,17)
+    check(byte("obj_map", 154) == 6 and byte("obj_map", 156) == 6, "froutakia placed")
+    check(byte("obj_map", 174) == 7, "video poker placed")
+    shot(c, "08_basement")
+
+    print("upstairs: a kantina, stock, staff:")
+    tap(c, "V")
+    check(byte("view") == 0 and byte("sel_machine") == 0, "back upstairs, arcade items")
+    tap(c, KEY_LEFT); tap(c, KEY_LEFT)            # cursor (4,7) -> (2,3)
+    for _ in range(4):
+        tap(c, KEY_UP)
+    poke("sel_machine", 4)                       # kantina
+    tap(c, " ")
+    check(byte("obj_map", 32) == 5, f"kantina placed at (2,3) ({byte('obj_map', 32)})")
+    before = cash()
+    tap(c, "F"); tap(c, "B")
+    check(byte("frappe_stock") == 10 and byte("bougatsa_stock") == 10, "10 frappes, 10 bougatses")
+    check(before - cash() == 5000 + 7500, f"stock cost 12.500 ({before - cash()})")
+    tap(c, "E"); tap(c, "G"); tap(c, "T")
+    check(byte("elec_hired") and byte("guard_hired") and byte("lookout_hired"), "staff hired")
+    check(byte("obj_map", 27) == OBJ_GUARD and byte("obj_map", 95) == OBJ_LOOKOUT,
+          "guard at the stairs, lookout at the door")
+    shot(c, "09_ground_staff")
+
+    print("open: electrician, kantina, froutakia:")
+    poke("cond_map", 10, 56)                     # Puck-Makis badly worn
+    tap(c, "S")
+    check(byte("phase") == 1, "open")
+    run_until(lambda: byte("cond_map", 56) == 100, 3000)
+    check(byte("cond_map", 56) == 100, "the electrician serviced the Puck-Makis")
+    check(u32("m_repairs") >= 5000, f"parts booked ({u32('m_repairs')})")
+    run_until(lambda: u32("m_kantina") > 0 and u32("m_gambling") > 0, 4000)
+    check(u32("m_kantina") > 0, f"kantina sales ({u32('m_kantina')})")
+    check(u32("m_gambling") > 0, f"froutaki takings ({u32('m_gambling')})")
+    tap(c, "V")
+    c.run_frames(20)
+    shot(c, "10_basement_open")
+    tap(c, "V")
+
+    print("police: hide the machines (H):")
+    poke("heat", 255)
+    run_until(lambda: byte("alarm") == 1, 2000)
+    check(byte("alarm") == 1, "raid alert")
+    c.run_frames(8)
+    shot(c, "11_alert")
+    tap(c, "H")
+    check(byte("alarm") == 0 and byte("bsmt_closed") == 1 and byte("heat") == 0,
+          "hidden: no alarm, basement shut, heat gone")
+    fines = u32("m_fines")
+    check(fines == 0, "hiding costs nothing")
+
+    print("finish the month:")
+    tap(c, " ")
+    run_until(lambda: byte("full_hud") == 1, 4000, 25)
+    check(byte("full_hud") == 1, "report shown")
+    check(u32("m_wages") == 25000 + 30000 + 28000 + 15000, f"wages for 4 ({u32('m_wages')})")
+    check(u32("m_rent") == 40000, f"rent with basement 40.000 ({u32('m_rent')})")
+    shot(c, "12_report_m4")
+    tap(c, " ")
+    c.run_frames(30)
+
+    print("next month: a fakelaki (B), then a raid that gets through:")
+    c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
+    tap(c, "S")
+    c.run_frames(300)
+    poke("heat", 255)
+    run_until(lambda: byte("alarm") == 1, 3000)
+    check(byte("alarm") == 1, "raid alert again")
+    before = cash()
+    tap(c, "B")
+    check(byte("alarm") == 0, "the sergeant takes the envelope")
+    check(u32("m_fines") == 100000, f"fakelaki 100.000 ({u32('m_fines')})")
+    poke("heat", 255)
+    run_until(lambda: byte("alarm") == 1, 3000)
+    check(byte("alarm") == 1, "and again")
+    run_until(lambda: byte("alarm") == 0, 400, 5)
+    check(u32("m_fines") == 350000, f"raided: fine 250.000 on top ({u32('m_fines')})")
+    check(byte("obj_map", 154) == 0 and byte("obj_map", 156) == 0 and byte("obj_map", 174) == 0,
+          "gambling machines confiscated")
+    check(byte("closing") == 1, "shop shut for the month")
+    run_until(lambda: byte("full_hud") == 1, 3000, 25)
+    check(byte("full_hud") == 1, "report after the raid")
+    shot(c, "13_report_raid")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", action="store_true")
@@ -276,6 +401,7 @@ def main():
     shot(c, "03_greek")
 
     month_test(c, sym, cash)
+    basement_test(c, sym, cash)
 
     print("FAILED: " + ", ".join(failures) if failures else "all checks passed")
     sys.exit(1 if failures else 0)

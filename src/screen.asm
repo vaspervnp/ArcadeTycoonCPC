@@ -98,11 +98,16 @@ scr_offset:
         ret
 
 ; -----------------------------------------------------------------------------
-; cell_offset -- D = column, E = row of a room cell -> HL = offset of its
-; top-left byte. Each cell is 2 character rows (160 bytes). Clobbers A, BC.
+; cell_offset -- D = column, E = row of a room cell (world rows 10-19 map to
+; the same screen rows as 0-9) -> HL = offset of its top-left byte.
+; Each cell is 2 character rows (160 bytes). Clobbers A, BC.
 ; -----------------------------------------------------------------------------
 cell_offset:
-        ld l,e
+        ld a,e
+        cp ROOM_H
+        jr c,.row
+        sub ROOM_H
+.row:   ld l,a
         ld h,0
         add hl,hl
         add hl,hl

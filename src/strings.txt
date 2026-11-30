@@ -5,6 +5,7 @@
 # accents are dropped (the HUD font has capitals only). Max 40 chars per line.
 
 TITLE        | UFADIKO                               | ΟΥΦΑΔΙΚΟ
+BASEMENT     | BASEMENT                              | ΥΠΟΓΕΙΟ
 CASH         | CASH:                                 | ΤΑΜΕΙΟ:
 CURRENCY     | GRD                                   | ΔΡΧ
 CLOSED       | CLOSED                                | ΚΛΕΙΣΤΟ
@@ -12,13 +13,23 @@ OPEN_DAY     | OPEN - DAY                            | ΑΝΟΙΧΤΟ - ΜΕΡΑ
 FAST         | >>                                    | >>
 TOKEN        | TOKEN:                                | ΜΑΡΚΑ:
 BUY          | BUY:                                  | ΑΓΟΡΑ:
-HELP         | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
-HELP_OPEN    | SPACE: FAST FORWARD          L:ΕΛ     | SPACE: ΓΡΗΓΟΡΑ               L:EN
 
 GAME0        | UZAY MARAUDERS                        | ΟΥΖΑΪ ΜΑΡΑΟΥΝΤΕΡΣ
 GAME1        | PUCK-MAKIS                            | ΠΑΚ-ΜΑΚΗΣ
 GAME2        | GAIDAROS KONG                         | ΓΑΪΔΑΡΟΣ ΚΟΝΓΚ
 GAME3        | GALAXIAS '82                          | ΓΑΛΑΞΙΑΣ '82
+GAME4        | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
+GAME5        | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
+GAME6        | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
+
+# prep help line: four pages, one after the other
+HELP1        | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
+HELP2        | TAB:ITEM V:FLOOR U:DIG BASEMENT L:ΕΛ   | TAB:ΕΙΔΟΣ V:ΟΡΟΦΟΣ U:ΥΠΟΓΕΙΟ L:EN
+HELP3        | HIRE E:ELECTRICIAN G:GUARD T:LOOKOUT   | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡΗΣ T:ΤΣΙΛΙΑΔΟΡΟΣ
+HELP4        | KANTINA STOCK: F:FRAPPE B:BOUGATSA     | ΚΑΝΤΙΝΑ: F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ
+HELP_OPEN    | SPC:FAST V:FLOOR L:ΕΛ                  | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ L:EN
+HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
+HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 
 MSG_WELCOME  | 1982: PLACE YOUR FIRST CABINETS!      | 1982: ΒΑΛΕ ΤΑ ΠΡΩΤΑ ΜΗΧΑΝΗΜΑΤΑ!
 MSG_PLACED   | CABINET INSTALLED                     | ΤΟ ΜΗΧΑΝΗΜΑ ΜΠΗΚΕ ΣΤΗ ΘΕΣΗ ΤΟΥ
@@ -33,16 +44,44 @@ MSG_CLOSING  | CLOSING TIME                          | ΚΛΕΙΝΟΥΜΕ
 MSG_REPAIRED | REPAIRED:                             | ΕΠΙΣΚΕΥΗ:
 MSG_NOREPAIR | IT WORKS FINE                         | ΔΟΥΛΕΥΕΙ ΜΙΑ ΧΑΡΑ
 MSG_NEWMONTH | NEW MONTH - SPEND WISELY              | ΝΕΟΣ ΜΗΝΑΣ - ΠΡΟΣΕΧΕ ΤΑ ΕΞΟΔΑ
+MSG_DUG      | BASEMENT DUG! NOT A WORD...           | ΤΟ ΥΠΟΓΕΙΟ ΕΤΟΙΜΟ! ΜΟΥΓΚΑ...
+MSG_NODIG    | CLEAR THE BACK RIGHT CORNER FIRST     | ΑΔΕΙΑΣΕ ΤΗ ΓΩΝΙΑ ΠΙΣΩ ΔΕΞΙΑ
+MSG_HAVEBSMT | YOU ALREADY HAVE A BASEMENT           | ΥΠΑΡΧΕΙ ΗΔΗ ΥΠΟΓΕΙΟ
+MSG_NOBSMT   | DIG A BASEMENT FIRST (U)              | ΣΚΑΨΕ ΠΡΩΤΑ ΥΠΟΓΕΙΟ (U)
+MSG_WRONGFLOOR | THAT GOES ON THE OTHER FLOOR (V)    | ΑΥΤΟ ΠΑΕΙ ΣΤΟΝ ΑΛΛΟ ΟΡΟΦΟ (V)
+MSG_HIRE_E   | ELECTRICIAN HIRED: 30.000 A MONTH     | ΜΑΣΤΟΡΑΣ: 30.000 ΤΟ ΜΗΝΑ
+MSG_FIRE_E   | THE ELECTRICIAN IS LET GO             | Ο ΜΑΣΤΟΡΑΣ ΑΠΟΛΥΘΗΚΕ
+MSG_HIRE_G   | GUARD HIRED: 28.000 A MONTH           | ΠΟΡΤΙΕΡΗΣ: 28.000 ΤΟ ΜΗΝΑ
+MSG_FIRE_G   | THE GUARD IS LET GO                   | Ο ΠΟΡΤΙΕΡΗΣ ΑΠΟΛΥΘΗΚΕ
+MSG_HIRE_T   | LOOKOUT HIRED: 15.000 A MONTH         | ΤΣΙΛΙΑΔΟΡΟΣ: 15.000 ΤΟ ΜΗΝΑ
+MSG_FIRE_T   | THE LOOKOUT IS LET GO                 | Ο ΤΣΙΛΙΑΔΟΡΟΣ ΑΠΟΛΥΘΗΚΕ
+MSG_FRAPPE   | FRAPPES IN THE FRIDGE:                | ΦΡΑΠΕΔΕΣ ΣΤΟ ΨΥΓΕΙΟ:
+MSG_BOUGATSA | BOUGATSES ON THE TRAY:                | ΜΠΟΥΓΑΤΣΕΣ ΣΤΟΝ ΠΑΓΚΟ:
+MSG_NOKANTINA | PUT IN A KANTINA FIRST               | ΒΑΛΕ ΠΡΩΤΑ ΚΑΝΤΙΝΑ
+MSG_STOCKFULL | NO MORE ROOM IN THE KANTINA          | ΔΕ ΧΩΡΑΕΙ ΑΛΛΟ ΣΤΗΝ ΚΑΝΤΙΝΑ
+MSG_THIRSTY  | NO FRAPPE LEFT - THEY GO HOME         | ΤΕΛΕΙΩΣΕ Ο ΦΡΑΠΕΣ - ΦΕΥΓΟΥΝ
+MSG_HUNGRY   | NO BOUGATSA LEFT - THEY GO HOME       | ΤΕΛΕΙΩΣΕ Η ΜΠΟΥΓΑΤΣΑ - ΦΕΥΓΟΥΝ
+MSG_KID      | A KID SNUCK INTO THE BASEMENT!        | ΠΙΤΣΙΡΙΚΟΣ ΜΠΗΚΕ ΣΤΟ ΥΠΟΓΕΙΟ!
+MSG_FIXED    | THE ELECTRICIAN FIXED A MACHINE       | Ο ΜΑΣΤΟΡΑΣ ΕΦΤΙΑΞΕ ΕΝΑ ΜΗΧΑΝΗΜΑ
+MSG_POLICE   | POLICE ON THE WAY!                    | ΕΡΧΕΤΑΙ Η ΑΣΤΥΝΟΜΙΑ!
+MSG_HIDDEN   | THE COPS FOUND NOTHING. CLOSE CALL!   | ΟΙ ΜΠΑΤΣΟΙ ΔΕ ΒΡΗΚΑΝ ΤΙΠΟΤΑ!
+MSG_BRIBED   | FAKELAKI ACCEPTED:                    | ΤΟ ΦΑΚΕΛΑΚΙ ΕΓΙΝΕ ΔΕΚΤΟ:
+MSG_RAIDED   | RAID! FINED, MACHINES TAKEN           | ΕΦΟΔΟΣ! ΠΡΟΣΤΙΜΟ ΚΑΙ ΚΑΤΑΣΧΕΣΗ
 
 # month report (full Mode 1 screen) and OPEN HUD labels
 REPORT       | MONTH REPORT                          | ΑΠΟΛΟΓΙΣΜΟΣ ΜΗΝΑ
 VISITORS     | VISITORS:                             | ΠΕΛΑΤΕΣ:
 TOKENS_SOLD  | TOKENS SOLD:                          | ΜΑΡΚΕΣ ΠΟΥ ΠΟΥΛΗΘΗΚΑΝ:
 TAKINGS      | TAKINGS:                              | ΕΙΣΠΡΑΞΕΙΣ:
+KANTINA_INC  | KANTINA:                              | ΚΑΝΤΙΝΑ:
+GAMBLING     | FROUTAKIA:                            | ΦΡΟΥΤΑΚΙΑ:
 RENT         | RENT:                                 | ΕΝΟΙΚΙΟ:
 DEI          | ELECTRICITY (DEI):                    | ΡΕΥΜΑ (ΔΕΗ):
-WAGES        | WAGES (CASHIER):                      | ΜΙΣΘΟΣ (ΤΑΜΙΑΣ):
+WAGES        | WAGES (STAFF):                        | ΜΙΣΘΟΙ:
+SUPPLIES     | SUPPLIES:                             | ΠΡΟΜΗΘΕΙΕΣ:
 REPAIRS      | REPAIRS:                              | ΕΠΙΣΚΕΥΕΣ:
+FINES        | FINES / FAKELAKIA:                    | ΠΡΟΣΤΙΜΑ / ΦΑΚΕΛΑΚΙΑ:
+RAIDED_NOTE  | THE POLICE RAIDED THE SHOP            | Η ΑΣΤΥΝΟΜΙΑ ΕΚΑΝΕ ΕΦΟΔΟ
 PROFIT       | PROFIT:                               | ΚΕΡΔΟΣ:
 LOSS         | LOSS:                                 | ΖΗΜΙΑ:
 BROKEN       | BROKEN MACHINES:                      | ΧΑΛΑΣΜΕΝΑ ΜΗΧΑΝΗΜΑΤΑ:

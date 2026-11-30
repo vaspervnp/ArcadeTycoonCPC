@@ -1,35 +1,43 @@
 ; =============================================================================
-; path.asm -- grid pathfinding for customers
+; path.asm -- grid pathfinding for customers and staff
 ;
-; The room is 10x10 cells, so instead of A* each trip gets a breadth-first
-; distance field from its goal (100 bytes per customer). A walker standing on
-; a cell with distance d steps to any neighbour holding d-1; 255 = unreachable.
-; One field costs a few ms and is only rebuilt when a customer picks a new
-; goal; the layout cannot change while the shop is open.
+; Each trip gets a breadth-first distance field from its goal over the whole
+; 200-cell world (one byte per cell, per walker). A walker standing on a cell
+; with distance d steps to any neighbour holding d-1; 255 = unreachable.
+; The two floors only touch through the stairs: the stairs cells are linked
+; as neighbours, and stepping between them is a jump from floor to floor.
+; One field costs a few ms and is only rebuilt when a walker picks a new goal;
+; the layout cannot change while the shop is open.
 ; =============================================================================
 
 UNREACHABLE     equ 255
 
 ; -----------------------------------------------------------------------------
-; build_walk -- walk_map[i] = 1 where customers may stand: floor or door tiles
-; with no object, or a walkway. Call when the shop opens.
+; build_walk -- walk_map[i] = 1 where people may stand: walkable tiles with no
+; object, or a walkway. Call when the shop opens.
 ; -----------------------------------------------------------------------------
 build_walk:
-        ld hl,walk_map                  ; 110 bytes: the 10 past the end stay 0
+        ld hl,walk_map                  ; WORLD+10 bytes: the tail stays 0
         ld de,walk_map+1
-        ld bc,ROOM_W*ROOM_H+9
+        ld bc,WORLD+9
         ld (hl),0
         ldir
         ld hl,room_map
         ld de,obj_map
         ld ix,walk_map
-        ld b,ROOM_W*ROOM_H
-.cell:  ld a,(hl)
-        cp T_FLOOR_B+1
-        jr c,.floor
-        cp T_DOOR
-        jr nz,.no
-.floor: ld a,(de)
+        ld b,WORLD
+.cell:  push hl
+        push bc
+        ld c,(hl)
+        ld b,0
+        ld hl,tile_flags
+        add hl,bc
+        ld a,(hl)
+        pop bc
+        pop hl
+        and TF_WALK
+        jr z,.no
+        ld a,(de)
         or a
         jr z,.yes
         cp OBJ_WALKWAY
@@ -42,8 +50,8 @@ build_walk:
         ret
 
 ; -----------------------------------------------------------------------------
-; bfs -- A = goal cell index, HL = field (100 bytes) -> distances
-; The room is walled on every side, so a walkable cell's left/right
+; bfs -- A = goal cell index, HL = field (WORLD bytes) -> distances
+; Both floors are walled on every side, so a walkable cell's left/right
 ; neighbours never wrap a row; up/down only need a range check.
 ; -----------------------------------------------------------------------------
 bfs:
@@ -53,7 +61,7 @@ bfs:
         ld e,l
         inc de
         ld (hl),UNREACHABLE
-        ld bc,ROOM_W*ROOM_H-1
+        ld bc,WORLD-1
         ldir
         pop af
         ld hl,(bfs_field)
@@ -94,9 +102,17 @@ bfs:
         ld a,c
         inc a
         call .try
+        ld a,c                          ; the stairs join the floors
+        cp STAIRS_G
+        ld a,STAIRS_B
+        call z,.try
+        ld a,c
+        cp STAIRS_B
+        ld a,STAIRS_G
+        call z,.try
         jr .loop
 
-.try:   cp ROOM_W*ROOM_H                ; also catches "0 - 10" wrapping round
+.try:   cp WORLD                        ; also catches "0 - 10" wrapping round
         ret nc
         ld e,a
         ld d,0
@@ -124,7 +140,7 @@ bfs:
         ret
 
 ; -----------------------------------------------------------------------------
-; idx_to_cell -- A = cell index -> D = column, E = row
+; idx_to_cell -- A = cell index -> D = column, E = world row
 ; -----------------------------------------------------------------------------
 idx_to_cell:
         ld e,0

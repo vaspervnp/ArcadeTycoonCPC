@@ -100,10 +100,10 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 * [x] Build Drachma/Token economy, machine wear-and-tear, and end-of-day financial summary screen.
 
 ### Milestone 4: Staff, Food, & Underground Mechanics (Weeks 8–10)
-* [ ] Add Electrician AI (walks to smoking/broken machines to fix them).
-* [ ] Add Kantina counter logic (Frappé & Bougatsa inventory and customer hunger/thirst meters).
-* [ ] Implement Secret Basement toggle (switching view between Ground Floor and Underground).
-* [ ] Implement Store Guard age-check logic and Police Raid minigame/alert system.
+* [x] Add Electrician AI (walks to smoking/broken machines to fix them).
+* [x] Add Kantina counter logic (Frappé & Bougatsa inventory and customer hunger/thirst meters).
+* [x] Implement Secret Basement toggle (switching view between Ground Floor and Underground).
+* [x] Implement Store Guard age-check logic and Police Raid minigame/alert system.
 
 ### Milestone 5: 20-Year Progression & Disk Streaming (Weeks 11–13)
 * [ ] Create the database of ~30 satire arcade games across 5 eras (1982–2002).
