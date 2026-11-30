@@ -12,16 +12,17 @@ pen_tab:        defs 16         ; Mode 1 byte for each 4-pixel pattern (set_pen)
 
 ; input
 kbd_matrix:     defs 10
-act_now:        defs 3
-act_prev:       defs 3
-act_edge:       defs 3          ; newly pressed: byte 1, 2, 3
+act_now:        defs ACT_BYTES
+act_prev:       defs ACT_BYTES
+act_edge:       defs ACT_BYTES  ; newly pressed: byte 1, 2, 3, 4
 act2_edge       equ act_edge+1
 act3_edge       equ act_edge+2
+act4_edge       equ act_edge+3
 rep_timer:      defs 1
 
 ; text
-language:       defs 1          ; LANG_EN / LANG_GR
 numbuf:         defs 24
+strbuf:         defs 48         ; get_str copies the text here from bank &C7
 fmt_tmp:        defs 4
 fmt_sep:        defs 1
 text_top:       defs 1          ; first text row: 20 (HUD) or 0 (report page)
@@ -34,18 +35,54 @@ help_timer:     defs 1
 hud_dirty:      defs 1          ; bit per buffer still to update
 full_hud_off:   defs 1          ; leave the report page on the next flip
 
-; world (both floors)
+; ---- saved game: everything from save_start to save_end goes to the disc --
+save_start:
+save_magic:     defs 4          ; "UFA" + version (title.asm)
 room_map:       defs WORLD
 obj_map:        defs WORLD
 cond_map:       defs WORLD      ; machine condition 0-100 (0 = broken)
-view:           defs 1          ; floor on screen: 0 ground, 1 basement
 basement:       defs 1          ; dug?
+money:          defs 4
+year:           defs 4
+month:          defs 1          ; 0 = January
+sel_machine:    defs 1          ; item to buy
+cur_x:          defs 1
+cur_y:          defs 1
+token_price:    defs 1
+elec_hired:     defs 1
+guard_hired:    defs 1
+lookout_hired:  defs 1
+frappe_stock:   defs 1
+bougatsa_stock: defs 1
+heat:           defs 1          ; police interest 0-255
+language:       defs 1          ; LANG_EN / LANG_GR
+save_end:
+SAVE_LEN        equ save_end-save_start
+
+view:           defs 1          ; floor on screen: 0 ground, 1 basement
+now_m:          defs 1          ; months since January 1982
+infl:           defs 1          ; price index, 1982 = 10
+ev_basket:      defs 1          ; EuroBasket '87 fever
+ev_tourists:    defs 1          ; 1997 Cultural Capital
+eras_loaded:    defs 1          ; era packs in bank &C5 (bit per era)
+news:           defs 1
+title_msg:      defs 1
+price_buf:      defs 4
+book_tmp:       defs 4
+chk_save:       defs 1
+fw_job:         defs 2
+fw_sp:          defs 2
+fw_ok:          defs 1
+fw_name_len:    defs 1
+fw_dest:        defs 2
+fw_bc_alt:      defs 2
+fw_af_alt:      defs 2
 rc_col:         defs 1
 rc_idx:         defs 2
 rc_item:        defs 1
 cf_row:         defs 1
 col_dirty:      defs ROOM_W         ; bit 0 = buffer &8000, bit 1 = buffer &C000
-stage_buf:      defs GFX_CABINET_SIZE
+stage_buf:      defs GFX_GAME_SIZE
 
 ; drawing
 erase_cnt:      defs 2          ; rectangles to erase, per buffer
@@ -58,23 +95,10 @@ cur_bit:        defs 1          ; dirty bit of the buffer being drawn
 loop_count:     defs 1          ; main loop iterations (test/perf probe)
 
 ; game
-money:          defs 4
 refund:         defs 4
-year:           defs 4
-month:          defs 1          ; 0 = January
-sel_machine:    defs 1          ; item to buy
-cur_x:          defs 1
-cur_y:          defs 1
-token_price:    defs 1
 token_price_32: defs 4          ; token_price as a 32-bit value for printing
 rng_seed:       defs 2
-elec_hired:     defs 1
-guard_hired:    defs 1
-lookout_hired:  defs 1
-frappe_stock:   defs 1
-bougatsa_stock: defs 1
 order_what:     defs 1
-heat:           defs 1          ; police interest 0-255
 cm_items:       defs 1
 
 ; shop open

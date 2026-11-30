@@ -338,9 +338,7 @@ render_column:
         ; item: 16x32, its top half overlaps the cell above
         dec a
         ld (rc_item),a
-        ld hl,GFX_CABINET
-        ld bc,GFX_CABINET_SIZE
-        call stage_sprite
+        call stage_item
         pop de
         push de
         dec e
@@ -349,8 +347,8 @@ render_column:
         or #40
         ld h,a
         ld de,stage_buf
-        ld b,GFX_CABINET_H
-        ld c,GFX_CABINET_W
+        ld b,GFX_GAME_H
+        ld c,GFX_GAME_W
         call blit_masked
         ld hl,(rc_idx)                  ; broken machine? stick the sign on it
         ld bc,cond_map
@@ -412,6 +410,20 @@ staff_sprite:
         db #FF                          ; OBJ_STAFF
         db 13                           ; OBJ_GUARD
         db 14                           ; OBJ_LOOKOUT
+
+; -----------------------------------------------------------------------------
+; stage_item -- copy item A's cabinet (bank &C4 or &C5) into stage_buf.
+; Leaves RAM_BG paged in.
+; -----------------------------------------------------------------------------
+stage_item:
+        call item_sprite                ; C = its bank, HL = address
+        ld b,#7F
+        out (c),c
+        ld de,stage_buf
+        ld bc,GFX_GAME_SIZE
+        ldir
+        RAMCFG RAM_BG
+        ret
 
 ; -----------------------------------------------------------------------------
 ; stage_sprite -- copy sprite A of a sheet from the sprite bank into stage_buf

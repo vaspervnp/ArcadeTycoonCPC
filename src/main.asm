@@ -20,25 +20,51 @@
 
         include "hw.asm"
         include "../build/gfx_equ.asm"
+        include "../build/strings_equ.asm"
 
         org #4000
 boot:
         di
         ld bc,#7F00+GA_MODE0            ; ROMs off from now on: the firmware is gone
         out (c),c
+        ld bc,#7F00+RAM_FWSAVE          ; ... but keep its RAM for the disc
+        out (c),c                       ; (extra bank 7 at &C000, see disk.asm)
+        ld hl,FW_RAM
+        ld de,FW_COPY
+        ld bc,FW_RAM_LEN
+        ldir
+        ld hl,#0000
+        ld de,FW_VEC_COPY
+        ld bc,#40
+        ldir
+        exx                             ; the firmware's own registers: BC' =
+        ld (FW_REGS),bc                 ; gate array port + ROM/mode state,
+        exx                             ; AF' = its interrupt flag
+        ex af,af'
+        push af
+        ex af,af'
+        pop hl
+        ld (FW_REGS+2),hl
         ld bc,#7F00+RAM_MAIN
         out (c),c
-        ld hl,payload                   ; engine image sits right after this stub
+        ld hl,payload                   ; low engine image sits after the high part
         ld de,ENGINE_ORG
         ld bc,engine_end-engine_start
         ldir                            ; dest < src, so a forward copy is safe
         jp engine_start
 
-; ---- high data: stays where BASIC loaded it (&4000 window, RAM_MAIN only) ----
+; ---- high part: stays where BASIC loaded it (&4000 window, RAM_MAIN only) ----
+; Code here may only run with the plain map paged in; it calls into low RAM
+; freely, as every low routine that pages a bank pages RAM_MAIN back.
 hi_data:
-        include "../build/strings.asm"
 font_gfx:
         incbin "../build/font.bin"
+        include "path.asm"
+        include "custai.asm"
+        include "sim.asm"
+        include "events.asm"
+        include "title.asm"
+        include "game.asm"
 hi_data_end:
 
 payload:
@@ -101,16 +127,19 @@ sys_init:
 ; check_128k -- stop with a red border on a 64K machine
 ; -----------------------------------------------------------------------------
 check_128k:
-        RAMCFG RAM_SPARE
-        ld a,#AA
-        ld (BANK_WINDOW),a
+        ld hl,CHECK_ADDR                ; in the gap between the firmware copy
+        RAMCFG RAM_MAIN                 ; and the text in bank 7; the base RAM
+        ld a,(hl)                       ; byte at the same address is kept
+        ld (chk_save),a
+        RAMCFG RAM_TEXT
+        ld (hl),#AA
         RAMCFG RAM_MAIN
-        ld a,#55
-        ld (BANK_WINDOW),a              ; on a 64K CPC this hits the same byte
-        RAMCFG RAM_SPARE
-        ld a,(BANK_WINDOW)
-        ld e,a
+        ld (hl),#55                     ; on a 64K CPC this hits the same byte
+        RAMCFG RAM_TEXT
+        ld e,(hl)
         RAMCFG RAM_MAIN
+        ld a,(chk_save)
+        ld (hl),a
         ld a,e
         cp #AA
         ret z
@@ -121,6 +150,7 @@ check_128k:
 .stop:  di
         halt
         jr .stop
+CHECK_ADDR      equ #5B00
 
 ; -----------------------------------------------------------------------------
 ; set_inks -- HL = 16 ink values for pens 0-15; border black
@@ -253,10 +283,8 @@ SPLIT_WAIT2     equ 85
         include "text.asm"
         include "items.asm"
         include "room.asm"
-        include "path.asm"
-        include "cust.asm"
-        include "sim.asm"
-        include "game.asm"
+        include "draw.asm"
+        include "disk.asm"
 
 ; ---- data ---------------------------------------------------------------------
         include "../build/palette.asm"

@@ -18,13 +18,71 @@ GAME0        | UZAY MARAUDERS                        | ΟΥΖΑΪ ΜΑΡΑΟΥΝ
 GAME1        | PUCK-MAKIS                            | ΠΑΚ-ΜΑΚΗΣ
 GAME2        | GAIDAROS KONG                         | ΓΑΪΔΑΡΟΣ ΚΟΝΓΚ
 GAME3        | GALAXIAS '82                          | ΓΑΛΑΞΙΑΣ '82
-GAME4        | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
-GAME5        | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
-GAME6        | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
+GAME4        | VATRAHOS EGNATIAS                     | ΒΑΤΡΑΧΟΣ ΕΓΝΑΤΙΑΣ
+GAME5        | SARANTA-PODAROUSA                     | ΣΑΡΑΝΤΑΠΟΔΑΡΟΥΣΑ
+GAME6        | SOUVLAKI FIGHTER                      | ΣΟΥΒΛΑΚΙ ΦΑΪΤΕΡ
+GAME7        | EGNATIA DRIFT                         | ΕΓΝΑΤΙΑ ΝΤΡΙΦΤ
+GAME8        | DIPLO DRIBBLE                         | ΔΙΠΛΟ ΝΤΡΙΜΠΛ
+GAME9        | BOUGATSA BOBBLE                       | ΜΠΟΥΓΑΤΣΑ ΜΠΟΜΠΛ
+GAME10       | DIPLO DRAKOUMEL                       | ΔΙΠΛΟ ΔΡΑΚΟΥΜΕΛ
+GAME11       | TETRAKIS                              | ΤΕΤΡΑΚΗΣ
+GAME12       | FINAL FASARIA                         | ΦΑΪΝΑΛ ΦΑΣΑΡΙΑ
+GAME13       | OMONOIA BRAWLER II                    | ΟΜΟΝΟΙΑ ΜΠΡΟΛΕΡ II
+GAME14       | MORTAL KOMBOS                         | ΜΟΡΤΑΛ ΚΟΜΠΟΣ
+GAME15       | GALIS JAM '93                         | ΓΚΑΛΗΣ ΤΖΑΜ '93
+GAME16       | DAFNI USA                             | ΔΑΦΝΗ USA
+GAME17       | SAMOURAKI SHOWDOWN                    | ΣΑΜΟΥΡΑΚΙ ΣΟΟΥΝΤΑΟΥΝ
+GAME18       | TEKES 3                               | ΤΕΚΕΣ 3
+GAME19       | METALLIKO SALIGKARI                   | ΜΕΤΑΛΛΙΚΟ ΣΑΛΙΓΚΑΡΙ
+GAME20       | TIME KRISI                            | ΤΑΪΜ ΚΡΙΣΗ
+GAME21       | SPITI TON PETHAMENON                  | ΣΠΙΤΙ ΤΩΝ ΠΕΘΑΜΕΝΩΝ
+GAME22       | ZEIBEKIKO REVOLUTION                  | ΖΕΪΜΠΕΚΙΚΟ ΡΕΒΟΛΙΟΥΣΙΟΝ
+GAME23       | TRELO TAXI                            | ΤΡΕΛΟ ΤΑΞΙ
+GAME24       | KAFENEIO STRIKE                       | ΚΑΦΕΝΕΙΟ ΣΤΡΑΪΚ
+GAME25       | TEKES TAG                             | ΤΕΚΕΣ ΤΑΓΚ
+GAME26       | VIRTUA TAVLI                          | ΒΙΡΤΣΟΥΑ ΤΑΒΛΙ
+GAME27       | PUMP IT PAPOU                         | ΠΑΜΠ ΙΤ ΠΑΠΠΟΥ
+GAME28       | INITIAL DIMITRIS                      | ΙΝΙΣΙΑΛ ΔΗΜΗΤΡΗΣ
+GAME29       | PRO EVOLUTION FRAPPE                  | ΠΡΟ ΕΒΟΛΙΟΥΣΙΟΝ ΦΡΑΠΕ
+GAME30       | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
+GAME31       | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
+GAME32       | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
+
+# one-liners shown when a game is picked in the shop (max 40 characters)
+DESC0        | THEY CAME FROM SPACE FOR OUR DRACHMAS | ΗΡΘΑΝ ΑΠ'ΤΟ ΔΙΑΣΤΗΜΑ ΓΙΑ ΤΙΣ ΔΡΑΧΜΕΣ
+DESC1        | EAT THE DOTS, DODGE THE TAX OFFICE    | ΦΑΕ ΤΙΣ ΤΕΛΙΤΣΕΣ, ΑΠΟΦΥΓΕ ΤΗΝ ΕΦΟΡΙΑ
+DESC2        | A DONKEY THROWS BARRELS OF RETSINA    | ΓΑΪΔΑΡΟΣ ΠΕΤΑΕΙ ΒΑΡΕΛΙΑ ΡΕΤΣΙΝΑ
+DESC3        | GALAXIES AWAY, STILL NO BUS TO KALAMARIA | ΓΑΛΑΞΙΕΣ ΜΑΚΡΙΑ, ΛΕΩΦΟΡΕΙΟ ΠΟΥΘΕΝΑ
+DESC4        | CROSS EGNATIA AT RUSH HOUR. GOOD LUCK | ΠΕΡΑΣΕ ΤΗΝ ΕΓΝΑΤΙΑ ΣΤΙΣ 2. ΚΑΛΗ ΤΥΧΗ
+DESC5        | A CENTIPEDE IN THE GARDEN OF YIAYIA   | ΣΑΡΑΝΤΑΠΟΔΑΡΟΥΣΑ ΣΤΟΝ ΚΗΠΟ ΤΗΣ ΓΙΑΓΙΑΣ
+DESC6        | KARATE FOR ONE PITA GYRO, NO ONIONS   | ΚΑΡΑΤΕ ΓΙΑ ΕΝΑ ΓΥΡΟ ΧΩΡΙΣ ΚΡΕΜΜΥΔΙ
+DESC7        | A FERRARI ON EGNATIA. IN YOUR DREAMS  | ΦΕΡΑΡΙ ΣΤΗΝ ΕΓΝΑΤΙΑ. ΣΤΑ ΟΝΕΙΡΑ ΣΟΥ
+DESC8        | TWO-ON-TWO BASKETBALL. GREECE MAD FOR IT | ΜΠΑΣΚΕΤ ΔΥΟ ΕΝΑΝΤΙΟΝ ΔΥΟ. ΤΡΕΛΑ!
+DESC9        | TWO DRAGONS BLOW BUBBLES OF BOUGATSA  | ΔΡΑΚΑΚΙΑ ΦΥΣΑΝΕ ΦΟΥΣΚΕΣ ΜΠΟΥΓΑΤΣΑ
+DESC10       | TWIN BROTHERS CLEAN UP VARDARIS       | ΔΙΔΥΜΑ ΑΔΕΡΦΙΑ ΚΑΘΑΡΙΖΟΥΝ ΤΟ ΒΑΡΔΑΡΗ
+DESC11       | FALLING BRICKS, LIKE A POLYKATOIKIA   | ΤΟΥΒΛΑ ΠΟΥ ΠΕΦΤΟΥΝ, ΣΑΝ ΠΟΛΥΚΑΤΟΙΚΙΑ
+DESC12       | THE MAYOR'S DAUGHTER IS IN TROUBLE    | Η ΚΟΡΗ ΤΟΥ ΔΗΜΑΡΧΟΥ ΣΕ ΜΠΕΛΑΔΕΣ
+DESC13       | HADOUKEN AT THE KIOSK. LINE UP COINS! | ΧΑΝΤΟΥΚΕΝ! ΟΙ ΜΑΡΚΕΣ ΠΑΝΕ ΣΤΗ ΣΕΙΡΑ
+DESC14       | FINISH HIM. THE PARENTS ARE NOT HAPPY | ΤΕΛΕΙΩΣΕ ΤΟΝ. ΟΙ ΓΟΝΕΙΣ ΔΕΝ ΧΑΙΡΟΝΤΑΙ
+DESC15       | HE'S ON FIRE! THE WHOLE CITY GOES WILD | ΠΑΙΡΝΕΙ ΦΩΤΙΑ! ΤΡΕΛΑΙΝΕΤΑΙ Η ΠΟΛΗ
+DESC16       | 8 PLAYERS RACE TO THE BEACH. LET'S GO! | ΟΚΤΩ ΑΓΩΝΙΖΟΝΤΑΙ ΓΙΑ ΤΗΝ ΠΑΡΑΛΙΑ
+DESC17       | SWORDS, BLOOD AND A NEO-GEO CARTRIDGE | ΣΠΑΘΙΑ, ΑΙΜΑ ΚΑΙ ΚΑΣΕΤΑ ΝΕΟ-ΓΚΕΟ
+DESC18       | IRON FIST TOURNAMENT IN NEA PARALIA   | ΤΟΥΡΝΟΥΑ ΓΡΟΘΙΑΣ ΣΤΗ ΝΕΑ ΠΑΡΑΛΙΑ
+DESC19       | A TANK, A SNAIL AND MANY EXPLOSIONS   | ΕΝΑ ΤΑΝΚ, ΕΝΑ ΣΑΛΙΓΚΑΡΙ, ΠΟΛΛΑ ΜΠΑΜ
+DESC20       | PEDAL DOWN, HIDE, RELOAD. TOTAL CRISIS | ΠΑΤΑ, ΚΡΥΨΟΥ, ΓΕΜΙΣΕ. ΚΡΙΣΗ ΑΠΟΛΥΤΗ
+DESC21       | ZOMBIES AT THE ROTONDA AFTER MIDNIGHT | ΖΟΜΠΙ ΣΤΗ ΡΟΤΟΝΤΑ ΜΕΤΑ ΤΑ ΜΕΣΑΝΥΧΤΑ
+DESC22       | DANCE ZEIBEKIKO ON THE ARROWS, OPA!   | ΖΕΪΜΠΕΚΙΚΟ ΠΑΝΩ ΣΤΑ ΒΕΛΑΚΙΑ, ΩΠΑ!
+DESC23       | FARES TO THE AIRPORT, NO SEATBELTS    | ΚΟΥΡΣΕΣ ΓΙΑ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΧΩΡΙΣ ΖΩΝΗ
+DESC24       | TERRORISTS WIN IF THE FRAPPE GOES WARM | ΑΝ ΖΕΣΤΑΘΕΙ Ο ΦΡΑΠΕΣ, ΚΕΡΔΙΖΟΥΝ ΟΙ ΚΑΚΟΙ
+DESC25       | TAG-TEAM FIGHTS. BRING A FRIEND       | ΜΑΧΕΣ ΣΕ ΖΕΥΓΑΡΙΑ. ΦΕΡΕ ΚΑΙ ΦΙΛΟ
+DESC26       | BACKGAMMON IN 3D. THE OLD MEN APPROVE | ΤΑΒΛΙ ΣΕ 3D. ΟΙ ΠΑΠΠΟΥΔΕΣ ΕΓΚΡΙΝΟΥΝ
+DESC27       | NINE ARROWS AND A GRANDPA WHO WON'T STOP | ΕΝΝΙΑ ΒΕΛΑΚΙΑ, ΕΝΑΣ ΑΣΤΑΜΑΤΗΤΟΣ ΠΑΠΠΟΥΣ
+DESC28       | DRIFTING DOWN TO CHORTIATIS AT NIGHT  | ΝΤΡΙΦΤ ΣΤΟ ΧΟΡΤΙΑΤΗ ΜΕΣΑ ΣΤΗ ΝΥΧΤΑ
+DESC29       | FOOTBALL ON PC: ONE MORE MATCH, MAMA! | ΜΠΑΛΑ ΣΤΟ PC: ΑΛΛΟ ΕΝΑ ΜΑΤΣ, ΜΑΝΑ!
 
 # prep help line: four pages, one after the other
 HELP1        | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
-HELP2        | TAB:ITEM V:FLOOR U:DIG BASEMENT L:ΕΛ   | TAB:ΕΙΔΟΣ V:ΟΡΟΦΟΣ U:ΥΠΟΓΕΙΟ L:EN
+HELP2        | TAB:ITEM V:FLOOR U:DIG W:SAVE L:ΕΛ     | TAB:ΕΙΔΟΣ V:ΟΡΟΦ U:ΥΠΟΓΕΙΟ W:SAVE L:EN
 HELP3        | HIRE E:ELECTRICIAN G:GUARD T:LOOKOUT   | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡΗΣ T:ΤΣΙΛΙΑΔΟΡΟΣ
 HELP4        | KANTINA STOCK: F:FRAPPE B:BOUGATSA     | ΚΑΝΤΙΝΑ: F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ
 HELP_OPEN    | SPC:FAST V:FLOOR L:ΕΛ                  | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ L:EN
@@ -100,3 +158,26 @@ MONTH9       | SEP                                   | ΣΕΠ
 MONTH10      | OCT                                   | ΟΚΤ
 MONTH11      | NOV                                   | ΝΟΕ
 MONTH12      | DEC                                   | ΔΕΚ
+
+# eras and events (shown at the start of the month they begin)
+ERA1         | 1986: SIT-DOWN RACERS, BEAT 'EM UPS!  | 1986: ΚΑΘΙΣΤΑ ΑΓΩΝΙΣΤΙΚΑ ΚΑΙ ΞΥΛΟ!
+ERA2         | 1990: THE GOLDEN AGE OF FIGHTERS      | 1990: Η ΧΡΥΣΗ ΕΠΟΧΗ ΤΩΝ ΜΑΧΩΝ
+ERA3         | 1995: 3D, LIGHT GUNS AND DANCE MATS   | 1995: 3D, ΠΙΣΤΟΛΙΑ ΚΑΙ ΧΟΡΟΣ
+ERA4         | 2000: LAN PCS ARE TAKING OVER         | 2000: ΤΑ PC ΣΕ ΔΙΚΤΥΟ ΚΑΤΑΚΤΟΥΝ
+EV_BASKET    | EUROBASKET '87: GREECE ARE CHAMPIONS! | ΕΥΡΩΜΠΑΣΚΕΤ '87: ΠΡΩΤΑΘΛΗΤΕΣ ΕΥΡΩΠΗΣ!
+EV_TOURISTS  | 1997: CULTURAL CAPITAL - TOURISTS!    | 1997: ΠΟΛΙΤΙΣΤΙΚΗ ΠΡΩΤΕΥΟΥΣΑ! ΤΟΥΡΙΣΤΕΣ
+MSG_NEWGAME  | NEW RELEASE IN THE CATALOGUE (TAB)    | ΝΕΟ ΠΑΙΧΝΙΔΙ ΣΤΟΝ ΚΑΤΑΛΟΓΟ (TAB)
+MSG_SAVED    | GAME SAVED ON THE DISC                | ΤΟ ΠΑΙΧΝΙΔΙ ΑΠΟΘΗΚΕΥΤΗΚΕ
+MSG_DISKERR  | DISC ERROR - NOTHING DONE             | ΣΦΑΛΜΑ ΔΙΣΚΕΤΑΣ - ΤΙΠΟΤΑ
+MSG_LOADED   | WELCOME BACK                          | ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ
+
+# title page and disc pages (full Mode 1)
+T_TITLE1     | ARCADE TYCOON                         | ARCADE TYCOON
+T_TITLE2     | UFADIKO                               | ΟΥΦΑΔΙΚΟ
+T_SUB        | THESSALONIKI 1982 - 2002              | ΘΕΣΣΑΛΟΝΙΚΗ 1982 - 2002
+T_NEW        | 1  NEW GAME                           | 1  ΝΕΟ ΠΑΙΧΝΙΔΙ
+T_LOAD       | 2  LOAD SAVED GAME                    | 2  ΣΥΝΕΧΕΙΑ ΑΠΟΘΗΚΕΥΜΕΝΟΥ
+T_LANG       | L  ΕΛΛΗΝΙΚΑ                           | L  ENGLISH
+T_NOSAVE     | NO SAVED GAME ON THIS DISC            | ΔΕΝ ΥΠΑΡΧΕΙ ΑΠΟΘΗΚΕΥΣΗ
+T_LOADING    | LOADING FROM DISC...                  | ΦΟΡΤΩΣΗ ΑΠΟ ΤΗ ΔΙΣΚΕΤΑ...
+T_SAVING     | SAVING TO DISC...                     | ΑΠΟΘΗΚΕΥΣΗ ΣΤΗ ΔΙΣΚΕΤΑ...

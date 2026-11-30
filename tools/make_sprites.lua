@@ -244,23 +244,133 @@ local CAB = {
   "................",
   "................",
 }
-local GAMES = {
-  { -- 0 Uzay Marauders : blue cab, green marquee, invaders on screen
-    s = { b = "1", d = "2", m = "C", x = "0" },
-    screen = { "0C0C0C", "000000", "C0C0C0", "000000", "000000", "000000", "00B000" } },
-  { -- 1 Puck-Makis : yellow candy cab, maze + puck
-    s = { b = "6", d = "5", m = "2", x = "6" },
-    screen = { "222222", "207072", "200602", "206602", "207072", "222222", "000000" } },
-  { -- 2 Gaidaros Kong : red cab, girders and ladders
-    s = { b = "4", d = "3", m = "5", x = "7" },
-    screen = { "050000", "444440", "00000B", "044444", "0B0000", "444444", "006000" } },
-  { -- 3 Galaxias '82 : grey cab, starfield formation
-    s = { b = "8", d = "7", m = "1", x = "6" },
-    screen = { "6A6A6A", "0A0A0A", "700070", "000700", "070000", "000000", "004000" } },
+-- Cabinet styles. Placeholders: b body, d trim, m marquee, x marquee text;
+-- "SSSSSS" rows take the game's 6x7 screen art, top to bottom.
+local SITDOWN = { -- racing: screen, steering wheel, seat
+  "................", "................",
+  "..000000000000..", "..0mmmmmmmmmm0..", "..0mxmxxmxmxm0..", "..0mmmmmmmmmm0..",
+  "..0dddddddddd0..", ".0bb00000000bb0.",
+  ".0bb0SSSSSS0bb0.", ".0bb0SSSSSS0bb0.", ".0bb0SSSSSS0bb0.", ".0bb0SSSSSS0bb0.",
+  ".0bb0SSSSSS0bb0.", ".0bb0SSSSSS0bb0.", ".0bb0SSSSSS0bb0.",
+  ".0bb00000000bb0.", ".0bbbbbbbbbbbb0.", ".0bbb000000bbb0.", ".0bb00b88b00bb0.",
+  ".0bbb000000bbb0.", ".0bbbbbbbbbbbb0.", ".00000000000000.",
+  "..0dddddddddd0..", "..0d00000000d0..", "..0d0dddddd0d0..", "..0d0dddddd0d0..",
+  "..0dddddddddd0..", "..000000000000..",
+  "................", "................", "................", "................",
 }
-GAMES[#GAMES+1] = { -- 6 Video poker (basement): magenta casino cab, cards
-  s = { b = "9", d = "A", m = "4", x = "6" },
-  screen = { "000000", "770770", "740740", "770770", "700700", "000000", "0C0C0C" } }
+local LIGHTGUN = {} -- upright with a gun on each side of the panel
+for i, r in ipairs(CAB) do LIGHTGUN[i] = r end
+LIGHTGUN[19] = ".44dddddddddd22."
+local DANCE = { -- screen over a big step platform
+  "................", "................",
+  "...0000000000...", "..0mmmmmmmmmm0..", "..0mxmxxmxmxm0..", "..0mmmmmmmmmm0..",
+  "..0bbbbbbbbbb0..", "..0b00000000b0..",
+  "..0b0SSSSSS0b0..", "..0b0SSSSSS0b0..", "..0b0SSSSSS0b0..", "..0b0SSSSSS0b0..",
+  "..0b0SSSSSS0b0..", "..0b0SSSSSS0b0..", "..0b0SSSSSS0b0..",
+  "..0b00000000b0..", "..0bbbbbbbbbb0..",
+  "0000000000000000", "0dddddddddddddd0", "0dd44dd66dd22dd0", "0dd44dd66dd22dd0",
+  "0dddddddddddddd0", "0dd66dd22dd44dd0", "0dd66dd22dd44dd0", "0dddddddddddddd0",
+  "0000000000000000",
+  "................", "................", "................", "................",
+  "................", "................",
+}
+local PCDESK = { -- LAN cafe: CRT on a desk, keyboard, chair
+  "................", "................", "................",
+  "...0000000000...", "..088888888880..", "..080000000080..",
+  "..080SSSSSS080..", "..080SSSSSS080..", "..080SSSSSS080..", "..080SSSSSS080..",
+  "..080SSSSSS080..", "..080SSSSSS080..", "..080SSSSSS080..",
+  "..080000000080..", "..088888888880..", "....00888800....",
+  "0000000000000000", "0FFFFFFFFFFFFFF0", "0F888888888FFFF0", "0F777777777F44F0",
+  "0FFFFFFFFFFFFFF0", "00F0000000000F00", ".0F0........0F0.", ".0F0..0110..0F0.",
+  ".0F0.011110.0F0.", ".0F0.011110.0F0.", ".000..0110..000.",
+  "................", "................", "................", "................",
+  "................",
+}
+
+-- The 30 games, in id order; 6 per era (era packs ERA82..ERA00 on the disc).
+local GAMES = {
+  -- era 0: 1982-85
+  { CAB, { b = "1", d = "2", m = "C", x = "0" }, -- Uzay Marauders
+    { "0C0C0C", "000000", "C0C0C0", "000000", "000000", "000000", "00B000" } },
+  { CAB, { b = "6", d = "5", m = "2", x = "6" }, -- Puck-Makis
+    { "222222", "207072", "200602", "206602", "207072", "222222", "000000" } },
+  { CAB, { b = "4", d = "3", m = "5", x = "7" }, -- Gaidaros Kong
+    { "050000", "444440", "00000B", "044444", "0B0000", "444444", "006000" } },
+  { CAB, { b = "8", d = "7", m = "1", x = "6" }, -- Galaxias '82
+    { "6A6A6A", "0A0A0A", "700070", "000700", "070000", "000000", "004000" } },
+  { CAB, { b = "C", d = "E", m = "6", x = "0" }, -- Vatrahos Egnatias
+    { "222222", "255222", "222255", "000000", "404004", "000000", "00C000" } },
+  { CAB, { b = "9", d = "A", m = "C", x = "0" }, -- Saranta-Podarousa
+    { "0A00A0", "CCCCC0", "000A00", "A00000", "00000A", "000000", "006000" } },
+  -- era 1: 1986-89
+  { CAB, { b = "5", d = "F", m = "4", x = "6" }, -- Souvlaki Fighter
+    { "000000", "4000B0", "4400BB", "4000B0", "404B0B", "000000", "555555" } },
+  { SITDOWN, { b = "4", d = "7", m = "2", x = "6" }, -- Egnatia Drift
+    { "222222", "2C22C2", "088880", "888888", "884488", "844448", "888888" } },
+  { CAB, { b = "2", d = "1", m = "5", x = "7" }, -- Diplo Dribble
+    { "444000", "050000", "000000", "005000", "0B0040", "000000", "555555" } },
+  { CAB, { b = "B", d = "E", m = "A", x = "7" }, -- Bougatsa Bobble
+    { "0B0000", "B0B0C0", "0B0CCC", "000000", "0B0000", "B0B060", "555555" } },
+  { CAB, { b = "1", d = "2", m = "4", x = "6" }, -- Diplo Drakoumel
+    { "000000", "0D00D0", "2B004B", "2B004B", "020040", "000000", "FFFFFF" } },
+  { CAB, { b = "E", d = "B", m = "4", x = "6" }, -- Tetrakis
+    { "000000", "004000", "004400", "000020", "220220", "6CC662", "66CC66" } },
+  -- era 2: 1990-94
+  { CAB, { b = "8", d = "7", m = "4", x = "6" }, -- Final Fasaria
+    { "999999", "000000", "0D00D0", "0B00E0", "0B00E0", "000000", "888888" } },
+  { CAB, { b = "2", d = "1", m = "6", x = "4" }, -- Omonoia Brawler II
+    { "222222", "000000", "4000B0", "44006B", "4000B0", "000000", "FFFFFF" } },
+  { CAB, { b = "3", d = "4", m = "6", x = "0" }, -- Mortal Kombos
+    { "000000", "600060", "C0004C", "60006C", "600060", "000000", "333333" } },
+  { CAB, { b = "4", d = "3", m = "2", x = "7" }, -- Galis Jam '93
+    { "000000", "057000", "007700", "000000", "2B0040", "000000", "555555" } },
+  { SITDOWN, { b = "2", d = "1", m = "4", x = "7" }, -- Dafni USA
+    { "222222", "666666", "088880", "888888", "8448B8", "844BB8", "888888" } },
+  { CAB, { b = "4", d = "3", m = "7", x = "4" }, -- Samouraki Showdown
+    { "0000F0", "000F00", "0D0F00", "0B7B00", "0B0B00", "000000", "FFFFFF" } },
+  -- era 3: 1995-99
+  { CAB, { b = "1", d = "2", m = "4", x = "7" }, -- Tekes 3
+    { "999999", "000000", "0D00D0", "4B0021", "4B0021", "000000", "AAAAAA" } },
+  { CAB, { b = "4", d = "3", m = "7", x = "2" }, -- Metalliko Saligkari
+    { "222222", "000000", "0F8800", "088880", "880088", "000000", "FFFFFF" } },
+  { LIGHTGUN, { b = "4", d = "3", m = "6", x = "0" }, -- Time Krisi
+    { "000000", "004000", "044400", "004000", "000000", "0000B0", "888888" } },
+  { LIGHTGUN, { b = "9", d = "A", m = "C", x = "0" }, -- Spiti ton Pethamenon
+    { "000000", "0C00C0", "CCC0C0", "0C00C0", "000000", "004000", "333333" } },
+  { DANCE, { b = "B", d = "E", m = "A", x = "7" }, -- Zeibekiko Revolution
+    { "000000", "040600", "444666", "040600", "000000", "020B00", "000000" } },
+  { SITDOWN, { b = "6", d = "5", m = "C", x = "0" }, -- Trelo Taxi
+    { "222222", "666666", "066660", "088880", "888888", "800008", "888888" } },
+  -- era 4: 2000-02
+  { PCDESK, {}, -- Kafeneio Strike
+    { "222222", "8888F8", "800008", "000000", "000000", "007700", "088770" } },
+  { CAB, { b = "9", d = "A", m = "6", x = "0" }, -- Tekes Tag
+    { "999999", "000000", "D00D0D", "B00B04", "B00B04", "000000", "AAAAAA" } },
+  { CAB, { b = "5", d = "F", m = "C", x = "7" }, -- Virtua Tavli
+    { "FFFFFF", "F7F4F7", "FF7F4F", "555555", "F4F7F4", "FF4F7F", "FFFFFF" } },
+  { DANCE, { b = "A", d = "9", m = "6", x = "4" }, -- Pump It Papou
+    { "000000", "404040", "040404", "404040", "000000", "0B0B00", "000000" } },
+  { SITDOWN, { b = "7", d = "8", m = "4", x = "7" }, -- Initial Dimitris
+    { "000000", "222222", "0E77E0", "888888", "877778", "888888", "00C800" } },
+  { PCDESK, {}, -- Pro Evolution Frappe
+    { "CCCCCC", "C7CCCC", "CC7C4C", "C7777C", "CC4C7C", "CCCC7C", "CCCCCC" } },
+}
+local POKER = { CAB, { b = "9", d = "A", m = "4", x = "6" }, -- video poker (basement)
+  { "000000", "770770", "740740", "770770", "700700", "000000", "0C0C0C" } }
+
+-- a cabinet: template with its screen rows substituted in order
+local function cabinet(img, x, game)
+  local rows, n = {}, 0
+  for y, r in ipairs(game[1]) do
+    if r:find("SSSSSS") then
+      n = n + 1
+      r = r:gsub("SSSSSS", game[3][n])
+    end
+    rows[y] = r
+  end
+  assert(#rows == 32 and n == 7, "template must be 32 rows with 7 screen rows")
+  paint(img, x, 0, rows, game[2])
+end
 
 local KANTINA = { -- 4 snack bar: fridge with frappes, counter with bougatsa
   "................",
@@ -330,25 +440,20 @@ local FROUTAKI = { -- 5 fruit machine (basement): reels, payout tray, lever
   "................",
   "................",
 }
--- sheet order = item ids: 0-3 arcade, 4 kantina, 5 froutaki, 6 video poker
+-- games sheet: 30 x 16x32, split into era packs by build_assets.py
 do
-  local spr, img = newSprite(16 * 7, 32)
-  local function cab(i, game)
-    local rows = {}
-    for y, r in ipairs(CAB) do
-      if y >= 9 and y <= 15 then
-        r = r:gsub("SSSSSS", game.screen[y - 8])
-      end
-      rows[y] = r
-    end
-    paint(img, i * 16, 0, rows, game.s)
-  end
-  for g = 1, 4 do cab(g - 1, GAMES[g]) end
+  local spr, img = newSprite(16 * #GAMES, 32)
+  for g, game in ipairs(GAMES) do cabinet(img, (g - 1) * 16, game) end
+  finish(spr, img, "games")
+end
+-- items sheet (always in memory): kantina, froutaki, video poker
+do
+  local spr, img = newSprite(16 * 3, 32)
   assert(#KANTINA == 32 and #FROUTAKI == 32)
-  paint(img, 4 * 16, 0, KANTINA)
-  paint(img, 5 * 16, 0, FROUTAKI)
-  cab(6, GAMES[5])
-  finish(spr, img, "cabinets")
+  paint(img, 0, 0, KANTINA)
+  paint(img, 16, 0, FROUTAKI)
+  cabinet(img, 32, POKER)
+  finish(spr, img, "items")
 end
 
 -------------------------------------------------------------------------------

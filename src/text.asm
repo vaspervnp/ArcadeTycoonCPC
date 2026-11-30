@@ -39,7 +39,9 @@ set_pen:
         ret
 
 ; -----------------------------------------------------------------------------
-; get_str -- A = string id -> HL = text in the current language
+; get_str -- A = string id -> HL = text in the current language.
+; The text lives in bank &C7 (TEXT.BIN); the string is copied to strbuf.
+; Call with RAM_MAIN paged in; leaves it paged in.
 ; -----------------------------------------------------------------------------
 get_str:
         ld l,a
@@ -51,12 +53,22 @@ get_str:
         ld e,a
         ld d,0
         add hl,de
-        ld de,str_table
+        ld de,TEXT_BASE
         add hl,de
+        RAMCFG RAM_TEXT
         ld a,(hl)
         inc hl
         ld h,(hl)
         ld l,a
+        ld de,strbuf
+.cp:    ld a,(hl)
+        ld (de),a
+        inc hl
+        inc de
+        or a
+        jr nz,.cp
+        RAMCFG RAM_MAIN
+        ld hl,strbuf
         ret
 
 ; -----------------------------------------------------------------------------

@@ -14,10 +14,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.environ.get("CPCEMU", os.path.expanduser("~/cpcemu")))
-from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE  # noqa: E402
+from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, _lib  # noqa: E402
 
 T_STAIRS_DOWN = 13
 OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
+ITEM_KANTINA, ITEM_FROUTAKI, ITEM_POKER = 30, 31, 32
 
 DSK = os.path.join(ROOT, "build", "ufadiko.dsk")
 SHOTS = os.path.join(ROOT, "build", "shots")
@@ -46,17 +47,47 @@ def symbols():
     return out
 
 
-def boot():
+def boot(sym=None, choice="1", dsk=DSK):
+    """Boot the disc, wait for the title page, pick New game (1) / Load (2),
+    and wait until the shop is on screen."""
+    sym = sym or symbols()
     c = CPC()
     c.run_frames(150)
-    c.insert_disc(DSK)
+    c.insert_disc(dsk)
     c.type_text('RUN"UFADIKO\n')
-    for _ in range(40):           # loader: ~2 files from disc
+    full = sym["full_hud"]
+    for _ in range(80):                 # loader: 4 files from disc
         c.run_frames(25)
-        if c.mode == 0 and c.pc < 0x4000:
+        if c.pc < 0x8000 and c.read_ram(full, 1)[0] == 1 and c.mode == 1:
+            break
+    c.run_frames(25)
+    if choice is None:
+        return c
+    c.key_down(choice)
+    c.run_frames(6)
+    c.key_up(choice)
+    for _ in range(120):                # era pack(s) from disc, then the shop
+        c.run_frames(10)
+        if c.read_ram(full, 1)[0] == 0 and c.mode == 0:
             break
     c.run_frames(50)
     return c
+
+
+def bank(c, n, size=16384):
+    """Contents of 16K RAM bank n (4-7 = the extra 64K)."""
+    p = _lib.cpcemu_ram_ptr(c._h, n)
+    return bytes(p[0:size])
+
+
+def strings():
+    """STR_* ids from build/strings_equ.asm."""
+    out = {}
+    for line in open(os.path.join(ROOT, "build", "strings_equ.asm")):
+        parts = line.split()
+        if len(parts) == 3 and parts[1].lower() == "equ":
+            out[parts[0]] = int(parts[2].replace("#", "0x"), 0)
+    return out
 
 
 def shot(c, name):
@@ -246,15 +277,16 @@ def basement_test(c, sym, cash):
     print("downstairs (V): two froutakia and a video poker:")
     tap(c, "V")
     check(byte("view") == 1, "looking at the basement")
-    check(byte("sel_machine") == 5, "item switched to froutaki")
+    check(byte("sel_machine") == ITEM_FROUTAKI, "item switched to froutaki")
     tap(c, " ")                                  # froutaki at (4,15)
     tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
     tap(c, " ")                                  # froutaki at (6,15)
-    poke("sel_machine", 6)                       # video poker (TAB cycles to it)
+    poke("sel_machine", ITEM_POKER)              # video poker (TAB cycles to it)
     tap(c, KEY_LEFT); tap(c, KEY_LEFT); tap(c, KEY_DOWN); tap(c, KEY_DOWN)
     tap(c, " ")                                  # video poker at (4,17)
-    check(byte("obj_map", 154) == 6 and byte("obj_map", 156) == 6, "froutakia placed")
-    check(byte("obj_map", 174) == 7, "video poker placed")
+    check(byte("obj_map", 154) == ITEM_FROUTAKI + 1 and byte("obj_map", 156) == ITEM_FROUTAKI + 1,
+          "froutakia placed")
+    check(byte("obj_map", 174) == ITEM_POKER + 1, "video poker placed")
     shot(c, "08_basement")
 
     print("upstairs: a kantina, stock, staff:")
@@ -263,9 +295,9 @@ def basement_test(c, sym, cash):
     tap(c, KEY_LEFT); tap(c, KEY_LEFT)            # cursor (4,7) -> (2,3)
     for _ in range(4):
         tap(c, KEY_UP)
-    poke("sel_machine", 4)                       # kantina
+    poke("sel_machine", ITEM_KANTINA)            # kantina
     tap(c, " ")
-    check(byte("obj_map", 32) == 5, f"kantina placed at (2,3) ({byte('obj_map', 32)})")
+    check(byte("obj_map", 32) == ITEM_KANTINA + 1, f"kantina placed at (2,3) ({byte('obj_map', 32)})")
     before = cash()
     tap(c, "F"); tap(c, "B")
     check(byte("frappe_stock") == 10 and byte("bougatsa_stock") == 10, "10 frappes, 10 bougatses")
@@ -337,6 +369,88 @@ def basement_test(c, sym, cash):
     shot(c, "13_report_raid")
 
 
+def era_test(c, sym, cash):
+    """Milestone 5: a new era streamed from the disc, inflation, second-hand
+    prices, then save (W) and load the game on a freshly booted machine."""
+    st = strings()
+
+    def u16(name):
+        return int.from_bytes(c.read_ram(sym[name], 2), "little")
+
+    def byte(name, off=0):
+        return c.read_ram(sym[name] + off, 1)[0]
+
+    def poke(name, value, size=1):
+        c.write_ram(sym[name], value.to_bytes(size, "little"))
+
+    def wait_shop(c, frames=3000):
+        n = 0
+        while n < frames:
+            c.run_frames(10)
+            n += 10
+            if c.read_ram(sym["full_hud"], 1)[0] == 0 and c.mode == 0:
+                break
+        run_loops(c, 4)
+        return n
+
+    print("December 1985 -> January 1986: the next era from the disc:")
+    poke("year", 1985, 2)
+    poke("month", 11)
+    tap(c, " ")
+    wait_shop(c)
+    check(byte("month") == 0 and u16("year") == 1986, f"January 1986 ({byte('month')}/{u16('year')})")
+    check(byte("now_m") == 48, f"48 months since 1982 ({byte('now_m')})")
+    check(byte("infl") == 21, f"price index 21 ({byte('infl')})")
+    check(byte("eras_loaded") & 3 == 3, f"ERA86 pack streamed in ({byte('eras_loaded'):#x})")
+    era86 = open(os.path.join(ROOT, "build", "era86.bin"), "rb").read()
+    games = bank(c, 5)
+    check(games[3072:3072 + len(era86)] == era86, "ERA86 cabinets in bank &C5 slot 1")
+    check(games[:3072] == open(os.path.join(ROOT, "build", "era82.bin"), "rb").read(),
+          "ERA82 cabinets still in slot 0")
+    check(byte("news") == st["STR_ERA1"], "era news on the HUD")
+    check(c.mode == 0, "shop back on screen")
+    shot(c, "14_1986")
+
+    print("second-hand prices (4+ years old) and the new releases:")
+    c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
+    check(byte("view") == 0, "ground floor in view")
+    poke("cur_x", 4); poke("cur_y", 7)            # an empty cell
+    poke("sel_machine", 0)                        # Uzay Marauders (1982)
+    before = cash()
+    tap(c, " ")
+    check(before - cash() == 90000, f"a 1982 cabinet costs half in 1986 ({before - cash()})")
+    tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
+    poke("sel_machine", 6)                        # Souvlaki Man (1986)
+    before = cash()
+    tap(c, " ")
+    check(before - cash() == 240000, f"a 1986 release at full price ({before - cash()})")
+    c.run_frames(10)
+    shot(c, "15_new_cabinet")
+
+    print("save the game (W):")
+    saved = {n: c.read_ram(sym[n], 4) for n in ("money", "year")}
+    saved_obj = c.read_ram(sym["obj_map"], 200)
+    saved_month = byte("month")
+    tap(c, "W")
+    wait_shop(c)
+    check(byte("msg_id") == st["STR_MSG_SAVED"], f"saved message ({byte('msg_id')})")
+    image = c.disc_image()
+    check(b"UFADIKO SAV" in image, "UFADIKO.SAV in the disc directory")
+    path = os.path.join(ROOT, "build", "saved.dsk")
+    open(path, "wb").write(image)
+
+    print("a fresh machine: Load (2):")
+    d = boot(sym, choice="2", dsk=path)
+    for n, v in saved.items():
+        check(d.read_ram(sym[n], 4) == v, f"{n} restored")
+    check(d.read_ram(sym["month"], 1)[0] == saved_month, "month restored")
+    check(d.read_ram(sym["obj_map"], 200) == saved_obj, "the machines are where they were")
+    check(d.read_ram(sym["eras_loaded"], 1)[0] & 3 == 3, "both era packs loaded for 1986")
+    check(d.read_ram(sym["msg_id"], 1)[0] == st["STR_MSG_LOADED"], "loaded message")
+    check(d.mode == 0, "shop on screen after loading")
+    shot(d, "16_loaded")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", action="store_true")
@@ -348,8 +462,17 @@ def main():
     global LOOP
     LOOP = sym.get("loop_count")
     print("boot:")
-    c = boot()
-    check(c.pc < 0x4000, f"engine running from low RAM (PC=#{c.pc:04X})")
+    c = boot(sym, choice=None)
+    check(c.read_ram(sym["full_hud"], 1)[0] == 1, "title page shown")
+    shot(c, "00_title")
+    c.key_down("1"); c.run_frames(6); c.key_up("1")
+    for _ in range(120):
+        c.run_frames(10)
+        if c.read_ram(sym["full_hud"], 1)[0] == 0 and c.mode == 0:
+            break
+    c.run_frames(50)
+    check(c.read_ram(sym["eras_loaded"], 1)[0] & 1, "era pack ERA82 streamed from the disc")
+    check(c.mode == 0, "shop on screen after New game")
     shot(c, "01_boot")
     check_split(c)
     if args.split:
@@ -402,6 +525,7 @@ def main():
 
     month_test(c, sym, cash)
     basement_test(c, sym, cash)
+    era_test(c, sym, cash)
 
     print("FAILED: " + ", ".join(failures) if failures else "all checks passed")
     sys.exit(1 if failures else 0)

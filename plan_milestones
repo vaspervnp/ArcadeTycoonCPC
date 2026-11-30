@@ -106,9 +106,9 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 * [x] Implement Store Guard age-check logic and Police Raid minigame/alert system.
 
 ### Milestone 5: 20-Year Progression & Disk Streaming (Weeks 11–13)
-* [ ] Create the database of ~30 satire arcade games across 5 eras (1982–2002).
-* [ ] Implement `iDSK` multi-file loading so each 4-year block loads new cabinet sprites and era events seamlessly from disk.
-* [ ] Implement Save/Load game functionality directly to the `.dsk` image.
+* [x] Create the database of ~30 satire arcade games across 5 eras (1982–2002).
+* [x] Implement `iDSK` multi-file loading so each 4-year block loads new cabinet sprites and era events seamlessly from disk.
+* [x] Implement Save/Load game functionality directly to the `.dsk` image.
 
 ### Milestone 6: Audio, Polish & Balancing (Weeks 14–16)
 * [ ] Integrate Arkos Tracker 2 player for AY-3-8912 background music and arcade ambient SFX (coin drops, bleeps, police sirens).

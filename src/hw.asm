@@ -14,11 +14,25 @@ GA_BORDER       equ #10             ; "select pen" value for the border
 ; rest of the map alone, so the screens (&8000/&C000) and the engine
 ; (&0040-&3FFF) stay visible while a bank is paged in.
 RAM_MAIN        equ #C0             ; plain 64K map (base bank 1 at &4000)
+RAM_FWSAVE      equ #C1             ; extra bank 7 at &C000 (firmware RAM copy)
 RAM_SPRITES     equ #C4             ; plan "Bank 1": sprite sheets   (GFX1.BIN)
-RAM_DB          equ #C5             ; plan "Bank 2": game database / saves (M5)
+RAM_GAMES       equ #C5             ; plan "Bank 2": game cabinets (era packs)
 RAM_BG          equ #C6             ; plan "Bank 3": clean playfield copy for sprite restore
-RAM_SPARE       equ #C7             ; free; used by the 128K self-test
+RAM_TEXT        equ #C7             ; firmware RAM copy + all text (TEXT.BIN)
 BANK_WINDOW     equ #4000
+
+; ---- firmware sandwich (disk.asm) --------------------------------------------
+; At boot the firmware's RAM is copied into extra bank 7; to use the disc the
+; copy is put back for a moment and AMSDOS does the work.
+FW_RAM          equ #A600           ; AMSDOS + firmware variables, jumpblocks, stack
+FW_RAM_LEN      equ #1A00
+FW_COPY         equ #C000           ; where bank 7 sits under RAM_FWSAVE
+FW_VEC_COPY     equ FW_COPY+FW_RAM_LEN  ; &0000-&003F restart vectors
+FW_REGS         equ FW_VEC_COPY+#40 ; BC', AF': the firmware keeps state there
+FW_STACK        equ #C000
+FW_BUF          equ #8000           ; 2K AMSDOS file buffer (in screen B)
+FW_NAME         equ #8800           ; file name, above &4000 for the ROMs
+FW_DATA         equ #8900           ; save file contents
 
 ; ---- CRTC ---------------------------------------------------------------------
 CRTC_SELECT     equ #BC

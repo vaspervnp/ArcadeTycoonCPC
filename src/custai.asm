@@ -1,5 +1,6 @@
 ; =============================================================================
-; cust.asm -- customers, the electrician: state machines, movement, drawing
+; custai.asm -- customers and the electrician: state machines, movement
+; (high RAM: runs with RAM_MAIN paged in; drawing is in draw.asm)
 ;
 ; Customers:
 ;   ENTER --> QUEUE --> TO_TILL --> SERVE --> TO_MACHINE --> PLAY --+--> LEAVE
@@ -85,40 +86,15 @@ EAT_FRAMES      equ 40
 FIX_FRAMES      equ 120
 MAX_RETRY       equ 3
 
-GAMBLE_BET      equ 100             ; drachmas per play on a froutaki / poker
+; money: 1982 drachmas (scaled by inflation when booked)
+GAMBLE_BET      equ 100             ; per play on a froutaki / poker
 FRAPPE_PRICE    equ 50
 BOUGATSA_PRICE  equ 80
+MAX_TOKENS      equ 60              ; per visit
 HEAT_PLAY       equ 1               ; per gambling play
 HEAT_KID        equ 20              ; a kid found his way downstairs
 PARTS_COST      equ 5000            ; per electrician repair
 ELEC_JOB_COND   equ 25              ; he services machines below this
-
-; pose by state: 0 standing, 1 walking, 2 back view (at a machine)
-state_pose:
-        db 0, 1, 0, 1, 0, 1, 2, 0, 1, 1, 0      ; CS_FREE .. CS_EAT
-        db 0, 1, 2, 1                           ; ES_IDLE .. ES_HOME
-
-cust_ptrs:
-        repeat N_ENT,ci
-        dw cust_tab+(ci-1)*CU_SIZE
-        rend
-
-; -----------------------------------------------------------------------------
-; cust_ptr -- A = entity index -> IX. Clobbers DE, HL.
-; -----------------------------------------------------------------------------
-cust_ptr:
-        ld l,a
-        ld h,0
-        add hl,hl
-        ld de,cust_ptrs
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        push hl
-        pop ix
-        ret
 
 ; -----------------------------------------------------------------------------
 ; cust_reset -- everyone out, fields assigned, queue empty, machines free
@@ -566,15 +542,27 @@ queue_update:
         ld (till_busy),a
         jp cust_leave
 
-; book -- DE = drachmas: cash and HL = the month counter both go up
-book:
-        push de
-        push hl
+; book24 -- E:HL drachmas: cash and the month counter at BC both go up
+book24:
+        ld (book_tmp),hl
+        ld a,e
+        ld (book_tmp+2),a
+        xor a
+        ld (book_tmp+3),a
+        push bc
         ld hl,money
-        call add32_16
+        ld de,book_tmp
+        call add32
         pop hl
-        pop de
-        jp add32_16
+        ld de,book_tmp
+        jp add32
+
+; book_infl -- HL = 1982 amount / 10: today's value into cash and (BC)
+book_infl:
+        push bc
+        call infl_mul
+        pop bc
+        jr book24
 
 ; -----------------------------------------------------------------------------
 ; cust_served -- tokens bought: book the takings, then go and play
@@ -582,17 +570,32 @@ book:
 cust_served:
         xor a
         ld (till_busy),a
-        ld l,(ix+CU_TOKENS)             ; budget / 10
+        ld l,(ix+CU_TOKENS)             ; budget: 1982 drachmas / 10 ...
         ld h,0
-        ld a,10
-        call mul16x8                    ; HL = budget in drachmas
+        call infl_mul                   ; ... HL = today's drachmas
+        ld a,(ev_tourists)              ; 1997: tourists spend half as much again
+        or a
+        jr z,.nt
+        ld d,h
+        ld e,l
+        srl d
+        rr e
+        add hl,de
+.nt:    ld e,0
         ld a,(token_price)
         ld c,a
-        call div16x8
+        call div24_8                    ; HL = tokens it buys
+        ld a,h
         or a
-        jr nz,.some
+        jr nz,.cap
+        ld a,l
+        cp MAX_TOKENS+1
+        jr c,.some
+.cap:   ld a,MAX_TOKENS
+.some:  or a
+        jr nz,.st
         inc a
-.some:  ld (ix+CU_TOKENS),a
+.st:    ld (ix+CU_TOKENS),a
 
         ld l,a                          ; takings = tokens * price * CROWD
         ld h,0
@@ -600,9 +603,8 @@ cust_served:
         call mul16x8
         ld a,CROWD
         call mul16x8
-        ex de,hl
-        ld hl,m_takings
-        call book
+        ld bc,m_takings
+        call book24
 
         ld l,(ix+CU_TOKENS)             ; tokens sold
         ld h,0
@@ -719,8 +721,7 @@ cust_choose:
         add hl,de
         ld a,(hl)
         dec a
-        ld hl,item_pop
-        call item_byte
+        call item_pop_now               ; old games get picked less
         ld b,a
         call rand
         and 7
@@ -761,12 +762,39 @@ cust_played:
         dec (ix+CU_TOKENS)
         call held_kind                  ; gambling: the house takes the bet
         cp IK_GAMBLE
-        jr nz,.wear
-        ld de,GAMBLE_BET*CROWD
-        ld hl,m_gambling
-        call book
+        jr nz,.arcade
+        ld hl,GAMBLE_BET*CROWD/10
+        ld bc,m_gambling
+        call book_infl
         ld a,HEAT_PLAY
         call add_heat
+        jr .wear
+.arcade:
+        ld a,(ev_basket)                ; EuroBasket fever: basketball players
+        or a                            ; come back for more tokens
+        jr z,.wear
+        ld a,(ix+CU_MACHINE)
+        dec a
+        ld e,a
+        ld d,0
+        ld hl,obj_map
+        add hl,de
+        ld a,(hl)
+        dec a
+        ld hl,item_flags
+        call item_byte
+        and IF_BASKET
+        jr z,.wear
+        ld a,(token_price)              ; 2 more tokens * CROWD
+        add a,a
+        ld l,a
+        ld h,0
+        jr nc,.b
+        inc h
+.b:     ld a,CROWD
+        call mul16x8
+        ld bc,m_takings
+        call book24
 .wear:  call rand                       ; wear: 1 play in 4 costs 1%
         and 3
         jr nz,.needs
@@ -910,11 +938,11 @@ cust_ate:
         dec (hl)
         ld a,(ix+CU_WANT)
         cp WANT_FRAPPE
-        ld de,FRAPPE_PRICE*CROWD
+        ld hl,FRAPPE_PRICE*CROWD/10
         jr z,.paid
-        ld de,BOUGATSA_PRICE*CROWD
-.paid:  ld hl,m_kantina
-        call book
+        ld hl,BOUGATSA_PRICE*CROWD/10
+.paid:  ld bc,m_kantina
+        call book_infl
         ld a,3
         ld (hud_dirty),a
         ld a,(ix+CU_WANT)
@@ -1027,7 +1055,7 @@ elec_update:
         call cust_ptr
         ld a,(ix+CU_STATE)
         cp ES_IDLE
-        jr z,.idle
+        jp z,.idle
         cp ES_FIX
         jr z,.fix
         cp ES_TO_JOB
@@ -1063,11 +1091,15 @@ elec_update:
         push de
         ld a,e
         call z,redraw_cell              ; the out-of-order sign comes off
-        ld de,PARTS_COST
+        ld hl,PARTS_COST/10             ; parts, at today's prices
+        call infl_mul
+        ld iy,book_tmp
+        call store24
         ld hl,m_repairs
-        call add32_16
+        ld de,book_tmp
+        call add32
         ld hl,money
-        ld de,parts_cost_32
+        ld de,book_tmp
         call sub32
         jr nc,.paid
         ld hl,0                         ; could not pay the parts: they come
@@ -1138,248 +1170,4 @@ elec_update:
         ld (ix+CU_STATE),ES_IDLE
         ret
 
-parts_cost_32:
-        dw PARTS_COST, 0
 
-; =============================================================================
-; drawing (RAM_SPRITES paged in, back buffer target)
-; =============================================================================
-
-; -----------------------------------------------------------------------------
-; draw_customers -- every walker on the floor in view, back to front, with
-; cabinet occlusion
-; -----------------------------------------------------------------------------
-draw_customers:
-        ld hl,sort_buf                  ; (top line, index) pairs
-        ld ix,cust_tab
-        ld bc,N_ENT*256
-.c:     ld a,(ix+CU_STATE)
-        or a
-        jr z,.n
-        ld a,(ix+CU_CY)                 ; on the floor we are looking at?
-        cp ROOM_H
-        ld a,0
-        jr c,.fl
-        inc a
-.fl:    push hl
-        ld hl,view
-        cp (hl)
-        pop hl
-        jr nz,.n
-        ld a,(ix+CU_PY)
-        ld (hl),a
-        inc hl
-        ld a,(ix+CU_IDX)
-        ld (hl),a
-        inc hl
-        inc c
-.n:     ld de,CU_SIZE
-        add ix,de
-        djnz .c
-        ld a,c
-        or a
-        ret z
-        ld (sort_n),a
-        call sort_pairs
-        ld hl,sort_buf+1
-        ld a,(sort_n)
-        ld b,a
-.d:     push bc
-        push hl
-        ld a,(hl)
-        call cust_ptr
-        call cust_draw
-        pop hl
-        inc hl
-        inc hl
-        pop bc
-        djnz .d
-        ret
-
-; sort_pairs -- bubble sort sort_buf by the first byte of each pair
-sort_pairs:
-        ld a,(sort_n)
-        cp 2
-        ret c
-.pass:  ld a,(sort_n)
-        dec a
-        ld b,a
-        ld hl,sort_buf
-        ld c,0
-.cmp:   ld a,(hl)
-        inc hl
-        inc hl
-        cp (hl)
-        jr c,.next
-        jr z,.next
-        ld d,(hl)                       ; swap the two pairs
-        ld (hl),a
-        dec hl
-        dec hl
-        ld (hl),d
-        inc hl
-        ld a,(hl)
-        inc hl
-        inc hl
-        ld e,(hl)
-        ld (hl),a
-        dec hl
-        dec hl
-        ld (hl),e
-        inc hl
-        ld c,1
-.next:  djnz .cmp
-        ld a,c
-        or a
-        jr nz,.pass
-        ret
-
-; -----------------------------------------------------------------------------
-; cust_draw -- the walker at IX
-; -----------------------------------------------------------------------------
-cust_draw:
-        ld a,(ix+CU_STATE)
-        ld hl,state_pose
-        call item_byte                  ; (any byte table will do)
-        ld b,a
-        cp 1
-        jr nz,.frame
-        ld b,0                          ; walking: alternate the two frames
-        ld a,(ix+CU_ANIM)
-        and 4
-        jr z,.frame
-        inc b
-.frame: ld a,(ix+CU_TYPE)
-        ld c,a
-        add a,a
-        add a,c
-        add a,b
-        inc a                           ; sprite 0 is the cashier
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl                       ; * 128
-        ld de,GFX_PERSON
-        add hl,de
-        push hl
-        ld a,(ix+CU_PY)
-        ld c,(ix+CU_PX)
-        call scr_offset
-        ld c,GFX_PERSON_W
-        call erase_add
-        ld a,(back_hi)
-        or h
-        ld h,a
-        pop de
-        ld b,GFX_PERSON_H
-        ld c,GFX_PERSON_W
-        call blit_masked
-
-        ; a cabinet whose footprint is just below the feet stands in front:
-        ; draw it again over the walker
-        ld a,(ix+CU_PY)
-        add a,GFX_PERSON_H+TILE_H-1
-        rrca
-        rrca
-        rrca
-        rrca
-        and #0F                         ; row of that footprint
-        cp ROOM_H
-        ret nc
-        ld e,a
-        ld a,(ix+CU_PX)
-        rrca
-        rrca
-        rrca
-        and #1F
-        ld d,a
-        push de
-        call occlude
-        pop de
-        ld a,(ix+CU_PX)
-        add a,GFX_PERSON_W-1
-        rrca
-        rrca
-        rrca
-        and #1F
-        cp d
-        ret z
-        ld d,a
-        ; fall through
-
-; -----------------------------------------------------------------------------
-; occlude -- D,E = cell on the floor in view: if it holds an item, draw it
-; (and its out-of-order sign) directly into the back buffer
-; -----------------------------------------------------------------------------
-occlude:
-        push de
-        call view_row
-        call map_index
-        pop de
-        push hl
-        ld bc,obj_map
-        add hl,bc
-        ld a,(hl)
-        pop hl
-        call obj_item
-        ret c
-        ld (occ_type),a
-        ld bc,cond_map
-        add hl,bc
-        ld a,(hl)
-        ld (occ_cond),a
-        dec e                           ; sprite starts one cell up
-        push de
-        call cell_offset
-        ld a,(back_hi)
-        or h
-        ld h,a
-        ld a,(occ_type)
-        add a,a                         ; * 512
-        ld d,a
-        ld e,0
-        push hl
-        ld hl,GFX_CABINET
-        add hl,de
-        ex de,hl
-        pop hl
-        ld b,GFX_CABINET_H
-        ld c,GFX_CABINET_W
-        call blit_masked
-        pop de
-        ld a,(occ_cond)
-        or a
-        ret nz
-        call sign_offset
-        ld a,(back_hi)
-        or h
-        ld h,a
-        ld de,GFX_SIGN
-        ld b,GFX_SIGN_H
-        ld c,GFX_SIGN_W
-        jp blit_masked
-
-; sign_offset -- D,E = cell where an item sprite starts (row on its floor)
-; -> HL = offset of its out-of-order sign (over the screen)
-sign_offset:
-        ld a,d
-        add a,a
-        add a,a
-        add a,a
-        add a,2
-        ld c,a
-        ld a,e
-        cp ROOM_H
-        jr c,.r
-        sub ROOM_H
-.r:     add a,a
-        add a,a
-        add a,a
-        add a,a
-        add a,8
-        jp scr_offset

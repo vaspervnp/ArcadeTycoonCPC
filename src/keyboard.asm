@@ -37,6 +37,10 @@ ACT3_FRAPPE     equ %00100000       ; F: order frappe
 ACT3_B          equ %01000000       ; B: order bougatsa / pay a fakelaki
 ACT3_HIDE       equ %10000000       ; H: hide the machines (raid)
 
+; fourth action byte
+ACT4_SAVE       equ %00000001       ; W: save the game
+ACT_BYTES       equ 4
+
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
 REPEAT_RATE     equ 3
 
@@ -110,6 +114,7 @@ key_table:
         db 6,%00100000, 2,ACT3_FRAPPE   ; F
         db 6,%01000000, 2,ACT3_B        ; B
         db 5,%00010000, 2,ACT3_HIDE     ; H
+        db 7,%00001000, 3,ACT4_SAVE     ; W
         db #FF
 
 ; -----------------------------------------------------------------------------
@@ -120,10 +125,11 @@ key_table:
 ; -----------------------------------------------------------------------------
 input_update:
         call kbd_scan
-        xor a
-        ld (act_now),a
-        ld (act_now+1),a
-        ld (act_now+2),a
+        ld hl,act_now
+        ld b,ACT_BYTES
+.clr:   ld (hl),0
+        inc hl
+        djnz .clr
         ld hl,key_table
 .key:   ld a,(hl)
         cp #FF
@@ -155,7 +161,7 @@ input_update:
         ld hl,act_now                   ; edge = now AND NOT prev; prev = now
         ld de,act_prev
         ld bc,act_edge
-        ld a,3
+        ld a,ACT_BYTES
 .e:     push af
         ld a,(de)
         cpl

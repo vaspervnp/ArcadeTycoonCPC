@@ -6,10 +6,11 @@ IDSK     = iDSK
 PYTHON   = python3
 DSK      = build/ufadiko.dsk
 
-ASSET_PNG = assets/tiles.png assets/cabinets.png assets/cursor.png assets/people.png \
+ASSET_PNG = assets/tiles.png assets/games.png assets/items.png assets/cursor.png assets/people.png \
             assets/sign.png
-ASSET_OUT = build/tiles.bin build/gfx1.bin build/gfx_equ.asm \
-            build/font.bin build/strings.asm build/palette.asm
+ERA_PACKS = build/era82.bin build/era86.bin build/era90.bin build/era95.bin build/era00.bin
+ASSET_OUT = build/tiles.bin build/gfx1.bin build/gfx_equ.asm $(ERA_PACKS) \
+            build/font.bin build/strings_equ.asm build/text.bin build/palette.asm
 SRC       = $(wildcard src/*.asm)
 
 # Emulators (override on the command line or in the environment)
@@ -37,7 +38,9 @@ $(DSK): build/engine.bin build/ufadiko.bas
 	$(IDSK) $(DSK) -n > /dev/null
 	$(IDSK) $(DSK) -i build/ufadiko.bas -t 0 -f > /dev/null
 	$(IDSK) $(DSK) -i build/gfx1.bin   -t 1 -c 4000 -e 4000 -f > /dev/null
+	$(IDSK) $(DSK) -i build/text.bin   -t 1 -c 5C00 -f > /dev/null
 	$(IDSK) $(DSK) -i build/engine.bin -t 1 -c 4000 -e 4000 -f > /dev/null
+	for f in $(ERA_PACKS); do $(IDSK) $(DSK) -i $$f -t 1 -c 4000 -f > /dev/null; done
 	$(IDSK) $(DSK) -l
 	@echo 'Built $(DSK)  --  on the CPC: RUN"UFADIKO'
 

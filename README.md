@@ -15,7 +15,8 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
 | 2. Room renderer & tile engine | Done: 16×16 tile engine, Room 1 (walls, neon, posters, door, counter, cashier), cursor with buy/sell. |
 | 3. Customer AI & core economy | Done: customers with a state machine and BFS pathfinding, tokens, machine wear and breakdowns, repairs, token pricing, monthly report. |
 | 4. Staff, food & underground | Done: secret basement with froutakia and video poker, kantina with frappé/bougatsa stock and customer thirst/hunger, electrician AI, guard, lookout, heat and police raids. |
-| 5–6 | Not started |
+| 5. 20-year progression & disk streaming | Done: 30 games in 5 eras, era packs streamed from the disc, inflation 1982–2002, popularity decay and second-hand prices, EuroBasket '87 and the 1997 tourists, title page, save/load to the disc. |
+| 6. Audio, polish & balancing | Not started |
 
 ### How a month plays
 
@@ -38,7 +39,7 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
 160.000–220.000. Tokens start at 20 GRD and can be set from 10 to 50 in steps of 5. Cheaper
 tokens bring visitors in faster; dearer ones make each visit pay more. Rent is
 30.000/month, electricity 3.000 per machine, and the cashier's wage 25.000. Each customer
-on screen counts as **25 real visitors** (`CROWD` in `src/cust.asm`), so the shop doesn't
+on screen counts as **25 real visitors** (`CROWD` in `src/custai.asm`), so the shop doesn't
 look overcrowded but the month's money still adds up. One play in four wears a machine down
 by 1%. At 0% it breaks and gets an out-of-order sign. A repair costs 1/200 of the machine's
 price per 1% of wear, so fixing a dead machine costs half its price. Two cabinets earn
@@ -71,6 +72,46 @@ roughly 125–145.000 GRD a month.
   * or do nothing: when the police get in, you pay a 250.000 fine, every gambling
     machine is taken, and the shop closes for the rest of the month.
 
+### Twenty years: the catalogue, inflation and events
+
+The game runs from January 1982 to 2002. The catalogue has **30 satirical cabinets**
+(*Uzay Marauders*, *Souvlaki Fighter*, *Mortal Kombos*, *Zeibekiko Revolution*, *Pro
+Evolution Frappé*, …) in five eras, and each one appears in the shop in its release month.
+**TAB** steps through what is out for the floor in view, and the HUD shows a one-line
+description of each game.
+
+| Era | From | Games | Style |
+|---|---|---|---|
+| 1 | 1982 | Uzay Marauders … Saranta-Podarousa | upright cabinets |
+| 2 | 1986 | Souvlaki Fighter … Tetrakis | sit-down racers, beat 'em ups |
+| 3 | 1990 | Final Fasaria … Samouraki Showdown | the fighting-game boom |
+| 4 | 1995 | Tekes 3 … Trelo Taxi | 3D, light guns, dance mats |
+| 5 | 2000 | Kafeneio Strike … Pro Evolution Frappé | LAN PCs |
+
+* **Era packs:** each era's cabinet sprites are a 3 KB file on the disc (`ERA82.BIN`,
+  `ERA86.BIN`, `ERA90.BIN`, `ERA95.BIN`, `ERA00.BIN`). When a new era begins (and after
+  a new game or a load), the packs that are due are streamed into bank `&C5` behind a
+  "loading" page. The HUD announces the new era.
+* **Inflation:** prices of new cabinets are in the drachmas of their release year.
+  Everything else (rent, wages, electricity, snacks, bets, customers' budgets, fines,
+  bribes, parts) is a 1982 amount scaled by a consumer price index (1982 = 10, 1986 = 21,
+  1990 = 38, 1995 = 72, 2000 = 91). Token prices are what you set, so a 20 GRD token in
+  1995 buys a customer far fewer plays.
+* **Ageing:** a game's popularity drops by one point after one year, three years, five
+  years and eight years. A cabinet that has been out for four years or more sells
+  second-hand at half its price.
+* **Events:** in the second half of 1987, after Greece won EuroBasket '87, the
+  basketball games are everybody's favourite, and players buy two extra tokens on them.
+  All through 1997 (Thessaloniki, European Capital of Culture), tourists spend half as
+  much again.
+
+### Saving and loading
+
+The title page offers **1** new game, **2** load the saved game, and **L** for the other
+language. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
+(625 bytes: both floors, machine conditions, cash, date, prices, staff, stock,
+heat and language). There is one save slot, and the last save replaces it.
+
 ## Building
 
 You need `rasm` (3.x), `iDSK`, `python3` with Pillow, and GNU make.
@@ -101,10 +142,12 @@ RUN"UFADIKO
 | Hire / fire electrician, guard, lookout | E / G / T |
 | Order frappé / bougatsa for the kantina | F / B |
 | Open the shop | S |
+| Save the game (prep) | W |
 | Fast forward (shop open) | SPACE |
 | Police coming: hide the machines / pay a fakelaki | H / B |
 | Next month (on the report) | SPACE |
-| English / Greek (any time, also on the report) | L |
+| English / Greek (any time, also on the report and title page) | L |
+| Title page: new game / load | 1 / 2 |
 
 The help line at the bottom of the prep screen cycles through four pages of keys.
 
@@ -132,6 +175,10 @@ game's memory at each step:
   machine, the kantina and the froutakia take money, and a raid is hidden with H.
   Then a month with a fakelaki, followed by a raid that gets through (fine and
   confiscation);
+* twenty years: December 1985 rolls over into 1986. The `ERA86.BIN` pack is streamed into
+  bank `&C5` next to the 1982 one, the price index goes to 21, a 1982 cabinet costs half
+  and a 1986 release full price. Then the game is saved with W, the written disc image is
+  booted on a fresh machine, and Load restores the cash, date, machines and era packs;
 * timing: the Mode 0/Mode 1 split lands cleanly between lines 159 and 161, the idle loop
   runs at 50 fps, and so does the open shop with a few customers.
 
@@ -172,7 +219,8 @@ the build reads).
 | Sheet | Size | Contents |
 |---|---|---|
 | `tiles` | 21 × 16×16 | carpet ×2, brick wall, pink/cyan neon, poster, skirting, side walls, front wall, door, counter ×2; stairs down, curtain; basement stone walls ×2, dark floor ×2, front wall, stairs up |
-| `cabinets` | 7 × 16×32 | Uzay Marauders, Puck-Makis, Gaidaros Kong, Galaxias '82, kantina, froutaki, video poker |
+| `games` | 30 × 16×32 | every arcade game, in five styles (upright, sit-down, light gun, dance mat, PC desk), each with its own screen picture and colours; cut into the five era packs |
+| `items` | 3 × 16×32 | kantina, froutaki, video poker |
 | `cursor` | 2 × 16×16 | valid (green) and blocked (red) |
 | `people` | 15 × 8×16 | cashier; 3 customer types and the electrician × (walk, walk, back view); guard; lookout |
 | `sign` | 8×8 | "out of order" note for broken cabinets |
@@ -198,22 +246,42 @@ fail the build.
 | Address | Contents |
 |---|---|
 | `&0000-&003F` | `&0038` = `JP irq` (firmware is switched off) |
-| `&0040-&3FFF` | engine code and data (about 11K), variables (about 1.6K), stack |
-| `&4000-&7FFF` | bank window: `&C4` sprites · `&C5` database (Milestone 5) · `&C6` background copy · or, with the plain map paged in, base RAM holding the text, font and pathfinding buffers |
+| `&0040-&3FFF` | low engine code and data (about 7K: interrupt, screen, drawing, rendering, disc access), variables (about 2K), stack |
+| `&4000-&7FFF` | bank window: `&C4` sprites · `&C5` the game cabinets (era packs) · `&C6` background copy · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title; about 6.5K) and the pathfinding buffers |
 | `&8000-&BFFF` | screen B |
 | `&C000-&FFFF` | screen A |
 
-The BASIC loader ([src/loader.bas](src/loader.bas)) pages in bank `&C4`, loads
-`GFX1.BIN` into it, then loads `ENGINE.BIN` at `&4000` and calls it. A small stub switches
-off the ROMs and the firmware, copies the engine down to `&0040`, and starts it. The stub
-checks for the extra 64 KB and stops with a red border on a 64K machine.
+The BASIC loader ([src/loader.bas](src/loader.bas)) loads `GFX1.BIN` into bank `&C4`
+and `TEXT.BIN` (both languages, about 7.5K) into bank `&C7`, then loads `ENGINE.BIN` at
+`&4000` and calls it. A small stub copies the firmware's RAM away (see below), switches
+off the ROMs and the firmware, copies the low engine down to `&0040`, and starts it. The
+engine checks for the extra 64 KB and stops with a red border on a 64K machine.
 
-The text, the font and the large pathfinding buffers live in base RAM at `&4000` and
-above. BASIC loads them there as part of `ENGINE.BIN`, just in front of the engine code,
-and they stay put while the code is copied down. That address range is also the bank
-window, so only code that runs with the plain memory map paged in may touch them. The
-drawing and static-layer code (sprite or background bank paged in) only uses data below
-`&4000`.
+The font, the high half of the engine and the large pathfinding buffers live in base RAM
+at `&4000` and above. BASIC loads them there as part of `ENGINE.BIN`, and they stay put
+while the low half is copied down. That address range is also the bank window, so the
+rule is: code that pages a bank in lives below `&4000`, touches only data below `&4000`
+while the bank is in, calls nothing above `&4000`, and pages the plain map back before
+it returns.
+
+### Disc access: the firmware sandwich
+
+The game runs with the firmware switched off, but streaming era packs and saving need
+AMSDOS. Before the boot stub takes the machine over, it copies the firmware's RAM
+(`&A600-&BFFF`), the restart vectors at `&0000` and the firmware's BC' (where it keeps
+the gate array state) into bank `&C7`. To read or write a file,
+[src/disk.asm](src/disk.asm):
+
+1. shows a "loading"/"saving" page on screen A and spins the drive motor up on its own
+   frame clock (the firmware's timers are stopped, and AMSDOS would wait on them for
+   ever);
+2. puts the firmware copy back over screen B, restores BC', clears AF' (the firmware's
+   "inside an interrupt" flag), switches AMSDOS's error messages off, and enables
+   interrupts under the firmware;
+3. runs a short job that calls the normal `CAS IN`/`CAS OUT` jumpblock (cabinets go
+   straight into bank `&C5`);
+4. copies the firmware RAM away again (AMSDOS has changed it), and takes the machine back:
+   our interrupt handler, ROMs off, motor off, our inks. Screen B is then redrawn.
 
 **One change from the plan:** the plan put the back buffer in bank 3. The CRTC can only
 display base RAM, so both screens live in base RAM (`&8000`/`&C000`) and are flipped with
@@ -277,12 +345,16 @@ src/screen.asm           double buffer, addressing, blitters
 src/keyboard.asm         matrix scan, key/joystick mapping, auto-repeat
 src/math.asm             32-bit add/sub/halve, number formatting
 src/text.asm             Mode 1 HUD text, language lookup
-src/items.asm            what can be built: kind, floor, price, popularity, repairs
+src/items.asm            what can be built: release month, kind, floor, price, popularity, repairs
 src/room.asm             both floors: maps, digging, objects, static-layer renderer
+src/draw.asm             per-frame drawing: erase lists, cursor, customers, occlusion
+src/disk.asm             firmware sandwich: era packs, save and load files
 src/path.asm             walkable map, BFS distance fields
-src/cust.asm             customers and electrician: state machines, movement, drawing
+src/custai.asm           customers and electrician: state machines, movement, money
 src/sim.asm              open month: clock, arrivals, heat, raids, month report page
-src/game.asm             main loop, prep input (buy/sell/repair/price), HUD
+src/events.asm           calendar: inflation, eras, EuroBasket '87, 1997 tourists
+src/title.asm            title page, loading pages, save/load
+src/game.asm             main loop, prep input (buy/sell/repair/price/save), HUD
 src/vars.asm             variables
 src/strings.txt          English / Greek text
 src/loader.bas           BASIC loader

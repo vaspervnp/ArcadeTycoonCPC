@@ -22,22 +22,22 @@ DAY_FRAMES      equ 150
 FAST_TICKS      equ 4               ; ticks per frame on fast forward
 MAX_TICKS       equ 8               ; per main-loop pass (slow frames catch up)
 
-; monthly costs (1982 drachmas). Milestone 6 adds inflation.
-RENT            equ 30000
-RENT_BASEMENT   equ 10000
-DEI_PER_ITEM    equ 3000
-WAGE_CASHIER    equ 25000
-WAGE_ELEC       equ 30000
-WAGE_GUARD      equ 28000
-WAGE_LOOKOUT    equ 15000
+; monthly costs in 1982 drachmas / 10 (scaled by the inflation index)
+RENT            equ 3000
+RENT_BASEMENT   equ 1000
+DEI_PER_ITEM    equ 300
+WAGE_CASHIER    equ 2500
+WAGE_ELEC       equ 3000
+WAGE_GUARD      equ 2800
+WAGE_LOOKOUT    equ 1500
 
 ; police
 HEAT_DECAY      equ 4               ; per day
 RAID_HEAT       equ 80              ; no raids below this
 ALERT_LOOKOUT   equ 300             ; frames of warning with a lookout
 ALERT_NONE      equ 75              ; ... and without
-BRIBE           equ 100000
-FINE            equ 250000
+BRIBE           equ 10000               ; / 10, scaled like the rest
+FINE            equ 25000
 
 ; frames between arrivals, by number of working machines (0..8+)
 spawn_gap:
@@ -259,10 +259,10 @@ raid_hit:
         ld a,1
         ld (bsmt_closed),a
         ld (m_raided),a
-        ld hl,fine_value                ; the fine, as far as the cash goes
-        ld de,fine_due
-        ld bc,4
-        ldir
+        ld hl,FINE                      ; the fine, as far as the cash goes
+        call infl_mul
+        ld iy,fine_due
+        call store24
         ld hl,money
         ld de,fine_due
         call sub32
@@ -320,27 +320,25 @@ raid_bribe:
         ld a,(alarm)
         or a
         ret z
+        ld hl,BRIBE
+        call infl_mul
+        ld iy,msg_val
+        call store24
         ld hl,money
-        ld de,bribe_value
+        ld de,msg_val
         call sub32
         ld a,STR_MSG_NOCASH
         jp c,set_msg
         ld hl,m_fines
-        ld de,bribe_value
+        ld de,msg_val
         call add32
         xor a
         ld (alarm),a
         ld hl,heat
         srl (hl)
-        ld hl,bribe_value
-        ld de,msg_val
-        ld bc,4
-        ldir
         ld a,STR_MSG_BRIBED
         jp set_msg_val
 
-fine_value:     dw FINE & #FFFF, FINE >> 16
-bribe_value:    dw BRIBE & #FFFF, BRIBE >> 16
 
 ; -----------------------------------------------------------------------------
 ; sim_spawn -- let somebody in now and then
@@ -352,18 +350,37 @@ sim_spawn:
         ld hl,spawn_timer
         dec (hl)
         ret nz
-        call count_machines             ; gap shrinks with more machines,
-        ld a,c                          ; grows with the token price
-        cp 8
+        call shop_appeal                ; gap shrinks with the appeal of the
+        or a                            ; machines, grows with dear tokens
+        jr nz,.some
+        ld a,255                        ; nothing worth playing: nobody comes
+        ld (spawn_timer),a
+        ret
+.some:  cp 8
         jr c,.t
         ld a,8
 .t:     ld e,a
         ld d,0
         ld hl,spawn_gap
         add hl,de
-        ld a,(token_price)
-        sub 10
-        add a,a
+        push hl
+        ld a,(token_price)              ; price in 1982 drachmas:
+        ld l,a                          ; price * 10 / inflation index
+        ld h,0
+        ld a,10
+        call mul16x8
+        ld a,(infl)
+        ld c,a
+        ld e,0
+        call div24_8
+        ld a,l
+        sub 10                          ; 10 or less: no penalty
+        jr nc,.p
+        xor a
+.p:     add a,a
+        jr nc,.p2
+        ld a,255
+.p2:    pop hl
         add a,(hl)
         jr nc,.c1
         ld a,255
@@ -374,16 +391,56 @@ sim_spawn:
         jr nc,.c2
         ld a,255
 .c2:    ld (spawn_timer),a
-        ld a,(hl)                       ; no working machines: nobody comes
-        cp 255
-        ret z
         jp cust_spawn
+
+; shop_appeal -- A = how much the machines draw a crowd: the popularity of
+; every working machine (arcade or gambling) added up, / 6 (two new 1982
+; machines = 2)
+shop_appeal:
+        ld hl,obj_map
+        ld de,cond_map
+        ld bc,WORLD*256                 ; B = cells, C = total (saturates)
+.l:     push bc
+        ld a,(hl)
+        call obj_item
+        jr c,.n
+        cp ITEM_KANTINA
+        jr z,.n
+        ld a,(de)
+        or a
+        jr z,.n
+        ld a,(hl)
+        dec a
+        push hl
+        push de
+        call item_pop_now
+        pop de
+        pop hl
+        pop bc
+        add a,c
+        jr nc,.s
+        ld a,255
+.s:     ld c,a
+        push bc
+.n:     inc hl
+        inc de
+        pop bc
+        djnz .l
+        ld a,c
+        ld b,0
+.d:     sub 6
+        jr c,.r
+        inc b
+        jr .d
+.r:     ld a,b
+        ret
 
 ; =============================================================================
 ; month report
 ; =============================================================================
 
-; add_const -- (HL) += the 16-bit value stored right after the call
+; add_const -- (HL) += the 16-bit value stored right after the call (a 1982
+; amount / 10), at today's prices
 add_const:
         ex (sp),hl                      ; HL = return address = the constant
         ld e,(hl)
@@ -391,7 +448,14 @@ add_const:
         ld d,(hl)
         inc hl
         ex (sp),hl                      ; return past the constant
-        jp add32_16
+        push hl
+        ex de,hl
+        call infl_mul
+        ld iy,book_tmp
+        call store24
+        pop hl
+        ld de,book_tmp
+        jp add32
 
 ; -----------------------------------------------------------------------------
 ; month_bills -- rent, electricity and wages for this month into m_rent,
@@ -409,7 +473,10 @@ month_bills:
         dw RENT_BASEMENT
 .dei:   call count_machines             ; A = items installed
         push bc
+        push af
         ld hl,DEI_PER_ITEM
+        call infl_mul                   ; (fits 16 bits)
+        pop af
         call mul16x8
         ld iy,m_dei
         call store24
@@ -553,18 +620,18 @@ show_report:
         ld (phase),a
         ld (go_report),a
         ld (bsmt_closed),a
-        ld (erase_cnt),a
-        ld (erase_cnt+1),a
-        ld a,HUD_ROW
-        ld (text_top),a
-        ld a,1
-        ld (full_hud_off),a             ; back to the split on the next flip
-        call render_all                 ; both buffers: whole playfield again
+        call month_news                 ; also: calendar, inflation, events
+        ld (news),a
+        call ensure_eras                ; a new era: its cabinets from the disc
+        call enter_shop
         ld a,(m_bankrupt_last)
         or a
-        ld a,STR_MSG_NEWMONTH
-        jr z,.msg
         ld a,STR_BANKRUPT
+        jr nz,.msg
+        ld a,(news)
+        cp NO_MSG
+        jr nz,.msg
+        ld a,STR_MSG_NEWMONTH
 .msg:   jp set_msg
 
 ; month_reset -- clear the monthly counters (remembering a bankruptcy for

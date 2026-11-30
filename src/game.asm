@@ -1,20 +1,21 @@
 ; =============================================================================
-; game.asm -- main loop, prep phase (shop closed), frame drawing, HUD
+; game.asm -- start, main loop, prep phase (shop closed), HUD (high RAM)
 ; =============================================================================
 
 START_CASH      equ 750000              ; drachmas, January 1982
 START_YEAR      equ 1982
 START_PRICE     equ 20                  ; drachmas per token (marka)
 PRICE_MIN       equ 10
-PRICE_MAX       equ 50
-PRICE_STEP      equ 5
+PRICE_MAX       equ 250                 ; steps of 5 / 10 / 25 above 50 / 100
 COND_NEW        equ 100
 
 DIG_COST        equ 350000              ; the secret basement
 STOCK_ORDER     equ 10                  ; units per F / B press (x CROWD portions)
 STOCK_MAX       equ 99
-FRAPPE_COST     equ 20                  ; wholesale, per portion
+FRAPPE_COST     equ 20                  ; wholesale, per portion (1982)
 BOUGATSA_COST   equ 30
+STOCK_COST_F    equ STOCK_ORDER*CROWD*FRAPPE_COST/10    ; per order, /10 for infl_mul
+STOCK_COST_B    equ STOCK_ORDER*CROWD*BOUGATSA_COST/10
 HELP_PAGES      equ 4
 HELP_TICKS      equ 150                 ; main-loop passes per help page
 
@@ -34,27 +35,18 @@ game_main:
         ld h,a
         set 0,l                         ; never zero
         ld (rng_seed),hl
-        call room_init
-        ld hl,START_CASH & #FFFF
-        ld (money),hl
-        ld hl,START_CASH >> 16
-        ld (money+2),hl
-        ld hl,START_YEAR
-        ld (year),hl
-        ld a,START_PRICE
-        ld (token_price),a
-        ld a,HUD_ROW
-        ld (text_top),a
-        ld a,HELP_TICKS
-        ld (help_timer),a
-        ld a,4
-        ld (cur_x),a
-        ld a,5
-        ld (cur_y),a
-        call cust_reset
-        ld a,STR_MSG_WELCOME
-        call set_msg
-        call render_all
+        ld b,NO_MSG
+.title: call title_page
+        or a
+        jr z,.new
+        call load_game
+        ld b,STR_T_NOSAVE
+        jr nc,.title
+        call after_load
+        jr .go
+.new:   call new_game
+.go:    call ensure_eras
+        call enter_shop
 
 .loop:  ld hl,loop_count
         inc (hl)
@@ -70,6 +62,13 @@ game_main:
         ld a,(act3_edge)                ; V: the other floor, in every phase
         and ACT3_VIEW
         call nz,toggle_view
+        ld a,(act4_edge)                ; W: save (prep only)
+        and ACT4_SAVE
+        jr z,.nosave
+        ld a,(phase)
+        or a
+        call z,save_game
+.nosave:
         ld a,(phase)
         cp PH_OPEN
         jr z,.open
@@ -109,7 +108,49 @@ game_main:
         ld (full_hud),a
         ld (full_hud_off),a
 .f:     call scr_flip
-        jr .loop
+        jp .loop
+
+; -----------------------------------------------------------------------------
+; new_game -- January 1982, one small room, 750.000 drachmas
+; -----------------------------------------------------------------------------
+new_game:
+        call room_init
+        ld hl,START_CASH & #FFFF
+        ld (money),hl
+        ld hl,START_CASH >> 16
+        ld (money+2),hl
+        ld hl,START_YEAR
+        ld (year),hl
+        xor a
+        ld (month),a
+        ld (view),a
+        ld (sel_machine),a
+        ld a,START_PRICE
+        ld (token_price),a
+        ld a,4
+        ld (cur_x),a
+        ld a,5
+        ld (cur_y),a
+        call start_common
+        ld a,STR_MSG_WELCOME
+        jp set_msg
+
+; after_load -- a saved game is in place: rebuild what is not saved
+after_load:
+        xor a
+        ld (view),a
+        call start_common
+        call first_item
+        ld a,STR_MSG_LOADED
+        jp set_msg
+
+start_common:
+        xor a
+        ld (phase),a
+        ld a,HELP_TICKS
+        ld (help_timer),a
+        call cust_reset
+        jp calendar_update
 
 ; help_tick -- cycle the prep help line through its pages
 help_tick:
@@ -175,9 +216,10 @@ first_item:
         ld (sel_machine),a
         ; fall through
 
-; next_item -- select the next item for the floor in view
+; next_item -- select the next item for the floor in view that is out yet
 next_item:
         ld a,(sel_machine)
+        ld b,ITEM_COUNT
 .n:     inc a
         cp ITEM_COUNT
         jr c,.c
@@ -187,10 +229,24 @@ next_item:
         call item_byte
         ld hl,view
         cp (hl)
+        jr nz,.skip
         ld a,c
-        jr nz,.n
+        call item_age
+        jr c,.skip
+        ld a,c
         ld (sel_machine),a
         ret
+.skip:  ld a,c
+        djnz .n
+        ret
+
+; item_desc -- show the selected game's one-liner
+item_desc:
+        ld a,(sel_machine)
+        cp GAME_COUNT
+        jp nc,hud_changed
+        add a,STR_DESC0
+        jp set_msg
 
 ; -----------------------------------------------------------------------------
 ; prep_input -- shop closed: cursor, building, staff, stock, open
@@ -228,7 +284,7 @@ prep_input:
         jr z,.nnext
         push bc
         call next_item
-        call hud_changed
+        call item_desc
         pop bc
 .nnext: bit 4,c
         jr z,.nplace
@@ -263,27 +319,15 @@ prep_input:
         push bc
         call try_repair
         pop bc
-.nrep:  ld hl,token_price
-        bit 6,c                         ; , : cheaper tokens
+.nrep:  bit 6,c                         ; , : cheaper tokens
         jr z,.nlow
-        ld a,(hl)
-        cp PRICE_MIN+1
-        jr c,.nlow
-        sub PRICE_STEP
-        ld (hl),a
         push bc
-        call hud_changed
+        call price_down
         pop bc
-        ld hl,token_price
 .nlow:  bit 7,c                         ; . : dearer tokens
         jr z,.nhigh
-        ld a,(hl)
-        cp PRICE_MAX
-        jr nc,.nhigh
-        add a,PRICE_STEP
-        ld (hl),a
         push bc
-        call hud_changed
+        call price_up
         pop bc
 .nhigh: bit 4,c                         ; S: open the shop
         jp nz,sim_open
@@ -321,14 +365,36 @@ prep_input:
         ld a,WANT_BOUGATSA
         jp order_stock
 
-; cursor_cell -- D,E = cursor cell (world row), HL = its index
-cursor_cell:
-        ld a,(cur_x)
-        ld d,a
-        ld a,(cur_y)
-        ld e,a
-        call view_row
-        jp map_index
+; price_step -- A = token price -> B = step to the next one up
+price_step:
+        ld b,5
+        cp 50
+        ret c
+        ld b,10
+        cp 100
+        ret c
+        ld b,25
+        ret
+
+price_up:
+        ld a,(token_price)
+        cp PRICE_MAX
+        ret nc
+        call price_step
+        add a,b
+        jr price_set
+price_down:
+        ld a,(token_price)
+        cp PRICE_MIN+1
+        ret c
+        dec a                           ; the step below the price
+        call price_step
+        inc a
+        sub b
+price_set:
+        ld (token_price),a
+        jp hud_changed
+
 
 ; -----------------------------------------------------------------------------
 try_place:
@@ -351,7 +417,7 @@ try_place:
         ld a,STR_MSG_WRONGFLOOR
         jp z,set_msg
         ld a,(sel_machine)
-        call price_ptr
+        call price_now
         ld hl,money
         call sub32
         ld a,STR_MSG_NOCASH
@@ -379,7 +445,7 @@ try_sell:
         call obj_item
         jr c,.nothing
         ld (hl),OBJ_NONE
-        call price_ptr                  ; refund half the price
+        call price_now                  ; refund half of what it costs today
         ex de,hl
         ld de,refund
         ld bc,4
@@ -409,15 +475,8 @@ try_repair:
         pop hl
         call obj_item
         jr c,.nothing
-        add a,a
-        ld e,a
-        ld d,0
         push hl
-        ld hl,item_repair
-        add hl,de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)                       ; DE = cost per 1%
+        call repair_unit                ; DE = cost per 1%
         pop hl
         ld bc,cond_map
         add hl,bc
@@ -560,12 +619,12 @@ order_stock:
         push hl
         ld a,(order_what)               ; cost = units * CROWD * wholesale
         cp WANT_FRAPPE
-        ld hl,STOCK_ORDER*CROWD*FRAPPE_COST
+        ld hl,STOCK_COST_F
         jr z,.c
-        ld hl,STOCK_ORDER*CROWD*BOUGATSA_COST
-.c:     ld (msg_val),hl
-        ld hl,0
-        ld (msg_val+2),hl
+        ld hl,STOCK_COST_B
+.c:     call infl_mul
+        ld iy,msg_val
+        call store24
         ld hl,money
         ld de,msg_val
         call sub32
@@ -587,171 +646,6 @@ order_stock:
         jp z,set_msg_num
         ld a,STR_MSG_BOUGATSA
         jp set_msg_num
-
-; =============================================================================
-; frame drawing
-; =============================================================================
-
-; -----------------------------------------------------------------------------
-; erase_base -- HL = &erase_cnt[back buffer], DE = its rectangle table
-; -----------------------------------------------------------------------------
-erase_base:
-        ld a,(cur_bit)
-        dec a
-        ld e,a
-        ld d,0
-        ld hl,erase_cnt
-        add hl,de
-        or a
-        ld de,erase_tab
-        ret z
-        ld de,erase_tab+ERASE_MAX*3
-        ret
-
-; -----------------------------------------------------------------------------
-; erase_add -- remember HL = screen offset, C = width (16 lines) for erasing
-; from this buffer next time. Preserves HL, BC.
-; -----------------------------------------------------------------------------
-erase_add:
-        push hl
-        push bc
-        push hl
-        call erase_base
-        ld a,(hl)
-        cp ERASE_MAX
-        jr nc,.full
-        inc (hl)
-        ld l,a
-        ld h,0
-        ld b,h
-        ld c,l
-        add hl,hl
-        add hl,bc                       ; * 3
-        add hl,de
-        pop de
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        inc hl
-        pop bc
-        ld (hl),c
-        pop hl
-        ret
-.full:  pop de
-        pop bc
-        pop hl
-        ret
-
-; -----------------------------------------------------------------------------
-; erase_run -- restore every rectangle drawn into this buffer last time
-; (RAM_BG paged in)
-; -----------------------------------------------------------------------------
-erase_run:
-        call erase_base
-        ld b,(hl)
-        ld (hl),0
-        ld a,b
-        or a
-        ret z
-        ex de,hl
-.l:     push bc
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld c,(hl)
-        inc hl
-        push hl
-        ex de,hl
-        ld b,TILE_H
-        call restore_rect
-        pop hl
-        pop bc
-        djnz .l
-        ret
-
-; -----------------------------------------------------------------------------
-; draw_frame -- bring the back buffer up to date
-; -----------------------------------------------------------------------------
-draw_frame:
-        call buf_bit
-        ld (cur_bit),a
-
-        RAMCFG RAM_BG
-        call erase_run                  ; 1. cursor / walkers from last time
-
-        ld hl,col_dirty                 ; 2. columns whose static layer changed
-        ld d,0
-.col:   ld a,(cur_bit)
-        and (hl)
-        jr z,.clean
-        ld a,(cur_bit)
-        cpl
-        and (hl)
-        ld (hl),a
-        push hl
-        push de
-        ld a,d
-        add a,a
-        add a,a
-        add a,a
-        ld l,a
-        ld h,0
-        ld b,PLAY_LINES
-        ld c,TILE_BYTES_W
-        call restore_rect
-        pop de
-        pop hl
-.clean: inc hl
-        inc d
-        ld a,d
-        cp ROOM_W
-        jr nz,.col
-
-        RAMCFG RAM_SPRITES              ; 3. moving things
-        ld a,(phase)
-        cp PH_OPEN
-        jr z,.cust
-        call draw_cursor
-        jr .moved
-.cust:  call draw_customers
-.moved: RAMCFG RAM_MAIN
-
-        ; 4. HUD: draw it into the first buffer that needs it, then copy
-        ;    that into the other buffer on the next frame
-        ld hl,hud_dirty
-        ld a,(cur_bit)
-        and (hl)
-        ret z
-        ld a,(cur_bit)
-        cpl
-        and (hl)
-        ld (hl),a
-        jp nz,hud_draw                  ; other buffer still stale: draw here
-        jp hud_copy                     ; other buffer is up to date: copy it
-
-; -----------------------------------------------------------------------------
-; draw_cursor -- green on a free floor cell, red otherwise (RAM_SPRITES in)
-; -----------------------------------------------------------------------------
-draw_cursor:
-        call cursor_cell
-        push de
-        call cell_free
-        ld hl,GFX_CURSOR
-        jr z,.ok
-        ld hl,GFX_CURSOR+GFX_CURSOR_SIZE
-.ok:    pop de
-        push hl
-        call cell_offset
-        ld c,GFX_CURSOR_W
-        call erase_add
-        ld a,(back_hi)
-        or h
-        ld h,a
-        pop de
-        ld b,GFX_CURSOR_H
-        ld c,GFX_CURSOR_W
-        jp blit_masked
 
 ; =============================================================================
 ; HUD
@@ -847,7 +741,7 @@ hud_draw:
         ld a,1
         call set_pen
         ld a,(sel_machine)
-        call price_ptr
+        call price_now
         ex de,hl
         call fmt_money
         ld de,40*256+2
