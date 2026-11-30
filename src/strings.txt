@@ -200,3 +200,4 @@ RANK2        | THE KING OF KAMARA                    | Ο ΒΑΣΙΛΙΑΣ ΤΗ�
 RANK3        | TYCOON OF THESSALONIKI                | ΜΕΓΙΣΤΑΝΑΣ ΤΗΣ ΘΕΣΣΑΛΟΝΙΚΗΣ
 RANK4        | AN ARCADE LEGEND                      | ΘΡΥΛΟΣ ΤΩΝ ΟΥΦΑΔΙΚΩΝ
 END_THEEND   | THE END - THANKS FOR PLAYING          | ΤΕΛΟΣ - ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ
+T_SIGN       | REVIVE8BIT - 2026 - VASPER            | REVIVE8BIT - 2026 - VASPER

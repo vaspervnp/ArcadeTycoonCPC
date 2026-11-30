@@ -33,16 +33,17 @@ $(MUSIC_OUT) &: tools/music.py
 build/engine.bin: $(SRC) $(ASSET_OUT) $(MUSIC_OUT)
 	$(ASM) src/main.asm -o build/rasmoutput -s -void
 
-# BASIC loader as an AMSDOS ASCII file: CR+LF lines, ^Z terminated
-build/ufadiko.bas: src/loader.bas
-	mkdir -p build
-	sed 's/$$/\r/' $< > $@
-	printf '\032' >> $@
+# BASIC loader (AMSDOS ASCII): REVIVE8BIT's screen in its own inks while the
+# game loads, held 10 s or until SPACE
+build/ufadiko.bas: tools/make_loader.py assets/revive8b.txt assets/revive8b.scr
+	$(PYTHON) tools/make_loader.py
 
-$(DSK): build/engine.bin build/ufadiko.bas
+$(DSK): build/engine.bin build/ufadiko.bas assets/revive8b.scr
 	rm -f $(DSK)
 	$(IDSK) $(DSK) -n > /dev/null
 	$(IDSK) $(DSK) -i build/ufadiko.bas -t 0 -f > /dev/null
+	cp assets/revive8b.scr build/REVIVE8B.SCR
+	$(IDSK) $(DSK) -i build/REVIVE8B.SCR -t 1 -c C000 -e C000 -f > /dev/null
 	$(IDSK) $(DSK) -i build/gfx1.bin   -t 1 -c 4000 -e 4000 -f > /dev/null
 	$(IDSK) $(DSK) -i build/text.bin   -t 1 -c 5C00 -f > /dev/null
 	$(IDSK) $(DSK) -i build/splash.bin -t 1 -c 4000 -f > /dev/null

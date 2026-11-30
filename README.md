@@ -168,8 +168,10 @@ interrupts off, and the firmware sandwich silences the chip while the disc is in
 
 ### Saving and loading
 
-The title page shows Thessaloniki's waterfront at dusk and offers **1** new game, **2**
-load the saved game, **L** for the other language and **M** for the music. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
+`RUN"UFADIKO` shows the Revive8bit screen while the game loads (SPACE skips the ten
+seconds it stays up). The title page shows Thessaloniki's waterfront at dusk and offers
+**1** new game, **2** load the saved game, **L** for the other language and **M** for the
+music, signed REVIVE8BIT - 2026 - VASPER. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
 (629 bytes: both floors, machine conditions, cash, date, prices, staff, stock,
 heat, visitors so far and language). There is one save slot, and the last save replaces it.
 
@@ -226,6 +228,7 @@ This boots the disk in the headless CPC 6128 emulator at `~/cpcemu` (override wi
 `CPCEMU=/path`) and types `RUN"UFADIKO`. It then plays a scripted session and checks the
 game's memory at each step:
 
+* the title page, and Load on a disc with no save yet (back to the title with a message);
 * building: buy, buy, blocked cell, sell, switch to Greek;
 * a month: customers come in, reach a machine and play; cash goes up; fast forward works;
   the report page appears with the correct bills;
@@ -321,10 +324,13 @@ fail the build.
 | `&8000-&BFFF` | screen B |
 | `&C000-&FFFF` | screen A |
 
-The BASIC loader ([src/loader.bas](src/loader.bas)) loads `GFX1.BIN` into bank `&C4`,
-`TEXT.BIN` (both languages, about 8.5K) into bank `&C7` and `SPLASH.BIN` into bank `&C6`,
-then loads `ENGINE.BIN` at
-`&4000` and calls it. A small stub copies the firmware's RAM away (see below), switches
+The BASIC loader (written by [tools/make_loader.py](tools/make_loader.py)) first puts
+the Revive8bit screen `REVIVE8B.SCR` up at `&C000` in Mode 0, in the sixteen inks from its
+palette note (`assets/revive8b.txt`), like the other Revive8bit CPC games. Behind it, it
+loads `GFX1.BIN` into bank `&C4`, `TEXT.BIN` (both languages, about 8.5K) into bank `&C7`
+and `SPLASH.BIN` into bank `&C6`, then `ENGINE.BIN` at
+`&4000`, holds the picture for ten seconds or until SPACE, and calls the engine. A small
+stub copies the firmware's RAM away (see below), switches
 off the ROMs and the firmware, copies the low engine down to `&0040`, and starts it. The
 engine checks for the extra 64 KB and stops with a red border on a 64K machine.
 
@@ -411,7 +417,7 @@ all, the customer leaves.
 ```
 Makefile                 build, test, emulator targets
 plan_milestones          design document and roadmap
-assets/                  Aseprite sources (.aseprite) and exports (.png)
+assets/                  Aseprite sources (.aseprite) and exports (.png); revive8b.scr/.txt
 src/main.asm             boot stub, init, interrupt / raster split
 src/hw.asm               hardware constants, RAMCFG macro
 src/screen.asm           double buffer, addressing, blitters
@@ -433,7 +439,7 @@ src/ending.asm           July 2002: the summing-up page, the rating, THE END
 src/game.asm             main loop, prep input (buy/sell/repair/price/save), HUD
 src/vars.asm             variables
 src/strings.txt          English / Greek text
-src/loader.bas           BASIC loader
+tools/make_loader.py     BASIC loader (Revive8bit screen, then the game)
 tools/make_sprites.lua   pixel art (run by Aseprite)
 tools/make_skyline.lua   the title picture (run by Aseprite)
 tools/music.py           the tunes, compiled to Arkos AKG song data

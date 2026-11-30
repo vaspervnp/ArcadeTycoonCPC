@@ -57,10 +57,23 @@ title_page:
 .both:  push bc
         call splash_blit
         call hud_clear
-        ld a,2
+        ld a,(title_msg)                ; row 0: the subtitle, or a message
+        cp NO_MSG                       ; (no saved game) in its place
+        jr z,.sub
+        push af
+        ld a,1
+        call set_pen
+        pop af
+        jr .row0
+.sub:   ld a,2
         call set_pen
         ld a,STR_T_SUB
-        ld e,0
+.row0:  ld e,0
+        call centre
+        ld a,1                          ; row 4: the signature
+        call set_pen
+        ld a,STR_T_SIGN
+        ld e,4
         call centre
         ld a,3
         call set_pen
@@ -76,16 +89,7 @@ title_page:
         ld a,STR_T_MUSIC
         ld de,22*256+3
         call print_id
-        ld a,(title_msg)
-        cp NO_MSG
-        jr z,.show
-        push af
-        ld a,1
-        call set_pen
-        pop af
-        ld e,4
-        call centre
-.show:  call scr_flip
+        call scr_flip
         pop bc
         djnz .both
 .wait:  call wait_frame

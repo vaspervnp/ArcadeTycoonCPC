@@ -2,9 +2,10 @@
 ; Arcade Tycoon: Ufadiko -- Amstrad CPC 6128
 ; main.asm: boot stub, relocation, system init, interrupt handler
 ;
-; Load sequence (see src/loader.bas):
-;   BASIC pages bank &C4 in and loads GFX1.BIN (sprites) to &4000, pages the
-;   main map back, loads ENGINE.BIN to &4000 and CALLs it. The stub below kills
+; Load sequence (see tools/make_loader.py): BASIC shows REVIVE8B.SCR, pages
+;   banks in and loads GFX1.BIN (sprites, &C4), TEXT.BIN (&C7) and SPLASH.BIN
+;   (&C6) to them, pages the main map back, loads ENGINE.BIN to &4000, holds
+;   the picture 10 s or until SPACE, and CALLs it. The stub below kills
 ;   the firmware, copies the engine down to &0040 and jumps there.
 ;
 ; Memory once running:
