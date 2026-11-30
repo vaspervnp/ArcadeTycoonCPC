@@ -37,8 +37,10 @@ def table(name, src="src/items.asm", kind="db"):
 
 
 INFL = [10, 12, 14, 17, 21, 24, 28, 32, 38, 46, 53, 60, 66, 72, 78, 82, 86, 89, 91, 95, 98]
-REL = table("item_rel")[:30]
-POP = table("item_pop")[:30]
+AGE_ITEMS = 40          # 30 video games + 10 pinballs (src/items.asm)
+PINBALLS = range(30, 40)
+REL = table("item_rel")[:AGE_ITEMS]
+POP = table("item_pop")[:AGE_ITEMS]
 PRICE = table("item_price", kind="price")
 BASKET = {8, 15}
 EURO = 340.75
@@ -60,6 +62,8 @@ def pop_now(g, m):
     if 66 <= m <= 71 and g in BASKET:
         return 8
     age = m - REL[g]
+    if g in PINBALLS:           # mechanical: fades at half the speed
+        age //= 2
     drop = 0
     for months, d in ((12, 1), (36, 2), (60, 4), (96, 6)):
         if age >= months:
@@ -79,7 +83,7 @@ def play(strategy, verbose=False):
     log = {}
     for m in range(0, LAST_M + 1):
         f = infl(m) / 10
-        out = [g for g in range(30) if REL[g] <= m]
+        out = [g for g in range(AGE_ITEMS) if REL[g] <= m]
         strategy(m, f, out, games, locals_ := {"cash": cash})
         cash = locals_["cash"]
         basement = basement or locals_.get("basement", False)
@@ -99,7 +103,8 @@ def play(strategy, verbose=False):
         if kantina:
             income += KANTINA_MONTH * f
         n = len(games) + (3 if gambling else 0) + (1 if kantina else 0)
-        wages = CASHIER + (ELEC + PARTS if len(games) >= 4 else 0)
+        pins = sum(1 for g in games if g in PINBALLS)       # twice the wear: twice the parts
+        wages = CASHIER + (ELEC + PARTS * (1 + pins) if len(games) >= 4 else 0)
         if basement:
             wages += GUARD + LOOKOUT
         bills = (RENT + (RENT_B if basement else 0) + DEI * n + wages) * f

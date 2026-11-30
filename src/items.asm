@@ -4,8 +4,8 @@
 ;
 ; Items 0-29 are the video games, 6 per era, in release order within each
 ; era; their cabinets come from the era packs (bank &C5). 30-39 are the
-; pinballs (fliperakia), released across the same twenty years; 40-42 are the
-; kantina, the froutaki and the video poker. Pinballs and the last three are
+; pinballs (fliperakia), released across the same twenty years; 40-43 are the
+; kantina, the froutaki, the video poker and the digital barbouti (dice). Pinballs and the last three are
 ; always in the sprite bank (&C4). The object map stores item id + 1.
 ;
 ; Pinballs are mechanical: they fade from fashion at half the speed of the
@@ -21,7 +21,9 @@ PIN_COUNT       equ 10
 AGE_ITEMS       equ PIN_FIRST+PIN_COUNT ; 40: items with a release date that age
 ITEM_KANTINA    equ AGE_ITEMS
 ITEM_FROUTAKI   equ AGE_ITEMS+1
-ITEM_COUNT      equ AGE_ITEMS+3
+ITEM_POKER      equ AGE_ITEMS+2
+ITEM_BARBOUTI   equ AGE_ITEMS+3
+ITEM_COUNT      equ AGE_ITEMS+4
 
 IK_ARCADE       equ 0
 IK_KANTINA      equ 1
@@ -41,7 +43,7 @@ item_rel:
                                                 ; Frappe Frenzy, Laiki Agora
         db 104, 128, 150, 184, 212              ; Derby Night, Koumbaros Family, Kafetzou,
                                                 ; Ouzo Overdrive, Millennium Bug
-        db 0, 0, 0                              ; kantina, froutaki, poker
+        db 0, 0, 0, 36                          ; kantina, froutaki, poker, barbouti (1985)
 ; popularity when new (out of 8)
 item_pop:
         db 6, 8, 7, 5, 7, 6
@@ -50,7 +52,7 @@ item_pop:
         db 8, 7, 7, 7, 8, 7
         db 8, 7, 6, 7, 8, 8
         db 7, 6, 7, 7, 6, 8, 8, 7, 7, 6         ; pinballs
-        db 0, 7, 5
+        db 0, 7, 5, 8
 item_flags:
         db 0, 0, 0, 0, 0, 0
         db 0, 0, IF_BASKET, 0, 0, 0
@@ -58,13 +60,13 @@ item_flags:
         db 0, 0, 0, 0, 0, 0
         db 0, 0, 0, 0, 0, 0
         defs PIN_COUNT, IF_MECH
-        db 0, 0, 0
+        db 0, 0, 0, 0
 item_kind:
         defs AGE_ITEMS, IK_ARCADE
-        db IK_KANTINA, IK_GAMBLE, IK_GAMBLE
+        db IK_KANTINA, IK_GAMBLE, IK_GAMBLE, IK_GAMBLE
 item_floor:                                     ; 1 = basement
         defs AGE_ITEMS, 0
-        db 0, 1, 1
+        db 0, 1, 1, 1
 
 macro PRICE value
         dw ({value}) & #FFFF, ({value}) >> 16
@@ -116,6 +118,7 @@ item_price:
                                                 ; price scales with inflation)
         PRICE 100000                            ; froutaki
         PRICE 140000                            ; video poker
+        PRICE 180000                            ; digital barbouti
 
 AGE_SECONDHAND  equ 48              ; months: older games sell at half price
 

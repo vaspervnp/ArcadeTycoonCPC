@@ -37,6 +37,7 @@ SFX_BELL        equ 11
 SFX_HIDE        equ 13
 SFX_RAID        equ 14
 SFX_BLEEP       equ 16
+SFX_KICK        equ 17
 SFX_NONE        equ #FF
 
 SIREN_HI        equ 150                 ; periods of the two siren tones
@@ -282,6 +283,7 @@ sfx_tab:
         db MIX_NOISE_C, 15 : dw 10, 0 : db 6, SFX_RAID+1           ; raid: crash
         db MIX_TONE_C, 15 : dw 300, 30 : db 20, SFX_NONE           ;   and a groan
         db MIX_TONE_C, 8 : dw 60, -4 : db 5, SFX_NONE              ; arcade bleep
+        db MIX_BOTH_C, 15 : dw 900, 60 : db 5, SFX_NONE            ; a kick: thud
 
 ; ---- the player and the songs -------------------------------------------------
         include "../build/music_cfg.asm"

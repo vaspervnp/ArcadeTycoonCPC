@@ -5,7 +5,7 @@
 SAVE_MAGIC_0    equ 85              ; "UFA" + version
 SAVE_MAGIC_1    equ 70
 SAVE_MAGIC_2    equ 65
-SAVE_VERSION    equ 7               ; bump when the save block changes
+SAVE_VERSION    equ 11               ; bump when the save block changes
 
 ; -----------------------------------------------------------------------------
 ; page_start -- begin a full Mode 1 page in the back buffer
@@ -117,6 +117,180 @@ title_page:
         ld (in_title),a
         pop af
         ret
+
+; -----------------------------------------------------------------------------
+; starter_page -- New game: choose three of the four 1982 cabinets. They go
+; in at fixed places and are paid for from the starting cash.
+; -----------------------------------------------------------------------------
+STARTERS        equ 4
+ST_ROW          equ 6               ; first row of the list, 3 rows each
+
+starter_cells:                          ; where each one is installed (room 1,
+        db 5*ROOM_W+3, 5*ROOM_W+5, 7*ROOM_W+3, 7*ROOM_W+5   ; column 4 kept free)
+
+starter_page:
+        ld a,%0111                      ; the first three, as a start
+        ld (starter_set),a
+        ld a,1
+        ld (in_starter),a
+.draw:  call draw_starters
+        ld a,1
+        ld (full_hud),a
+        call scr_flip
+.w:     call wait_frame
+        call input_update
+        ld a,(act4_edge)
+        and ACT4_MUSIC
+        call nz,music_toggle
+        ld a,(act2_edge)                ; 1-4: toggle
+        and ACT2_SELS
+        jr z,.nosel
+        ld hl,starter_set
+        xor (hl)
+        ld (hl),a
+        jr .draw
+.nosel: ld a,(act_edge)
+        and ACT_LANG
+        jr z,.nol
+        ld a,(language)
+        xor 1
+        ld (language),a
+        jr .draw
+.nol:   ld a,(act_edge)
+        and ACT_PLACE
+        jr z,.w
+        call starters_n
+        cp 3
+        jr nz,.w
+        ; install them
+        ld c,0
+.inst:  ld a,(starter_set)
+        ld b,c
+        inc b
+.bit:   rrca
+        djnz .bit
+        jr nc,.next
+        push bc
+        ld hl,starter_cells
+        ld e,c
+        ld d,0
+        add hl,de
+        ld e,(hl)
+        ld hl,obj_map
+        add hl,de
+        ld a,c
+        inc a
+        ld (hl),a                       ; item c (0-3) + 1
+        ld hl,cond_map
+        add hl,de
+        ld (hl),COND_NEW
+        ld a,c
+        call price_now
+        ld hl,money
+        call sub32
+        pop bc
+.next:  inc c
+        ld a,c
+        cp STARTERS
+        jr nz,.inst
+        xor a
+        ld (in_starter),a
+        ret
+
+; starters_n -- A = how many are chosen
+starters_n:
+        ld a,(starter_set)
+        ld b,STARTERS
+        ld c,0
+.l:     rrca
+        jr nc,.n
+        inc c
+.n:     djnz .l
+        ld a,c
+        ret
+
+draw_starters:
+        xor a
+        ld (text_top),a
+        call cls_back
+        ld a,1
+        call set_pen
+        ld a,STR_ST_TITLE
+        ld e,2
+        call centre
+        ld c,0
+.it:    push bc
+        ld a,(starter_set)              ; chosen: yellow, else cyan
+        ld b,c
+        inc b
+.b:     rrca
+        djnz .b
+        ld a,1
+        jr c,.p
+        ld a,3
+.p:     call set_pen
+        pop bc
+        push bc
+        ld a,c                          ; row = ST_ROW + 3 * n
+        add a,a
+        add a,c
+        add a,ST_ROW
+        ld (st_line),a
+        ld a,c                          ; "1" .. "4"
+        add a,'1'
+        ld (numbuf),a
+        xor a
+        ld (numbuf+1),a
+        ld hl,numbuf
+        ld a,(st_line)
+        ld e,a
+        ld d,0
+        call print_text
+        pop bc
+        push bc
+        ld a,(st_line)                   ; the name
+        ld e,a
+        ld a,c
+        add a,STR_GAME0
+        ld d,3
+        call print_id
+        pop bc
+        push bc
+        ld a,c
+        call price_now
+        ex de,hl
+        call fmt_money
+        ld a,(st_line)
+        ld e,a
+        ld d,38
+        call print_right
+        ld a,2
+        call set_pen
+        pop bc
+        push bc
+        ld a,(st_line)                   ; and its one-liner below
+        inc a
+        ld e,a
+        ld a,c
+        add a,STR_DESC0
+        ld d,0                            ; (up to 40 wide)
+        call print_id
+        pop bc
+        inc c
+        ld a,c
+        cp STARTERS
+        jr nz,.it
+        call starters_n
+        cp 3
+        ld a,STR_ST_HELP
+        jr z,.h
+        ld a,STR_ST_NEED
+.h:     push af
+        ld a,3
+        call set_pen
+        pop af
+        ld e,21
+        jp centre
 
 ; -----------------------------------------------------------------------------
 ; disk_page -- A = message: show it on screen A, ready for fw_run (which

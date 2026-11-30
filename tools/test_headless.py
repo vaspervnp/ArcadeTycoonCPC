@@ -14,12 +14,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.environ.get("CPCEMU", os.path.expanduser("~/cpcemu")))
-from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, _lib  # noqa: E402
+from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, JOY_FIRE, _lib  # noqa: E402
 
 T_STAIRS_DOWN = 13
 OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
-ITEM_KANTINA, ITEM_FROUTAKI, ITEM_POKER = 40, 41, 42
+ITEM_KANTINA, ITEM_FROUTAKI, ITEM_POKER, ITEM_BARBOUTI = 40, 41, 42, 43
 PIN_PERIPTERO = 32
+UZAY_CELL, PUCK_CELL, GAIDAROS_CELL = 53, 55, 73   # the starter page's places in room 1
 
 DSK = os.path.join(ROOT, "build", "ufadiko.dsk")
 SHOTS = os.path.join(ROOT, "build", "shots")
@@ -69,12 +70,23 @@ def boot(sym=None, choice="1", dsk=DSK):
 
 
 def start_shop(c, sym, choice):
-    """On the title page: press 1 / 2 and wait for the shop's main loop."""
+    """On the title page: press 1 / 2 and wait for the shop's main loop.
+    New game passes the starter page with its default choice (Uzay
+    Marauders, Puck-Makis, Gaidaros Kong)."""
     loops = sym["loop_count"]
     before = c.read_ram(loops, 1)[0]
     c.key_down(choice)
     c.run_frames(6)
     c.key_up(choice)
+    if choice == "1":
+        for _ in range(150):            # ERA82.BIN from disc, then the page
+            c.run_frames(10)
+            if c.read_ram(sym["in_starter"], 1)[0]:
+                break
+        c.run_frames(10)
+        c.key_down(" ")
+        c.run_frames(6)
+        c.key_up(" ")
     for _ in range(150):                # era pack(s) from disc, then the shop
         c.run_frames(10)
         if (c.read_ram(loops, 1)[0] != before and c.read_ram(sym["full_hud"], 1)[0] == 0
@@ -189,7 +201,7 @@ def month_test(c, sym, cash):
 
     # Uzay Marauders (cell 4,5) is one play from breaking down
     cond = sym["cond_map"]
-    c.write_ram(cond + 54, bytes([1]))
+    c.write_ram(cond + UZAY_CELL, bytes([1]))
 
     print("open the shop (S):")
     before = cash()
@@ -244,16 +256,14 @@ def month_test(c, sym, cash):
     shot(c, "07_february")
 
     print("repair the broken machine (R on it):")
-    for _ in range(2):
-        tap(c, KEY_LEFT)
-    for _ in range(2):
-        tap(c, KEY_DOWN)
+    c.write_ram(sym["cur_x"], bytes([UZAY_CELL % 10]))
+    c.write_ram(sym["cur_y"], bytes([UZAY_CELL // 10]))
     before = cash()
     tap(c, "R")
     check(before - cash() == 90000, f"full repair costs 90.000 ({before - cash()})")
-    check(c.read_ram(cond + 54, 1)[0] == 100, "condition back to 100")
+    check(c.read_ram(cond + UZAY_CELL, 1)[0] == 100, "condition back to 100")
     tap(c, "R")
-    check(c.read_ram(cond + 54, 1)[0] == 100 and before - cash() == 90000,
+    check(c.read_ram(cond + UZAY_CELL, 1)[0] == 100 and before - cash() == 90000,
           "repairing a working machine costs nothing")
 
     print("token price:")
@@ -286,6 +296,20 @@ def basement_test(c, sym, cash):
     c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
     tap(c, "."); tap(c, ".")                     # tokens back to 20
 
+    print("knock down the walls (X): rooms 2, 3 and 4:")
+    def x_at(x, y):
+        poke("cur_x", x); poke("cur_y", y)
+        tap(c, "X")
+    x_at(7, 3)
+    check(byte("rooms_open") == 1, "room 4 first: refused (not next to an open room)")
+    before = cash()
+    x_at(7, 6); x_at(2, 3); x_at(7, 3)
+    check(byte("rooms_open") == 15, f"all four rooms open ({byte('rooms_open'):#x})")
+    check(before - cash() == 3 * 300000, f"300.000 a wall in 1982 ({before - cash()})")
+    check(byte("room_map", 33) in (0, 1) and byte("room_map", 77) in (0, 1),
+          "their floor is laid")
+    poke("cur_x", 4); poke("cur_y", 5)
+
     print("dig the basement (U):")
     before = cash()
     tap(c, "U")
@@ -303,6 +327,13 @@ def basement_test(c, sym, cash):
     poke("sel_machine", ITEM_POKER)              # video poker (TAB cycles to it)
     tap(c, KEY_LEFT); tap(c, KEY_LEFT); tap(c, KEY_DOWN); tap(c, KEY_DOWN)
     tap(c, " ")                                  # video poker at (4,17)
+    tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
+    poke("sel_machine", ITEM_BARBOUTI)           # and a digital barbouti
+    before = cash()
+    tap(c, " ")                                  # at (6,17)
+    check(byte("obj_map", 176) == ITEM_BARBOUTI + 1 and before - cash() == 180000,
+          f"digital barbouti placed for 180.000 ({before - cash()})")
+    tap(c, KEY_LEFT); tap(c, KEY_LEFT)
     check(byte("obj_map", 154) == ITEM_FROUTAKI + 1 and byte("obj_map", 156) == ITEM_FROUTAKI + 1,
           "froutakia placed")
     check(byte("obj_map", 174) == ITEM_POKER + 1, "video poker placed")
@@ -321,18 +352,35 @@ def basement_test(c, sym, cash):
     tap(c, "F"); tap(c, "B")
     check(byte("frappe_stock") == 10 and byte("bougatsa_stock") == 10, "10 frappes, 10 bougatses")
     check(before - cash() == 5000 + 7500, f"stock cost 12.500 ({before - cash()})")
-    tap(c, "E"); tap(c, "G"); tap(c, "T")
+    before = cash()
+    tap(c, "K"); tap(c, "J")
+    check(byte("toast_stock") == 10 and byte("juice_stock") == 10, "10 toasts, 10 Amita Motion")
+    check(before - cash() == 10000 + 3750, f"their cost 13.750 ({before - cash()})")
+    tap(c, "E"); tap(c, "G"); tap(c, "T"); tap(c, "C")
+    check(byte("cashier2") == 1 and byte("obj_map", 62) == 0x81, "a second cashier behind the counter")
     check(byte("elec_hired") and byte("guard_hired") and byte("lookout_hired"), "staff hired")
     check(byte("obj_map", 27) == OBJ_GUARD and byte("obj_map", 95) == OBJ_LOOKOUT,
           "guard at the stairs, lookout at the door")
     shot(c, "09_ground_staff")
 
+    print("decor (D): an exhaust fan:")
+    tap(c, "D")
+    c.run_frames(10)
+    check(byte("full_hud") == 1, "the decor page")
+    before = cash()
+    c.key_down("2"); c.run_frames(4); c.key_up("2"); c.run_frames(10)
+    check(byte("decor_fans") == 1 and before - cash() == 80000,
+          f"a fan for 80.000 ({before - cash()})")
+    c.key_down(" "); c.run_frames(4); c.key_up(" "); c.run_frames(10)
+    run_loops(c, 4)
+    check(byte("full_hud") == 0, "SPACE: back to the shop")
+
     print("open: electrician, kantina, froutakia:")
-    poke("cond_map", 10, 56)                     # Puck-Makis badly worn
+    poke("cond_map", 10, PUCK_CELL)              # Puck-Makis badly worn
     tap(c, "S")
     check(byte("phase") == 1, "open")
-    run_until(lambda: byte("cond_map", 56) == 100, 3000)
-    check(byte("cond_map", 56) == 100, "the electrician serviced the Puck-Makis")
+    run_until(lambda: byte("cond_map", PUCK_CELL) == 100, 3000)
+    check(byte("cond_map", PUCK_CELL) == 100, "the electrician serviced the Puck-Makis")
     check(u32("m_repairs") >= 5000, f"parts booked ({u32('m_repairs')})")
     run_until(lambda: u32("m_kantina") > 0 and u32("m_gambling") > 0, 4000)
     check(u32("m_kantina") > 0, f"kantina sales ({u32('m_kantina')})")
@@ -346,7 +394,8 @@ def basement_test(c, sym, cash):
     poke("heat", 255)
     run_until(lambda: byte("alarm") == 1, 2000)
     check(byte("alarm") == 1, "raid alert")
-    c.run_frames(3)
+    run_until(lambda: byte("sfx_len") == 0, 60, 1)  # an effect has channel C first
+    c.run_frames(2)
     r = c.psg_regs()
     check(r[4] in (150, 200) and r[5] == 0 and r[10] == 11 and not r[7] & 4,
           f"police siren on channel C (period {r[4]}, volume {r[10]})")
@@ -362,8 +411,8 @@ def basement_test(c, sym, cash):
     tap(c, " ")
     run_until(lambda: byte("full_hud") == 1, 4000, 25)
     check(byte("full_hud") == 1, "report shown")
-    check(u32("m_wages") == 25000 + 30000 + 28000 + 15000, f"wages for 4 ({u32('m_wages')})")
-    check(u32("m_rent") == 40000, f"rent with basement 40.000 ({u32('m_rent')})")
+    check(u32("m_wages") == 25000 + 20000 + 30000 + 28000 + 15000, f"wages for 5 ({u32('m_wages')})")
+    check(u32("m_rent") == 70000, f"rent with basement and three more rooms 70.000 ({u32('m_rent')})")
     shot(c, "12_report_m4")
     tap(c, " ")
     c.run_frames(30)
@@ -434,6 +483,20 @@ def era_test(c, sym, cash):
     check(byte("news") == st["STR_ERA1"], "era news on the HUD")
     check(c.mode == 0, "shop back on screen")
     shot(c, "14_1986")
+
+    print("the catalogue in January 1986 (fire 2 = TAB):")
+    poke("sel_machine", 0)
+    seen = []
+    c.set_joystick_type(1)
+    for _ in range(14):
+        c.joystick(JOY_FIRE)
+        run_loops(c, 2)
+        c.joystick(0)
+        run_loops(c, 2)
+        seen.append(byte("sel_machine"))
+    c.set_joystick_type(0)
+    want = {0, 1, 2, 3, 4, 5, 6, 30, 31, 32, ITEM_KANTINA}
+    check(set(seen) == want, f"TAB steps through what is out for the ground floor ({sorted(set(seen))})")
 
     print("second-hand prices (4+ years old) and the new releases:")
     c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
@@ -569,6 +632,20 @@ def ending_test(sym):
     check(byte("in_title") == 1 and byte("music_song") == song["SONG_TITLE"],
           "SPACE: back to the title page")
 
+    print("pinballs fade at half the speed (item_pop_now, run from the title page):")
+    out = 0x3E80
+    code = bytes([0xF3, 0x31, 0x00, 0x3F,                                       # di / ld sp,#3F00
+                  0x3E, 78, 0x32, sym["now_m"] & 255, sym["now_m"] >> 8,       # ld a,78 / ld (now_m),a
+                  0x3E, 30, 0xCD, sym["item_pop_now"] & 255, sym["item_pop_now"] >> 8,
+                  0x32, out & 255, out >> 8,                                    # Kamaki (1982 pinball)
+                  0x3E, 0, 0xCD, sym["item_pop_now"] & 255, sym["item_pop_now"] >> 8,
+                  0x32, (out + 1) & 255, (out + 1) >> 8,                        # Uzay Marauders (1982)
+                  0x18, 0xFE])                                                  # jr $
+    c.run_code(0x3E00, code, frames=2)
+    pin, game = c.read_ram(out, 2)
+    check(pin == 5 and game == 2,
+          f"six years on: the 1982 pinball at 5 of 7, the 1982 video game at 2 of 6 ({pin}, {game})")
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -611,25 +688,18 @@ def main():
     money = sym.get("money")
     def cash():
         return int.from_bytes(c.read_ram(money, 4), "little") if money else None
-    start = cash()
-    check(start == 750000, f"starting cash 750000 (got {start})")
+    obj = sym["obj_map"]
+    print("the starter page: three of the four 1982 cabinets:")
+    check(c.read_ram(obj + UZAY_CELL, 1)[0] == 1 and c.read_ram(obj + PUCK_CELL, 1)[0] == 2
+          and c.read_ram(obj + GAIDAROS_CELL, 1)[0] == 3 and c.read_ram(obj + 75, 1)[0] == 0,
+          "Uzay Marauders, Puck-Makis and Gaidaros Kong installed")
+    check(cash() == 750000 - 180000 - 220000 - 200000,
+          f"paid from the 750.000: 150.000 left (got {cash()})")
 
-    print("place Uzay Marauders at the start cell:")
-    tap(c, " ")
-    after = cash()
-    check(after == 750000 - 180000, f"cash after buying = 570000 (got {after})")
-
-    print("move right twice, pick machine 2 (Puck-Makis), place:")
-    tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
-    tap(c, "2"); tap(c, " ")
-    check(cash() == 570000 - 220000, f"cash = 350000 (got {cash()})")
-
-    print("move up, 3 = Gaidaros Kong, place; then try the counter (blocked):")
-    tap(c, KEY_UP); tap(c, KEY_UP); tap(c, "3"); tap(c, " ")
-    check(cash() == 350000 - 200000, f"cash = 150000 (got {cash()})")
-    for _ in range(4):
+    print("a cabinet on the counter (blocked):")
+    for _ in range(2):
         tap(c, KEY_LEFT)
-    for _ in range(4):
+    for _ in range(2):
         tap(c, KEY_DOWN)
     before = cash()
     tap(c, " ")
@@ -637,10 +707,7 @@ def main():
     shot(c, "02_placed_en")
 
     print("sell the Gaidaros Kong (half price back):")
-    for _ in range(4):
-        tap(c, KEY_UP)
-    for _ in range(4):
-        tap(c, KEY_RIGHT)
+    tap(c, KEY_RIGHT)                             # (2,7) -> (3,7)
     tap(c, KEY_DELETE)
     check(cash() == 150000 + 100000, f"cash after selling = 250000 (got {cash()})")
 

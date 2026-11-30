@@ -85,7 +85,7 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 
 ### Milestone 1: Toolchain & Skeleton Engine (Weeks 1–2)
 * [x] Set up build pipeline (`rasm` assembling `.asm` to `.bin`, `iDSK` injecting into `ufadiko.dsk`).
-* [ ] Configure WinAPE / RetroVirtualMachine scripts for instant testing.
+* [x] Configure emulator scripts for instant testing (CPCEC on all five CRTC types: `make cpcec`, `make run-cpcec`; WinAPE and RetroVirtualMachine launch targets too).
 * [x] Implement hardware raster split-screen: Mode 0 (top 160 lines playfield) + Mode 1 (bottom 40 lines HUD).
 * [x] Write 128KB bank-switching macros and back-buffer screen flip routine.
 

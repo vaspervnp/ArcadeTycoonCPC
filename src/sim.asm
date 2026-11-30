@@ -25,8 +25,10 @@ MAX_TICKS       equ 8               ; per main-loop pass (slow frames catch up)
 ; monthly costs in 1982 drachmas / 10 (scaled by the inflation index)
 RENT            equ 3000
 RENT_BASEMENT   equ 1000
+RENT_ROOM       equ 1000                ; each extra ground floor room
 DEI_PER_ITEM    equ 300
 WAGE_CASHIER    equ 2500
+WAGE_CASHIER2   equ 2000
 WAGE_ELEC       equ 3000
 WAGE_GUARD      equ 2800
 WAGE_LOOKOUT    equ 1500
@@ -198,6 +200,7 @@ close_shop:
 
 ; new_day -- the heat cools; a hot shop may get a visit
 new_day:
+        call smoke_day                  ; the air clears a little overnight
         ld hl,heat
         ld a,(hl)
         sub HEAT_DECAY
@@ -446,7 +449,14 @@ shop_appeal:
         jr c,.r
         inc b
         jr .d
-.r:     ld a,b
+.r:     ld a,b                          ; nothing to play: no crowd, whatever
+        or a                            ; the neon says
+        ret z
+        ld a,(decor_neon)               ; neon and posters: seen from the street
+        add a,b
+        ld b,a
+        ld a,(decor_posters)
+        add a,b
         ret
 
 ; =============================================================================
@@ -485,6 +495,18 @@ month_bills:
         ld hl,m_rent
         call add_const
         dw RENT_BASEMENT
+        ld a,(rooms_open)               ; each room besides the first
+        srl a
+.rr:    or a
+        jr z,.dei
+        srl a
+        jr nc,.rr
+        push af
+        ld hl,m_rent
+        call add_const
+        dw RENT_ROOM
+        pop af
+        jr .rr
 .dei:   call count_machines             ; A = items installed
         push bc
         push af
@@ -507,6 +529,12 @@ month_bills:
         ld hl,m_wages
         call add_const
         dw WAGE_ELEC
+        ld a,(cashier2)
+        or a
+        jr z,.g
+        ld hl,m_wages
+        call add_const
+        dw WAGE_CASHIER2
 .g:     ld a,(guard_hired)
         or a
         jr z,.t
@@ -770,6 +798,16 @@ draw_report:
         ld hl,money
         ld e,18
         call rep_money
+
+        ld a,3                          ; the air
+        call set_pen
+        ld a,STR_AIR
+        ld de,REP_L*256+19
+        call print_id
+        call air_pct
+        call fmt_byte
+        ld de,REP_R*256+19
+        call print_right
 
         ld a,(m_broken)
         or a

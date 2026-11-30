@@ -440,19 +440,54 @@ local FROUTAKI = { -- 5 fruit machine (basement): reels, payout tray, lever
   "................",
   "................",
 }
+local BARBOUTI = { -- digital barbouti (basement): LED board, two dice on the felt
+  "................",
+  "................",
+  "...0000000000...",
+  "...0333333330...",
+  "...0343434340...",
+  "...0333333330...",
+  "...0000000000...",
+  ".00000000000000.",
+  ".0CCCCCCCCCCCC0.",
+  ".0CC777CC077CC0.",
+  ".0CC707CC777CC0.",
+  ".0CC777CC770CC0.",
+  ".0CCCCCCCCCCCC0.",
+  ".0CCCC6666CCCC0.",
+  ".0CCCCCCCCCCCC0.",
+  ".00000000000000.",
+  "..088888888880..",
+  "..080066660080..",
+  "..088888888880..",
+  "..099999999990..",
+  "..09A4A4A4A490..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..099999999990..",
+  "..000000000000..",
+  "................",
+  "................",
+  "................",
+}
 -- games sheet: 30 x 16x32, split into era packs by build_assets.py
 do
   local spr, img = newSprite(16 * #GAMES, 32)
   for g, game in ipairs(GAMES) do cabinet(img, (g - 1) * 16, game) end
   finish(spr, img, "games")
 end
--- items sheet (always in memory): kantina, froutaki, video poker
+-- items sheet (always in memory): kantina, froutaki, video poker, barbouti
 do
-  local spr, img = newSprite(16 * 3, 32)
-  assert(#KANTINA == 32 and #FROUTAKI == 32)
+  local spr, img = newSprite(16 * 4, 32)
+  assert(#KANTINA == 32 and #FROUTAKI == 32 and #BARBOUTI == 32)
   paint(img, 0, 0, KANTINA)
   paint(img, 16, 0, FROUTAKI)
   cabinet(img, 32, POKER)
+  paint(img, 48, 0, BARBOUTI)
   finish(spr, img, "items")
 end
 

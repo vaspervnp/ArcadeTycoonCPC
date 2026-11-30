@@ -49,7 +49,8 @@ CU_IDX          equ 17
 CU_THIRST       equ 18
 CU_HUNGER       equ 19
 CU_WANT         equ 20              ; WANT_FRAPPE / WANT_BOUGATSA on the way to the kantina
-CU_SIZE         equ 21
+CU_KAGOURA      equ 21              ; 1: kicks the machines when he loses
+CU_SIZE         equ 22
 
 ; states (customers)
 CS_FREE         equ 0
@@ -72,8 +73,12 @@ ES_HOME         equ 14
 TYPE_KID        equ 2
 TYPE_ELEC       equ 3
 
-WANT_FRAPPE     equ 1
-WANT_BOUGATSA   equ 2
+WANT_FRAPPE     equ 1               ; drinks: 1 and 4, food: 2 and 3, and
+WANT_BOUGATSA   equ 2               ; 5 - want is the other one of the kind
+WANT_TOAST      equ 3
+WANT_JUICE      equ 4
+FRAPPE_TOKENS   equ 4               ; a frappe: stamina for four more tokens
+MORNING_HUNGER  equ 60              ; morning arrivals: the bougatsa rush
 NEED_LIMIT      equ 100
 
 QUEUE_X         equ 2               ; where the line forms
@@ -84,6 +89,9 @@ DOOR_X          equ 4               ; door cells are (4,9) and (5,9)
 DOOR_Y          equ 9
 
 SERVE_FRAMES    equ 40
+SERVE_FAST      equ 15              ; with a second cashier at the till
+QUEUE_PATIENCE  equ 3               ; this many in the line: they go home
+KICK_WEAR       equ 5               ; % a kagouras's kick costs
 PLAY_FRAMES     equ 80              ; + 0..127 per token
 WAIT_FRAMES     equ 120
 EAT_FRAMES      equ 40
@@ -94,6 +102,8 @@ MAX_RETRY       equ 3
 GAMBLE_BET      equ 100             ; per play on a froutaki / poker
 FRAPPE_PRICE    equ 50
 BOUGATSA_PRICE  equ 80
+TOAST_PRICE     equ 100             ; ham and cheese
+JUICE_PRICE     equ 40              ; Amita Motion
 MAX_TOKENS      equ 60              ; per visit
 HEAT_PLAY       equ 1               ; per gambling play
 HEAT_KID        equ 20              ; a kid found his way downstairs
@@ -206,7 +216,34 @@ cust_spawn:
         ld b,3
         call rand_below
         ld (ix+CU_TYPE),a
-        ld b,21
+        cp TYPE_KID                     ; a kid, in thick smoke: turns round
+        jr nz,.in
+        ld a,(smoke)
+        cp SMOKE_KIDS
+        jr c,.in
+        ld a,(msg_id)
+        cp STR_MSG_SMOKY
+        ld a,STR_MSG_SMOKY
+        call nz,set_msg
+        scf
+        ret
+.in:    ld (ix+CU_KAGOURA),0            ; one grown-up in eight: a kagouras
+        cp TYPE_KID
+        jr z,.nk
+        call rand
+        and 7
+        jr nz,.nk
+        ld a,(guard_hired)              ; the guard sends him packing
+        or a
+        jr z,.kag
+        ld a,(msg_id)
+        cp STR_MSG_BOUNCED
+        ld a,STR_MSG_BOUNCED
+        call nz,set_msg
+        scf
+        ret
+.kag:   ld (ix+CU_KAGOURA),1
+.nk:    ld b,21
         call rand_below
         add a,10                        ; budget 100..300 GRD
         ld (ix+CU_TOKENS),a
@@ -215,7 +252,13 @@ cust_spawn:
         ld (ix+CU_THIRST),a
         call rand
         and 63
-        ld (ix+CU_HUNGER),a
+        ld b,a
+        ld a,(day_timer)                ; the morning: in for a bougatsa
+        cp DAY_FRAMES/2
+        ld a,b
+        jr c,.pm
+        add a,MORNING_HUNGER
+.pm:    ld (ix+CU_HUNGER),a
         ld (ix+CU_STATE),CS_ENTER
         ld d,QUEUE_X
         ld e,QUEUE_Y
@@ -453,7 +496,15 @@ cust_arrive:
         ld a,(ix+CU_STATE)
         cp CS_ENTER
         jr nz,.till
-        ld a,(queue_len)                ; join the end of the line
+        ld a,(queue_len)                ; too long a line: home
+        cp QUEUE_PATIENCE
+        jr c,.join
+        ld a,(msg_id)
+        cp STR_MSG_QUEUE
+        ld a,STR_MSG_QUEUE
+        call nz,set_msg
+        jp cust_leave
+.join:  ld a,(queue_len)                ; join the end of the line
         ld e,a
         ld d,0
         ld hl,queue
@@ -467,7 +518,12 @@ cust_arrive:
 .till:  cp CS_TO_TILL
         jr nz,.mach
         ld (ix+CU_STATE),CS_SERVE
-        ld (ix+CU_TIMER),SERVE_FRAMES
+        ld a,(cashier2)                 ; two at the till: quicker
+        or a
+        ld a,SERVE_FRAMES
+        jr z,.sv
+        ld a,SERVE_FAST
+.sv:    ld (ix+CU_TIMER),a
         ret
 .mach:  cp CS_TO_MACHINE
         jr nz,.kant
@@ -768,6 +824,33 @@ hold_machine:
 ; -----------------------------------------------------------------------------
 cust_played:
         dec (ix+CU_TOKENS)
+        call smoke_play                 ; smokers: smoke, and burns
+        ld a,(ix+CU_KAGOURA)            ; a kagouras who lost: a kick
+        or a
+        jr z,.nokick
+        call rand
+        and 3
+        jr nz,.nokick
+        ld a,(ix+CU_MACHINE)
+        dec a
+        ld e,a
+        ld d,0
+        ld hl,cond_map
+        add hl,de
+        ld a,(hl)
+        sub KICK_WEAR
+        jr nc,.k
+        xor a
+.k:     ld (hl),a
+        or a
+        jp z,.broke                     ; kicked to pieces
+        ld a,SFX_KICK
+        call sfx_play
+        ld a,(msg_id)
+        cp STR_MSG_KICK
+        ld a,STR_MSG_KICK
+        call nz,set_msg
+.nokick:
         call rand                       ; now and then a bleep from the floor
         and 3
         call z,arcade_bleep
@@ -831,8 +914,13 @@ cust_played:
         add hl,de
         dec (hl)
         jr nz,.needs
-        push de                         ; broke down: sign on, column redrawn
-        ld a,STR_MSG_BROKE
+.broke: push de                         ; broke down: sign on, column redrawn
+        call rand                       ; the joystick, the coin slot or the
+        and 3                           ; monitor
+        cp 3
+        jr nz,.bm
+        xor a
+.bm:    add a,STR_MSG_BROKE
         call set_msg
         pop de
         ld a,e
@@ -853,14 +941,25 @@ cust_played:
         jr nc,.h
         ld a,255
 .h:     ld (ix+CU_HUNGER),a
-        ld a,(ix+CU_THIRST)
-        cp NEED_LIMIT
+        ld a,(ix+CU_THIRST)             ; thirsty: a frappe, or a juice
+        cp NEED_LIMIT                   ; for the kids
+        jr c,.food
+        ld a,(ix+CU_TYPE)
+        cp TYPE_KID
+        ld a,WANT_JUICE
+        jp z,go_kantina
         ld a,WANT_FRAPPE
-        jp nc,go_kantina
-        ld a,(ix+CU_HUNGER)
-        cp NEED_LIMIT
+        jp go_kantina
+.food:  ld a,(ix+CU_HUNGER)             ; hungry: bougatsa in the morning,
+        cp NEED_LIMIT                   ; a toast later in the day
+        jr c,.fed
+        ld a,(day_timer)
+        cp DAY_FRAMES/2
         ld a,WANT_BOUGATSA
         jp nc,go_kantina
+        ld a,WANT_TOAST
+        jp go_kantina
+.fed:
 
         ld a,(ix+CU_TOKENS)
         or a
@@ -908,7 +1007,15 @@ go_kantina:
         call stock_ptr
         ld a,(hl)
         or a
+        jr nz,.stock
+        ld a,5                          ; none of that: the other of the kind
+        sub (ix+CU_WANT)
+        ld (ix+CU_WANT),a
+        call stock_ptr
+        ld a,(hl)
+        or a
         jr z,.none
+.stock:
         ld hl,obj_map                   ; first kantina with a free front
         ld c,0
 .scan:  ld a,(hl)
@@ -929,7 +1036,8 @@ go_kantina:
         cp WORLD-ROOM_W
         jr nz,.scan
 .none:  ld a,(ix+CU_WANT)
-        cp WANT_FRAPPE
+        dec a                           ; drinks (1, 4) -> 0, 3
+        and 1
         ld a,STR_MSG_THIRSTY
         jr z,.m
         ld a,STR_MSG_HUNGRY
@@ -943,13 +1051,20 @@ go_kantina:
         ret nc
         jp cust_leave
 
-; stock_ptr -- A = WANT_* -> HL = its stock counter
+; stock_ptr -- A = WANT_* -> HL = its stock counter (frappe, bougatsa,
+; toast, juice are consecutive)
 stock_ptr:
-        ld hl,frappe_stock
-        cp WANT_FRAPPE
-        ret z
-        ld hl,bougatsa_stock
+        ld hl,frappe_stock-1
+        add a,l
+        ld l,a
+        ret nc
+        inc h
         ret
+
+; what a portion sells for, 1982 drachmas x CROWD / 10 (book_infl)
+snack_price:
+        dw FRAPPE_PRICE*CROWD/10, BOUGATSA_PRICE*CROWD/10
+        dw TOAST_PRICE*CROWD/10, JUICE_PRICE*CROWD/10
 
 ; -----------------------------------------------------------------------------
 ; cust_ate -- a frappe or a bougatsa: money in, need gone, back to playing
@@ -962,18 +1077,28 @@ cust_ate:
         jr z,.gone                      ; somebody got the last one
         dec (hl)
         ld a,(ix+CU_WANT)
-        cp WANT_FRAPPE
-        ld hl,FRAPPE_PRICE*CROWD/10
-        jr z,.paid
-        ld hl,BOUGATSA_PRICE*CROWD/10
-.paid:  ld bc,m_kantina
+        dec a
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,snack_price
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld bc,m_kantina
         call book_infl
         ld a,3
         ld (hud_dirty),a
         ld a,(ix+CU_WANT)
-        cp WANT_FRAPPE
+        dec a
+        and 1                           ; 0 = a drink, 1 = food
         jr nz,.food
         ld (ix+CU_THIRST),0
+        ld a,(ix+CU_WANT)
+        cp WANT_FRAPPE
+        call z,frappe_stamina
         jr .back
 .food:  ld (ix+CU_HUNGER),0
 .back:  ld (ix+CU_WANT),0
@@ -981,6 +1106,30 @@ cust_ate:
         or a
         jp nz,cust_choose
 .gone:  jp cust_leave
+
+; frappe_stamina -- a frappe: the stamina for FRAPPE_TOKENS more, bought on
+; the spot (tokens * price * crowd)
+frappe_stamina:
+        ld a,(ix+CU_TOKENS)
+        add a,FRAPPE_TOKENS
+        ld (ix+CU_TOKENS),a
+        ld a,(token_price)
+        ld l,a
+        ld h,0
+        ld a,FRAPPE_TOKENS
+        call mul16x8
+        ld a,(crowd_now)
+        call mul16x8
+        ld bc,m_takings
+        call book24
+        ld a,(crowd_now)
+        ld l,a
+        ld h,0
+        ld a,FRAPPE_TOKENS
+        call mul16x8
+        ex de,hl
+        ld hl,m_tokens
+        jp add32_16
 
 ; -----------------------------------------------------------------------------
 ; cust_release -- let go of the machine held, if any

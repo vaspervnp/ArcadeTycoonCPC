@@ -40,6 +40,11 @@ ACT3_HIDE       equ %10000000       ; H: hide the machines (raid)
 ; fourth action byte
 ACT4_SAVE       equ %00000001       ; W: save the game
 ACT4_MUSIC      equ %00000010       ; M: radio on / off
+ACT4_EXPAND     equ %00000100       ; X: knock down a wall
+ACT4_TOAST      equ %00001000       ; K: order toast
+ACT4_JUICE      equ %00010000       ; J: order Amita Motion
+ACT4_DECOR      equ %00100000       ; D: decor and amenities
+ACT4_CASHIER    equ %01000000       ; C: a second cashier
 ACT_BYTES       equ 4
 
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
@@ -123,6 +128,11 @@ key_table:
         db 5,%00010000, 2,ACT3_HIDE     ; H
         db 7,%00001000, 3,ACT4_SAVE     ; W
         db 4,%01000000, 3,ACT4_MUSIC    ; M
+        db 7,%10000000, 3,ACT4_EXPAND   ; X
+        db 4,%00100000, 3,ACT4_TOAST    ; K
+        db 5,%00100000, 3,ACT4_JUICE    ; J
+        db 7,%00100000, 3,ACT4_DECOR    ; D
+        db 7,%01000000, 3,ACT4_CASHIER  ; C
         db #FF
 
 ; -----------------------------------------------------------------------------

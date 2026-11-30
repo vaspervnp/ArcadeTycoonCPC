@@ -10,13 +10,18 @@ PRICE_MAX       equ 250                 ; steps of 5 / 10 / 25 above 50 / 100
 COND_NEW        equ 100
 
 DIG_COST        equ 350000              ; the secret basement
+ROOM_COST       equ 300000              ; a wall down, 1982 money (x inflation)
 STOCK_ORDER     equ 10                  ; units per F / B press (x CROWD portions)
 STOCK_MAX       equ 99
 FRAPPE_COST     equ 20                  ; wholesale, per portion (1982)
 BOUGATSA_COST   equ 30
+TOAST_COST      equ 40
+JUICE_COST      equ 15
 STOCK_COST_F    equ STOCK_ORDER*CROWD*FRAPPE_COST/10    ; per order, /10 for infl_mul
 STOCK_COST_B    equ STOCK_ORDER*CROWD*BOUGATSA_COST/10
-HELP_PAGES      equ 4
+STOCK_COST_T    equ STOCK_ORDER*CROWD*TOAST_COST/10
+STOCK_COST_J    equ STOCK_ORDER*CROWD*JUICE_COST/10
+HELP_PAGES      equ 6
 HELP_TICKS      equ 150                 ; main-loop passes per help page
 
 CUR_MIN_X       equ 1
@@ -47,8 +52,11 @@ game_main:
         call after_load
         jr .go
 .new:   call new_game
+        call ensure_eras
+        call starter_page               ; three of the four 1982 cabinets
+        jr .shop
 .go:    call ensure_eras
-        call enter_shop
+.shop:  call enter_shop
         ld a,SONG_SHOP                  ; the radio in the shop
         call music_play
 
@@ -223,13 +231,19 @@ msg_sfx:
         db STR_MSG_NODIG, SFX_ERROR,    STR_MSG_HAVEBSMT, SFX_ERROR
         db STR_MSG_NOBSMT, SFX_ERROR,   STR_MSG_WRONGFLOOR, SFX_ERROR
         db STR_MSG_NOKANTINA, SFX_ERROR, STR_MSG_STOCKFULL, SFX_ERROR
+        db STR_MSG_NOEXPAND, SFX_ERROR, STR_MSG_NOTNEXT, SFX_ERROR
+        db STR_MSG_NEEDROOM4, SFX_ERROR, STR_MSG_EXPANDED, SFX_DIG
         db STR_MSG_DISKERR, SFX_ERROR,  STR_MSG_THIRSTY, SFX_ERROR
         db STR_MSG_HUNGRY, SFX_ERROR,   STR_MSG_KID, SFX_ERROR
         db STR_MSG_REPAIRED, SFX_REPAIR, STR_MSG_FIXED, SFX_REPAIR
         db STR_MSG_BROKE, SFX_BREAK,    STR_MSG_DUG, SFX_DIG
+        db STR_MSG_BROKE2, SFX_BREAK,   STR_MSG_BROKE3, SFX_BREAK
+        db STR_MSG_HIRE_C, SFX_COIN,    STR_MSG_BOUNCED, SFX_HIDE
+        db STR_MSG_QUEUE, SFX_ERROR
         db STR_MSG_HIRE_E, SFX_COIN,    STR_MSG_HIRE_G, SFX_COIN
         db STR_MSG_HIRE_T, SFX_COIN,    STR_MSG_FRAPPE, SFX_COIN
         db STR_MSG_BOUGATSA, SFX_COIN,  STR_MSG_BRIBED, SFX_COIN
+        db STR_MSG_TOAST, SFX_COIN,     STR_MSG_JUICE, SFX_COIN
         db STR_MSG_OPENED, SFX_BELL,    STR_MSG_NEWGAME, SFX_BELL
         db STR_MSG_SAVED, SFX_BELL,     STR_MSG_HIDDEN, SFX_HIDE
         db STR_MSG_RAIDED, SFX_RAID
@@ -391,6 +405,23 @@ prep_input:
 .nhigh: bit 4,c                         ; S: open the shop
         jp nz,sim_open
 
+        ld a,(act4_edge)                ; X: knock down a wall
+        and ACT4_EXPAND
+        call nz,try_expand
+        ld a,(act4_edge)                ; C: a second cashier
+        and ACT4_CASHIER
+        call nz,toggle_cashier
+        ld a,(act4_edge)                ; D: decor and amenities
+        and ACT4_DECOR
+        jp nz,decor_page
+        ld a,(act4_edge)                ; K: toast, J: Amita Motion
+        and ACT4_TOAST
+        ld a,WANT_TOAST
+        call nz,order_stock
+        ld a,(act4_edge)
+        and ACT4_JUICE
+        ld a,WANT_JUICE
+        call nz,order_stock
         ld a,(act3_edge)                ; third key byte
         ld c,a
         bit 1,c
@@ -578,6 +609,10 @@ try_dig:
         or a
         ld a,STR_MSG_HAVEBSMT
         jp nz,set_msg
+        ld a,(rooms_open)               ; the stairs go in room 4
+        and %1000
+        ld a,STR_MSG_NEEDROOM4
+        jp z,set_msg
         ld hl,money
         ld de,dig_cost_32
         call sub32
@@ -593,6 +628,51 @@ try_dig:
 .dug:   call render_all
         ld a,STR_MSG_DUG
         jp set_msg
+; -----------------------------------------------------------------------------
+; try_expand -- X with the cursor on a neighbour's room: knock the wall down
+; and rent it (ROOM_COST at today's prices, RENT_ROOM more a month)
+; -----------------------------------------------------------------------------
+try_expand:
+        ld a,(view)
+        or a
+        ld a,STR_MSG_NOEXPAND
+        jp nz,set_msg
+        ld a,(cur_x)
+        ld d,a
+        ld a,(cur_y)
+        ld e,a
+        call room_of
+        ld (xp_room),a
+        cp #FF
+        ld a,STR_MSG_NOEXPAND
+        jp z,set_msg
+        ld a,(xp_room)
+        call room_bit
+        ld hl,rooms_open
+        and (hl)
+        ld a,STR_MSG_NOEXPAND           ; already ours
+        jp nz,set_msg
+        ld hl,ROOM_COST/10
+        call infl_mul
+        ld iy,msg_val
+        call store24
+        ld hl,money
+        ld de,msg_val
+        call sub32
+        ld a,STR_MSG_NOCASH
+        jp c,set_msg
+        ld a,(xp_room)
+        call knock_room
+        jr nc,.done
+        ld hl,money                     ; not next to an open room: money back
+        ld de,msg_val
+        call add32
+        ld a,STR_MSG_NOTNEXT
+        jp set_msg
+.done:  call render_all
+        ld a,STR_MSG_EXPANDED
+        jp set_msg_val
+
 dig_cost_32:
         dw DIG_COST & #FFFF, DIG_COST >> 16
 
@@ -609,21 +689,41 @@ toggle_elec:
         ld a,STR_MSG_FIRE_E
         jp set_msg
 
-toggle_guard:
-        ld a,(basement)
-        or a
-        ld a,STR_MSG_NOBSMT
-        jp z,set_msg
+toggle_guard:                           ; at the door; at the stairs once dug
         ld hl,guard_hired
         ld a,(hl)
         xor 1
         ld (hl),a
-        ld a,OBJ_GUARD
         ld b,STR_MSG_HIRE_G
+        jr nz,.h
+        ld b,STR_MSG_FIRE_G
+.h:     ld a,(basement)
+        or a
+        jr z,.m
+        ld a,(guard_hired)
+        or a
+        ld a,OBJ_GUARD
         jr nz,.g
         ld a,OBJ_STAFF
-        ld b,STR_MSG_FIRE_G
 .g:     ld (obj_map+GUARD_POST),a
+        push bc
+        call ground_redraw
+        pop bc
+.m:     ld a,b
+        jp set_msg
+
+; toggle_cashier -- C: a second cashier behind the counter
+toggle_cashier:
+        ld hl,cashier2
+        ld a,(hl)
+        xor 1
+        ld (hl),a
+        ld a,OBJ_CASHIER
+        ld b,STR_MSG_HIRE_C
+        jr nz,.c
+        ld a,OBJ_STAFF
+        ld b,STR_MSG_FIRE_C
+.c:     ld (obj_map+CASHIER2_POST),a
         push bc
         call ground_redraw
         pop bc
@@ -677,11 +777,17 @@ order_stock:
         jp nc,set_msg
         push hl
         ld a,(order_what)               ; cost = units * CROWD * wholesale
-        cp WANT_FRAPPE
-        ld hl,STOCK_COST_F
-        jr z,.c
-        ld hl,STOCK_COST_B
-.c:     call infl_mul
+        dec a
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,stock_cost
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        call infl_mul
         ld iy,msg_val
         call store24
         ld hl,money
@@ -700,11 +806,18 @@ order_stock:
         pop af
         ld b,a
         ld a,(order_what)
-        cp WANT_FRAPPE
-        ld a,STR_MSG_FRAPPE
-        jp z,set_msg_num
-        ld a,STR_MSG_BOUGATSA
+        ld hl,stock_msg-1
+        add a,l
+        ld l,a
+        jr nc,.m
+        inc h
+.m:     ld a,(hl)
         jp set_msg_num
+
+stock_cost:
+        dw STOCK_COST_F, STOCK_COST_B, STOCK_COST_T, STOCK_COST_J
+stock_msg:
+        db STR_MSG_FRAPPE, STR_MSG_BOUGATSA, STR_MSG_TOAST, STR_MSG_JUICE
 
 ; =============================================================================
 ; HUD

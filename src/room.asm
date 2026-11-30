@@ -66,8 +66,24 @@ STAIRS_G        equ STAIRS_G_Y*ROOM_W+STAIRS_G_X
 STAIRS_B        equ STAIRS_B_Y*ROOM_W+STAIRS_B_X
 GUARD_POST      equ 2*ROOM_W+7  ; next to the stairs
 LOOKOUT_POST    equ 9*ROOM_W+5  ; in the right-hand door, on the street
-ELEC_HOME_X     equ 8           ; the electrician's bench
+CASHIER2_POST   equ 6*ROOM_W+2  ; behind the counter, next to the first
+ELEC_HOME_X     equ 3           ; the electrician's bench (in room 1)
 ELEC_HOME_Y     equ 8
+
+; The ground floor is four rooms. In 1982 the shop is room 1 (front left:
+; door, counter, till); rooms 2-4 belong to the neighbours and show as brick
+; wall until a wall is knocked down (X, knock_room). Each room is a block of
+; cells: column from-to, row from-to. A room can be opened once it touches
+; an open one: 2 and 3 touch room 1, room 4 (the back right corner, with
+; the basement stairs) touches 2 and 3.
+ROOMS           equ 4
+room_blocks:
+        db 1,5, 5,8                     ; 1: front left
+        db 6,8, 5,8                     ; 2: front right
+        db 1,5, 2,4                     ; 3: back left
+        db 6,8, 2,4                     ; 4: back right
+room_needs:                             ; open rooms (bits) any one of which
+        db 0, %0001, %0001, %0110       ; must be open first
 
 ; Ground floor, 1982: a narrow shop near Kamara. FLR cells become a
 ; checkerboard of floor A/B (basement: BFLOOR A/B).
@@ -105,7 +121,7 @@ room1_objects:
         db 2,8, OBJ_WALKWAY
         db 4,8, OBJ_WALKWAY     ; inside the entrance
         db 5,8, OBJ_WALKWAY
-        db ELEC_HOME_X,ELEC_HOME_Y, OBJ_WALKWAY ; electrician's bench
+        db ELEC_HOME_X,ELEC_HOME_Y, OBJ_WALKWAY ; electrician's bench, kept clear
         db #FF
 basement_objects:
         db STAIRS_G_X,STAIRS_G_Y+1, OBJ_WALKWAY ; landing in front of the stairs
@@ -121,6 +137,17 @@ room_init:
         ld de,room_map
         ld c,T_FLOOR_A
         call copy_floor
+        ld a,1                          ; only room 1 is ours
+        ld (rooms_open),a
+        ld c,1                          ; rooms 2-4: the neighbours' wall
+.lock:  push bc
+        ld a,c
+        call room_lock
+        pop bc
+        inc c
+        ld a,c
+        cp ROOMS
+        jr nz,.lock
         ld hl,room_map+ROOM_W*ROOM_H    ; basement: solid until dug
         ld de,room_map+ROOM_W*ROOM_H+1
         ld bc,ROOM_W*ROOM_H-1
@@ -159,6 +186,153 @@ dig_basement:
         ld (obj_map+GUARD_POST),a
 .done:  ld a,1
         ld (basement),a
+        or a
+        ret
+
+; -----------------------------------------------------------------------------
+; room_cells -- A = room (0-3): D,E = first column/row, B,C = last column/row
+; -----------------------------------------------------------------------------
+room_cells:
+        add a,a
+        add a,a
+        ld hl,room_blocks
+        add a,l
+        ld l,a
+        jr nc,.n
+        inc h
+.n:     ld d,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld c,(hl)
+        ret
+
+; room_lock -- A = room: brick wall over it (skirting along its front row)
+room_lock:
+        call room_cells
+.row:   push de
+.col:   push de
+        push bc
+        call map_index
+        ld de,room_map
+        add hl,de
+        pop bc
+        pop de
+        ld a,e
+        cp c
+        ld a,T_WALL
+        jr nz,.t
+        ld a,T_WALL_LOW
+.t:     ld (hl),a
+        ld a,d
+        inc d
+        cp b
+        jr nz,.col
+        pop de
+        ld a,e
+        inc e
+        cp c
+        jr nz,.row
+        ret
+
+; room_of -- D,E = cell -> A = its room (0-3), or #FF if in none
+room_of:
+        ld c,0
+.r:     push bc
+        push de
+        ld a,c
+        push de
+        call room_cells                 ; D,E first, B,C last
+        pop hl                          ; H = column, L = row
+        ld a,h
+        cp d
+        jr c,.no
+        ld a,b
+        cp h
+        jr c,.no
+        ld a,l
+        cp e
+        jr c,.no
+        ld a,c
+        cp l
+        jr c,.no
+        pop de
+        pop bc
+        ld a,c
+        ret
+.no:    pop de
+        pop bc
+        inc c
+        ld a,c
+        cp ROOMS
+        jr nz,.r
+        ld a,#FF
+        ret
+
+; room_bit -- A = room -> A = its bit in rooms_open
+room_bit:
+        ld b,a
+        inc b
+        ld a,1
+.s:     dec b
+        ret z
+        add a,a
+        jr .s
+
+; knock_room -- A = room: its wall comes down, its floor is laid (the
+; template's floor pattern). Carry set if it is not next to an open room.
+knock_room:
+        ld (kr_room),a
+        ld e,a
+        ld d,0
+        ld hl,room_needs
+        add hl,de
+        ld a,(rooms_open)
+        and (hl)
+        scf
+        ret z
+        ld a,(kr_room)
+        call room_bit
+        ld hl,rooms_open
+        or (hl)
+        ld (hl),a
+        ld a,(kr_room)
+        call room_cells
+.row:   push de
+.col:   push de
+        push bc
+        call map_index                  ; HL = index
+        push hl
+        ld de,room1_tiles
+        add hl,de
+        ld a,(hl)
+        pop hl
+        ld de,room_map
+        add hl,de
+        cp FLR
+        jr nz,.t
+        pop bc
+        pop de
+        push de
+        push bc
+        ld a,d                          ; checkerboard: (column + row) & 1
+        add a,e
+        and 1
+        add a,T_FLOOR_A
+.t:     ld (hl),a
+        pop bc
+        pop de
+        ld a,d
+        inc d
+        cp b
+        jr nz,.col
+        pop de
+        ld a,e
+        inc e
+        cp c
+        jr nz,.row
         or a
         ret
 

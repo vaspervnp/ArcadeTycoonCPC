@@ -57,19 +57,22 @@ GAME39       | MILLENNIUM BUG                        | Ο ΙΟΣ ΤΟΥ 2000
 GAME40       | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
 GAME41       | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
 GAME42       | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
+GAME43       | DIGITAL BARBOUTI                      | ΗΛΕΚΤΡΟΝΙΚΟ ΜΠΑΡΜΠΟΥΤΙ
 
 # one-liners shown when a game is picked in the shop (max 40 characters)
 
 # prep help line: four pages, one after the other
 HELP1        | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
 HELP2        | TAB:ITEM V:FLOOR U:DIG W:SAVE L:ΕΛ     | TAB:ΕΙΔΟΣ V:ΟΡΟΦ U:ΥΠΟΓΕΙΟ W:SAVE L:EN
-HELP3        | HIRE E:ELECTRICIAN G:GUARD T:LOOKOUT   | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡΗΣ T:ΤΣΙΛΙΑΔΟΡΟΣ
-HELP4        | F:FRAPPE B:BOUGATSA M:RADIO ON/OFF     | F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ M:ΡΑΔΙΟΦΩΝΟ
+HELP3        | E:ELECTRICIAN G:GUARD T:LOOKOUT C:TILL | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡ T:ΤΣΙΛΙΑΣ C:ΤΑΜΙΑΣ
+HELP4        | F:FRAPPE B:BOUGATSA K:TOAST J:JUICE   | F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ K:ΤΟΣΤ J:ΧΥΜΟΣ
+HELP5        | X: KNOCK DOWN A WALL, RENT THE NEXT ROOM | X: ΓΚΡΕΜΙΣΕ ΤΟΙΧΟ, ΝΟΙΚΙΑΣΕ ΤΟ ΔΙΠΛΑΝΟ
+HELP6        | D: DECOR   M: RADIO ON/OFF   L: ΕΛΛΗΝΙΚΑ | D: ΔΙΑΚΟΣΜΗΣΗ  M: ΡΑΔΙΟ  L: ENGLISH
 HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO L:ΕΛ          | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ L:EN
 HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
 HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 
-MSG_WELCOME  | 1982: PLACE YOUR FIRST CABINETS!      | 1982: ΒΑΛΕ ΤΑ ΠΡΩΤΑ ΜΗΧΑΝΗΜΑΤΑ!
+MSG_WELCOME  | 1982: THE SHOP IS YOURS - S TO OPEN    | 1982: ΤΟ ΜΑΓΑΖΙ ΕΙΝΑΙ ΔΙΚΟ ΣΟΥ - S:ΠΑΜΕ
 MSG_PLACED   | CABINET INSTALLED                     | ΤΟ ΜΗΧΑΝΗΜΑ ΜΠΗΚΕ ΣΤΗ ΘΕΣΗ ΤΟΥ
 MSG_BLOCKED  | CAN'T PLACE THAT HERE                 | ΔΕΝ ΧΩΡΑΕΙ ΕΔΩ
 MSG_NOCASH   | NOT ENOUGH DRACHMAS                   | ΔΕΝ ΦΤΑΝΟΥΝ ΟΙ ΔΡΑΧΜΕΣ
@@ -77,7 +80,9 @@ MSG_SOLD     | SOLD AT HALF PRICE                    | ΠΟΥΛΗΘΗΚΕ ΜΙΣ
 MSG_NOTHING  | NOTHING TO SELL HERE                  | ΤΙΠΟΤΑ ΓΙΑ ΠΩΛΗΣΗ ΕΔΩ
 MSG_OPENED   | DOORS OPEN - HERE THEY COME!          | ΑΝΟΙΞΑΜΕ - ΕΡΧΟΝΤΑΙ ΠΕΛΑΤΕΣ!
 MSG_NOMACH   | BUY A WORKING MACHINE FIRST           | ΑΓΟΡΑΣΕ ΠΡΩΤΑ ΜΗΧΑΝΗΜΑ
-MSG_BROKE    | A MACHINE BROKE DOWN!                 | ΧΑΛΑΣΕ ΕΝΑ ΜΗΧΑΝΗΜΑ!
+MSG_BROKE    | A JOYSTICK SNAPPED - MACHINE DOWN!    | ΕΣΠΑΣΕ ΕΝΑ ΧΕΙΡΙΣΤΗΡΙΟ - ΧΑΛΑΣΕ!
+MSG_BROKE2   | A COIN SLOT IS JAMMED - MACHINE DOWN! | ΚΟΛΛΗΣΕ ΚΕΡΜΑΤΟΔΕΚΤΗΣ - ΧΑΛΑΣΕ!
+MSG_BROKE3   | A MONITOR BURNT OUT - MACHINE DOWN!   | ΚΑΗΚΕ ΜΙΑ ΟΘΟΝΗ - ΧΑΛΑΣΕ!
 MSG_CLOSING  | CLOSING TIME                          | ΚΛΕΙΝΟΥΜΕ
 MSG_REPAIRED | REPAIRED:                             | ΕΠΙΣΚΕΥΗ:
 MSG_NOREPAIR | IT WORKS FINE                         | ΔΟΥΛΕΥΕΙ ΜΙΑ ΧΑΡΑ
@@ -97,8 +102,8 @@ MSG_FRAPPE   | FRAPPES IN THE FRIDGE:                | ΦΡΑΠΕΔΕΣ ΣΤΟ �
 MSG_BOUGATSA | BOUGATSES ON THE TRAY:                | ΜΠΟΥΓΑΤΣΕΣ ΣΤΟΝ ΠΑΓΚΟ:
 MSG_NOKANTINA | PUT IN A KANTINA FIRST               | ΒΑΛΕ ΠΡΩΤΑ ΚΑΝΤΙΝΑ
 MSG_STOCKFULL | NO MORE ROOM IN THE KANTINA          | ΔΕ ΧΩΡΑΕΙ ΑΛΛΟ ΣΤΗΝ ΚΑΝΤΙΝΑ
-MSG_THIRSTY  | NO FRAPPE LEFT - THEY GO HOME         | ΤΕΛΕΙΩΣΕ Ο ΦΡΑΠΕΣ - ΦΕΥΓΟΥΝ
-MSG_HUNGRY   | NO BOUGATSA LEFT - THEY GO HOME       | ΤΕΛΕΙΩΣΕ Η ΜΠΟΥΓΑΤΣΑ - ΦΕΥΓΟΥΝ
+MSG_THIRSTY  | NOTHING LEFT TO DRINK - THEY GO HOME  | ΤΕΛΕΙΩΣΑΝ ΤΑ ΠΟΤΑ - ΦΕΥΓΟΥΝ
+MSG_HUNGRY   | NOTHING LEFT TO EAT - THEY GO HOME    | ΤΕΛΕΙΩΣΕ ΤΟ ΦΑΓΗΤΟ - ΦΕΥΓΟΥΝ
 MSG_KID      | A KID SNUCK INTO THE BASEMENT!        | ΠΙΤΣΙΡΙΚΟΣ ΜΠΗΚΕ ΣΤΟ ΥΠΟΓΕΙΟ!
 MSG_FIXED    | THE ELECTRICIAN FIXED A MACHINE       | Ο ΜΑΣΤΟΡΑΣ ΕΦΤΙΑΞΕ ΕΝΑ ΜΗΧΑΝΗΜΑ
 MSG_POLICE   | POLICE ON THE WAY!                    | ΕΡΧΕΤΑΙ Η ΑΣΤΥΝΟΜΙΑ!
@@ -167,25 +172,52 @@ EV_EURO      | 2002: THE EURO IS HERE! 1€=340,75 GRD | 2002: ΗΡΘΕ ΤΟ Ε�
 EV_LAWNEWS   | PARLIAMENT DEBATES A VIDEO GAME BAN!  | Η ΒΟΥΛΗ ΣΥΖΗΤΑ ΑΠΑΓΟΡΕΥΣΗ ΠΑΙΧΝΙΔΙΩΝ!
 EV_LASTMONTH | LAW 3037/2002: THIS IS THE LAST MONTH | ΝΟΜΟΣ 3037/2002: ΤΕΛΕΥΤΑΙΟΣ ΜΗΝΑΣ!
 END_TITLE    | LAW 3037/2002                         | ΝΟΜΟΣ 3037/2002
-END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
-END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
-END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.
 END_START    | YOU STARTED WITH (1982)               | ΞΕΚΙΝΗΣΕΣ ΜΕ (1982)
 END_FORTUNE  | YOUR FORTUNE (2002)                   | Η ΠΕΡΙΟΥΣΙΑ ΣΟΥ (2002)
 END_VISITS   | VISITORS IN TWENTY YEARS              | ΠΕΛΑΤΕΣ ΣΕ ΕΙΚΟΣΙ ΧΡΟΝΙΑ
 END_RATING   | THE PAPERS CALL YOU:                  | ΟΙ ΕΦΗΜΕΡΙΔΕΣ ΣΕ ΛΕΝΕ:
+END_THEEND   | THE END - THANKS FOR PLAYING          | ΤΕΛΟΣ - ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ
+T_SIGN       | REVIVE8BIT - 2026 - VASPER            | REVIVE8BIT - 2026 - VASPER
+
+ST_TITLE     | 1982: CHOOSE YOUR FIRST THREE CABINETS | 1982: ΔΙΑΛΕΞΕ ΤΑ ΠΡΩΤΑ ΤΡΙΑ ΜΗΧΑΝΗΜΑΤΑ
+ST_HELP      | 1-4: CHOOSE   SPACE: TO THE SHOP      | 1-4: ΕΠΙΛΟΓΗ   SPACE: ΣΤΟ ΜΑΓΑΖΙ
+ST_NEED      | CHOOSE THREE                          | ΔΙΑΛΕΞΕ ΤΡΙΑ
+MSG_EXPANDED | WALL DOWN! THE NEW ROOM COST:          | ΕΠΕΣΕ Ο ΤΟΙΧΟΣ! Η ΑΙΘΟΥΣΑ ΚΟΣΤΙΣΕ:
+MSG_NOEXPAND | CURSOR ON THE NEIGHBOURS' WALL, THEN X | ΒΑΛΕ ΤΟΝ ΚΕΡΣΟΡΑ ΣΤΟΝ ΤΟΙΧΟ ΚΑΙ X
+MSG_NOTNEXT  | OPEN A ROOM NEXT TO IT FIRST          | ΑΝΟΙΞΕ ΠΡΩΤΑ ΜΙΑ ΔΙΠΛΑΝΗ ΑΙΘΟΥΣΑ
+MSG_NEEDROOM4 | THE STAIRS GO IN THE BACK RIGHT ROOM | Η ΣΚΑΛΑ ΘΕΛΕΙ ΤΗΝ ΠΙΣΩ ΔΕΞΙΑ ΑΙΘΟΥΣΑ
+MSG_TOAST    | TOASTS BY THE TOASTER:                | ΤΟΣΤ ΔΙΠΛΑ ΣΤΗΝ ΤΟΣΤΙΕΡΑ:
+MSG_JUICE    | AMITA MOTION IN THE FRIDGE:           | AMITA MOTION ΣΤΟ ΨΥΓΕΙΟ:
+DEC_TITLE    | DECOR AND AMENITIES                   | ΔΙΑΚΟΣΜΗΣΗ ΚΑΙ ΑΝΕΣΕΙΣ
+DEC_1        | ASHTRAYS                              | ΤΑΣΑΚΙΑ
+DEC_2        | EXHAUST FANS                          | ΑΠΟΡΡΟΦΗΤΗΡΕΣ
+DEC_3        | NEON SIGNS                            | ΤΑΜΠΕΛΕΣ ΝΕΟΝ
+DEC_4        | POSTERS                               | ΑΦΙΣΕΣ
+DEC_DONE     | DONE                                  | ΕΤΟΙΜΟ
+DEC_HELP     | 1-4: BUY      SPACE: BACK TO THE SHOP | 1-4: ΑΓΟΡΑ      SPACE: ΠΙΣΩ ΣΤΟ ΜΑΓΑΖΙ
+AIR          | AIR QUALITY %                         | ΠΟΙΟΤΗΤΑ ΑΕΡΑ %
+MSG_SMOKY    | TOO SMOKY IN HERE - THE KIDS GO HOME  | ΠΟΛΥΣ ΚΑΠΝΟΣ - ΤΑ ΠΙΤΣΙΡΙΚΙΑ ΦΕΥΓΟΥΝ
+MSG_HIRE_C   | SECOND CASHIER HIRED: 20.000 A MONTH  | ΔΕΥΤΕΡΟΣ ΤΑΜΙΑΣ: 20.000 ΤΟ ΜΗΝΑ
+MSG_FIRE_C   | THE SECOND CASHIER IS LET GO          | Ο ΔΕΥΤΕΡΟΣ ΤΑΜΙΑΣ ΑΠΟΛΥΘΗΚΕ
+MSG_QUEUE    | THE QUEUE IS TOO LONG - THEY GO HOME  | ΜΕΓΑΛΗ ΟΥΡΑ ΣΤΟ ΤΑΜΕΙΟ - ΦΕΥΓΟΥΝ
+MSG_KICK     | A KAGOURAS KICKED A MACHINE!          | ΚΑΓΚΟΥΡΑΣ ΚΛΩΤΣΗΣΕ ΕΝΑ ΜΗΧΑΝΗΜΑ!
+MSG_BOUNCED  | THE GUARD THREW OUT A KAGOURAS        | Ο ΠΟΡΤΙΕΡΗΣ ΠΕΤΑΞΕ ΕΞΩ ΕΝΑΝ ΚΑΓΚΟΥΡΑ
+# ---- far text: kept in the sprite bank &C4 (see build_assets.py) ----------
+# Everything after this line lives in bank &C4, behind the sprites; the
+# pointer table for all strings stays in &C7.
+@C4
+END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
+END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
+END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.
 RANK0        | BANKRUPT - BACK TO THE VILLAGE        | ΧΡΕΟΚΟΠΟΣ - ΠΙΣΩ ΣΤΟ ΧΩΡΙΟ
 RANK1        | A SMALL-TIME OPERATOR                 | ΜΙΚΡΟΜΑΓΑΖΑΤΟΡΑΣ
 RANK2        | THE KING OF KAMARA                    | Ο ΒΑΣΙΛΙΑΣ ΤΗΣ ΚΑΜΑΡΑΣ
 RANK3        | TYCOON OF THESSALONIKI                | ΜΕΓΙΣΤΑΝΑΣ ΤΗΣ ΘΕΣΣΑΛΟΝΙΚΗΣ
 RANK4        | AN ARCADE LEGEND                      | ΘΡΥΛΟΣ ΤΩΝ ΟΥΦΑΔΙΚΩΝ
-END_THEEND   | THE END - THANKS FOR PLAYING          | ΤΕΛΟΣ - ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ
-T_SIGN       | REVIVE8BIT - 2026 - VASPER            | REVIVE8BIT - 2026 - VASPER
-
-# ---- far text: kept in the sprite bank &C4 (see build_assets.py) ----------
-# Everything after this line lives in bank &C4, behind the sprites; the
-# pointer table for all strings stays in &C7.
-@C4
+DEC_1D       | NO MORE CIGARETTE BURNS ON THE MACHINES | ΤΕΛΟΣ ΤΑ ΚΑΨΙΜΑΤΑ ΣΤΑ ΜΗΧΑΝΗΜΑΤΑ
+DEC_2D       | CLEAN AIR: THE KIDS STAY AND PLAY     | ΚΑΘΑΡΟΣ ΑΕΡΑΣ: ΤΑ ΠΙΤΣΙΡΙΚΙΑ ΜΕΝΟΥΝ
+DEC_3D       | SEEN FROM THE STREET: MORE CUSTOMERS  | ΣΑΣ ΒΛΕΠΟΥΝ ΑΠ'ΤΟ ΔΡΟΜΟ: ΠΙΟ ΠΟΛΛΟΙ
+DEC_4D       | THE LATEST GAMES ON THE WALLS: MORE HYPE | ΤΑ ΝΕΑ ΠΑΙΧΝΙΔΙΑ ΣΤΟΥΣ ΤΟΙΧΟΥΣ
 DESC0        | THEY CAME FROM SPACE FOR OUR DRACHMAS | ΗΡΘΑΝ ΑΠ'ΤΟ ΔΙΑΣΤΗΜΑ ΓΙΑ ΤΙΣ ΔΡΑΧΜΕΣ
 DESC1        | EAT THE DOTS, DODGE THE TAX OFFICE    | ΦΑΕ ΤΙΣ ΤΕΛΙΤΣΕΣ, ΑΠΟΦΥΓΕ ΤΗΝ ΕΦΟΡΙΑ
 DESC2        | A DONKEY THROWS BARRELS OF RETSINA    | ΓΑΪΔΑΡΟΣ ΠΕΤΑΕΙ ΒΑΡΕΛΙΑ ΡΕΤΣΙΝΑ
@@ -226,3 +258,4 @@ DESC36       | THE WEDDING NEVER ENDS. NEITHER DOES IT | Ο ΓΑΜΟΣ ΔΕΝ Τ
 DESC37       | SHE READS YOUR SCORE IN THE COFFEE CUP | ΣΟΥ ΛΕΕΙ ΤΟ ΣΚΟΡ ΣΤΟ ΦΛΙΤΖΑΝΙ
 DESC38       | SEVEN BALLS, ALL OF THEM CLOUDY       | ΕΠΤΑ ΜΠΙΛΙΕΣ, ΟΛΕΣ ΘΟΛΕΣ
 DESC39       | THE LAST PINBALL BEFORE THE YEAR 2000 | ΤΟ ΤΕΛΕΥΤΑΙΟ ΦΛΙΠΕΡ ΠΡΙΝ ΤΟ 2000
+

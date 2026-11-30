@@ -63,7 +63,14 @@ sprites:
 test: $(DSK)
 	$(PYTHON) tools/test_headless.py
 
+# CPCEC on all five CRTC types (needs ~/tools/cpcec, see tools/cpcectest.py)
+cpcec: $(DSK)
+	$(PYTHON) tools/cpcectest.py
+
 # Real emulators
+run-cpcec: $(DSK)
+	$(HOME)/tools/cpcec/cpcec -m2 $(DSK)
+
 run-rvm: $(DSK)
 	$(RVM) -b=cpc6128 -i $(DSK) -c='run"ufadiko\n'
 
@@ -73,4 +80,4 @@ run-winape: $(DSK)
 clean:
 	rm -f build/*.bin build/*.asm build/*.bas build/*.dsk build/*.sym build/*.png
 
-.PHONY: all sprites test run-rvm run-winape clean
+.PHONY: all sprites test cpcec run-cpcec run-rvm run-winape clean

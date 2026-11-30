@@ -52,10 +52,20 @@ token_price:    defs 1
 elec_hired:     defs 1
 guard_hired:    defs 1
 lookout_hired:  defs 1
+cashier2:       defs 1          ; a second cashier at the till
 frappe_stock:   defs 1
 bougatsa_stock: defs 1
+toast_stock:    defs 1          ; (frappe, bougatsa, toast, juice: in this order)
+juice_stock:    defs 1
 heat:           defs 1          ; police interest 0-255
 tot_visitors:   defs 4          ; all twenty years (the ending)
+rooms_open:     defs 1          ; ground floor rooms rented (bit per room)
+decor_lvl:                      ; decor.asm: levels bought, in this order
+decor_ash:      defs 1
+decor_fans:     defs 1
+decor_neon:     defs 1
+decor_posters:  defs 1
+smoke:          defs 1          ; 0-200: air = 100 - smoke/2 %
 language:       defs 1          ; LANG_EN / LANG_GR
 save_end:
 SAVE_LEN        equ save_end-save_start
@@ -73,7 +83,10 @@ conv_r:         defs 1
 fw_bank:        defs 1          ; bank a disc load goes into
 news:           defs 1
 end_rank:       defs 1          ; the ending's title (STR_RANK*)
-in_title:       defs 1          ; the title page is up (tests watch this)
+in_title:       defs 1
+in_starter:     defs 1          ; the starter page is up (tests watch this)
+starter_set:    defs 1          ; New game: the 1982 cabinets chosen (bits 0-3)
+st_line:        defs 1          ; the title page is up (tests watch this)
 title_msg:      defs 1
 price_buf:      defs 4
 book_tmp:       defs 4
@@ -89,6 +102,11 @@ rc_col:         defs 1
 rc_idx:         defs 2
 rc_item:        defs 1
 cf_row:         defs 1
+kr_room:        defs 1
+xp_room:        defs 1
+dc_item:        defs 1
+dc_row:         defs 1
+dc_cost:        defs 4
 col_dirty:      defs ROOM_W         ; bit 0 = buffer &8000, bit 1 = buffer &C000
 stage_buf:      defs GFX_GAME_SIZE
 

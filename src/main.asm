@@ -66,6 +66,7 @@ font_gfx:
         include "events.asm"
         include "title.asm"
         include "ending.asm"
+        include "decor.asm"
         include "game.asm"
 hi_data_end:
 

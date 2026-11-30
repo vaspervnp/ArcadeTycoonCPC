@@ -11,12 +11,13 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
 
 | Milestone | State |
 |---|---|
-| 1. Toolchain & skeleton engine | Done: build pipeline, Mode 0/Mode 1 raster split, 128K banking, double-buffer flip. Emulator launch targets added (`make run-rvm`, `make run-winape`) but not tried yet. |
+| 1. Toolchain & skeleton engine | Done: build pipeline, Mode 0/Mode 1 raster split, 128K banking, double-buffer flip. Tested in CPCEC on all five CRTC types (`make cpcec`); launch targets for CPCEC, RetroVirtualMachine and WinAPE. |
 | 2. Room renderer & tile engine | Done: 16×16 tile engine, Room 1 (walls, neon, posters, door, counter, cashier), cursor with buy/sell. |
 | 3. Customer AI & core economy | Done: customers with a state machine and BFS pathfinding, tokens, machine wear and breakdowns, repairs, token pricing, monthly report. |
 | 4. Staff, food & underground | Done: secret basement with froutakia and video poker, kantina with frappé/bougatsa stock and customer thirst/hunger, electrician AI, guard, lookout, heat and police raids. |
 | 5. 20-year progression & disk streaming | Done: 30 games in 5 eras, era packs streamed from the disc, inflation 1982–2002, popularity decay and second-hand prices, EuroBasket '87 and the 1997 tourists, title page, save/load to the disc. |
 | 6. Audio, polish & balancing | Done: Arkos Tracker AKG music (three original tunes) and sound effects from the interrupt, police siren, title picture of Thessaloniki, the euro in 2002, Law 3037/2002 and the ending with a final rating, a 20-year balance pass. |
+| After the plan | Done: choosing the first three cabinets, four ground-floor rooms, toast and Amita Motion at the kantina, decor and air quality, a second cashier, kagoures, three kinds of breakdown, the digital barbouti. |
 
 ### How a month plays
 
@@ -35,18 +36,52 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
    fines and fakelakia, and profit or loss. Bills come out of your cash. If you can't pay them, your cash drops to zero and the bank stops your
    credit. Press SPACE to start the next month's prep.
 
-**Numbers (1982):** you start with 750.000 GRD, and the starter cabinets cost
-160.000–220.000. Tokens start at 20 GRD and can be set from 10 to 250 (in steps of 5, then
+**Numbers (1982):** you start with 750.000 GRD. A new game opens on a page with the four
+1982 cabinets (160.000–220.000 each): **1–4** picks three of them and SPACE installs them
+in the first room and pays for them, which leaves about 150.000. Tokens start at 20 GRD and can be set from 10 to 250 (in steps of 5, then
 10 above 50 and 25 above 100). Cheap tokens bring visitors in faster but mean more plays,
 so more wear. Rent is 30.000/month, electricity 3.000 per machine, and the cashier's wage
 25.000. The screen holds at most eight customers, and each one stands for a **crowd** of
 real visitors that grows with the shop's appeal (the popularity of its working machines
-added up, / 6): crowd = 5 + 10 × appeal, up to 205. Two new 1982 cabinets give a crowd of
+added up, / 6, plus one for each neon sign and poster): crowd = 5 + 10 × appeal, up to 205. Two new 1982 cabinets give a crowd of
 25; a floor full of new releases is a much busier shop; a few faded old cabinets draw almost
 nobody. One play in four wears a machine down by 1%. At 0% it breaks and gets an
 out-of-order sign. A repair costs 1/200 of the machine's price today per 1% of wear, so
 fixing a dead machine costs half its price. Two cabinets earn roughly 150.000 GRD a month,
 four about 300.000.
+
+### Growing the shop
+
+* **More rooms (X):** the ground floor is four rooms. You start in the front left one;
+  the others are locked and can't be built on. **X** with the cursor in a locked room
+  knocks the wall down and rents it (300.000 × the price index, plus 10.000 a month). The
+  front right and back left rooms open onto the first one; the back right room needs both
+  of them, and the basement stairs are in it.
+* **The kantina** also sells **toast** (**K**, 10 for 10.000, 100 GRD a portion) and
+  **Amita Motion** juice (**J**, 10 for 3.750, 40 GRD). A frappé keeps a player going:
+  they buy four more tokens on the spot. Customers who come in during the morning are
+  hungry, so the bougatsa (and the toast) sells best early in the day.
+* **Decor and amenities (D):** a page of four things to buy, at 1982 prices × the price
+  index:
+
+  | Item | Levels | Price | Effect |
+  |---|---|---|---|
+  | Ashtrays | 1 | 30.000 | no more cigarette burns: without them, a smoker's play now and then costs a machine 1% |
+  | Exhaust fans | 2 | 80.000 | the smoke clears faster |
+  | Neon signs | 2 | 150.000 | +1 appeal each, and they light up on the back wall |
+  | Posters | 2 | 40.000 | +1 appeal each, also on the back wall |
+
+  Every grown-up's play adds a puff of smoke. The air quality (shown on the decor page and
+  in the month report) is 100% minus half the smoke; each day 6 points of smoke clear, and
+  10 more for each fan level. Below 50% air the kids turn round at the door.
+* **The till:** customers who arrive while three are already waiting go home. **C** hires
+  a second cashier (20.000 a month) who stands behind the counter, and the two of them
+  serve nearly three times as fast.
+* **Kagoures:** one grown-up in eight is a *kagouras*. Now and then when he loses he
+  kicks the machine (5% wear, and it can break it outright). A guard throws them out at
+  the door.
+* **Breakdowns** come in three kinds: a snapped joystick, a jammed coin slot or a burnt-out
+  monitor.
 
 ### The basement, the staff and the police
 
@@ -54,7 +89,8 @@ four about 300.000.
   plus 10.000 extra rent a month). The stairs cell, the landing in front of it and the
   guard post next to it must be empty first. **V** switches the view between the two
   floors, during prep and while the shop is open.
-* **Froutakia** (100.000) and **video poker** (140.000) can only go in the basement.
+* **Froutakia** (100.000), **video poker** (140.000) and, from 1985, the **digital
+  barbouti** (180.000, dice, the players' favourite) can only go in the basement.
   Each play brings in 100 GRD × 25 visitors, far more than a token, but also raises the
   **heat** (shown as a gauge while the shop is open). Heat cools by 4 a day.
 * **Kantina** (120.000, ground floor): **F** orders 10 frappés (5.000), **B** orders 10
@@ -62,9 +98,9 @@ four about 300.000.
 * **Staff**, each hired or fired with one key, wages paid monthly:
   * **E** electrician (30.000): waits at his bench and walks to any machine below 25%,
     basement included, to fix it (5.000 parts each time).
-  * **G** guard (28.000, needs the basement): stands at the stairs and keeps kids out.
-    Without him, a kid sometimes sneaks down to the froutakia, and that adds a lot of
-    heat.
+  * **G** guard (28.000): keeps the kagoures out at the door; once the basement is dug
+    he stands at the stairs and keeps kids out. Without him, a kid sometimes sneaks down
+    to the froutakia, and that adds a lot of heat.
   * **T** lookout (15.000): stands in the doorway and gives you 6 seconds' warning of a
     raid instead of 1.5.
 * **Police raids:** above 80 heat, each day carries a chance of a raid. The border
@@ -154,7 +190,7 @@ back to the title page for a new game.
 **Balance.** [tools/balance.py](tools/balance.py) is a month-by-month model of the twenty
 years with the game's rules and numbers measured in the emulator. With the current numbers,
 two cabinets bought in 1982 and never replaced fade out and go bankrupt in the 90s; four
-cabinets kept fresh end as Tycoon of Thessaloniki (about 580.000 €); a full floor with a
+cabinets kept fresh end as Tycoon of Thessaloniki (about 600.000 €); a full floor with a
 basement and a kantina reaches Arcade Legend. It ignores raids and fines, so real games end
 a little lower.
 
@@ -190,9 +226,9 @@ interrupts off, and the firmware sandwich silences the chip while the disc is in
 `RUN"UFADIKO` shows the Revive8bit screen while the game loads (SPACE skips the ten
 seconds it stays up). The title page shows Thessaloniki's waterfront at dusk and offers
 **1** new game, **2** load the saved game, **L** for the other language and **M** for the
-music, signed REVIVE8BIT - 2026 - VASPER. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
-(629 bytes: both floors, machine conditions, cash, date, prices, staff, stock,
-heat, visitors so far and language). There is one save slot, and the last save replaces it.
+music, signed REVIVE8BIT - 2026 - VASPER. During prep, **W** saves the game to
+`UFADIKO.SAV` on the disc in the drive (638 bytes: both floors, machine conditions, cash,
+date, prices, rooms, staff, stock, decor, smoke, heat, visitors so far and language). There is one save slot, and the last save replaces it.
 
 ## Building
 
@@ -221,8 +257,10 @@ RUN"UFADIKO
 | Token price −5 / +5 GRD | `,` / `.` |
 | Dig the secret basement | U |
 | Look at the other floor (any time) | V |
-| Hire / fire electrician, guard, lookout | E / G / T |
-| Order frappé / bougatsa for the kantina | F / B |
+| Hire / fire electrician, guard, lookout, second cashier | E / G / T / C |
+| Order frappé / bougatsa / toast / juice for the kantina | F / B / K / J |
+| Knock down a wall, rent the next room | X |
+| Decor and amenities page (buy with 1–4) | D |
 | Open the shop | S |
 | Save the game (prep) | W |
 | Radio on / off (any time) | M |
@@ -231,8 +269,9 @@ RUN"UFADIKO
 | Next month (on the report) | SPACE |
 | English / Greek (any time, also on the report and title page) | L |
 | Title page: new game / load | 1 / 2 |
+| Starter page: choose three cabinets / go | 1–4 / SPACE |
 
-The help line at the bottom of the prep screen cycles through four pages of keys.
+The help line at the bottom of the prep screen cycles through six pages of keys.
 
 The cursor is green on a free floor cell and red where you cannot build (walls, counter,
 the cashier, and the walkway cells kept clear at the door and the token queue).
@@ -248,14 +287,18 @@ This boots the disk in the headless CPC 6128 emulator at `~/cpcemu` (override wi
 game's memory at each step:
 
 * the title page, and Load on a disc with no save yet (back to the title with a message);
+* the starter page: three of the four 1982 cabinets installed and paid for;
 * building: buy, buy, blocked cell, sell, switch to Greek;
 * a month: customers come in, reach a machine and play; cash goes up; fast forward works;
   the report page appears with the correct bills;
 * a machine that was set to break down does break and shows up in the report;
+* the walls: rooms 2, 3 and 4 rented with X (cost, and blocked until the room next to it
+  is open);
 * February: the split screen comes back, the monthly counters reset, a full repair costs
   90.000, and the token price stays between 10 and 50;
-* the basement: digging, froutakia and a video poker downstairs, a kantina with stock
-  upstairs, hiring all three staff. With the shop open, the electrician fixes a worn
+* the basement: digging, froutakia, a video poker and a digital barbouti downstairs, a
+  kantina with frappé, bougatsa, toast and juice upstairs, hiring all the staff including
+  the second cashier, an exhaust fan from the decor page. With the shop open, the electrician fixes a worn
   machine, the kantina and the froutakia take money, and a raid is hidden with H.
   Then a month with a fakelaki, followed by a raid that gets through (fine and
   confiscation);
@@ -263,6 +306,9 @@ game's memory at each step:
   bank `&C5` next to the 1982 one, the price index goes to 21, a 1982 cabinet costs half
   and a 1986 release full price, and a 1985 pinball goes in. Then the game is saved with W, the written disc image is
   booted on a fresh machine, and Load restores the cash, date, machines and era packs;
+* the catalogue: TAB (fire 2) steps through what is out in January 1986;
+* pinballs: run from the title page, a 1982 pinball has faded half as far as a 1982 video
+  game six years on;
 * sound: the shop radio plays after New game and the PSG registers move with it, M
   switches it off (the chip goes quiet) and on again, and the police siren is on channel C
   during an alert;
@@ -280,15 +326,34 @@ either way.
 `python3 tools/test_headless.py --split` runs only the split check. Use it if you change
 anything in the interrupt handler.
 
-To run it in a normal emulator:
+### CPCEC: all five CRTC types
 
 ```bash
-make run-rvm
+make cpcec
+```
+
+[tools/cpcectest.py](tools/cpcectest.py) boots the disc in [CPCEC](http://cngsoft.no-ip.org/cpcec.htm)
+(at `~/tools/cpcec`, built with a small local patch that saves frames as BMP files and
+presses keys from the command line; [tools/cpcecshot.sh](tools/cpcecshot.sh) drives it)
+once for each CRTC type, 0 to 4. CPCEC emulates the CRTC, the gate array and the floppy
+controller much more closely than the headless emulator. Each run checks the Revive8bit
+screen while the game loads, the title picture, the first era pack streamed in through
+AMSDOS, the starter page and the shop with its HUD; the shop frame must be identical, pixel
+for pixel, on every CRTC type, so the Mode 0 / Mode 1 split lands on the same line on all
+of them. The frames go to `build/cpcec/`.
+
+To play it in an emulator:
+
+```bash
+make run-cpcec
 ```
 
 ```bash
 make run-winape WINAPE=/mnt/c/path/to/WinAPE.exe
 ```
+
+`make run-rvm` starts RetroVirtualMachine, but RVM 2 crashes on start-up under WSL here
+(even with no disc), so CPCEC is the one that has been tried.
 
 ## Graphics: Aseprite
 
@@ -311,7 +376,7 @@ the build reads).
 |---|---|---|
 | `tiles` | 21 × 16×16 | carpet ×2, brick wall, pink/cyan neon, poster, skirting, side walls, front wall, door, counter ×2; stairs down, curtain; basement stone walls ×2, dark floor ×2, front wall, stairs up |
 | `games` | 30 × 16×32 | every arcade game, in five styles (upright, sit-down, light gun, dance mat, PC desk), each with its own screen picture and colours; cut into the five era packs |
-| `items` | 3 × 16×32 | kantina, froutaki, video poker |
+| `items` | 4 × 16×32 | kantina, froutaki, video poker, digital barbouti |
 | `pinballs` | 10 × 16×32 | the ten pinballs: backglass with its own picture (the sun in shades, a bouzouki, the kiosk, a frappé, tomatoes, a football and a flare, a wedding cake, the coffee cup, ouzo, the millennium bug), score lamps, playfield with bumpers and flippers, coin door, legs |
 | `cursor` | 2 × 16×16 | valid (green) and blocked (red) |
 | `people` | 15 × 8×16 | cashier; 3 customer types and the electrician × (walk, walk, back view); guard; lookout |
@@ -344,7 +409,7 @@ fail the build.
 |---|---|
 | `&0000-&003F` | `&0038` = `JP irq` (firmware is switched off) |
 | `&0040-&3FFF` | low engine code and data (about 10K: interrupt, screen, drawing, rendering, disc access, music player, songs and effects), variables (about 2K), stack |
-| `&4000-&7FFF` | bank window: `&C4` sprites, pinballs and the game descriptions · `&C5` the game cabinets (era packs) · `&C6` background copy (the title picture until the shop is drawn) · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title, ending; about 7K) and the pathfinding buffers |
+| `&4000-&7FFF` | bank window: `&C4` sprites, pinballs and the game descriptions · `&C5` the game cabinets (era packs) · `&C6` background copy (the title picture until the shop is drawn) · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title, decor, ending; about 9K) and the pathfinding buffers |
 | `&8000-&BFFF` | screen B |
 | `&C000-&FFFF` | screen A |
 
@@ -456,6 +521,7 @@ src/sound.asm            music control, sound effects, police siren, PSG access
 src/playerakg.asm        Arkos Tracker 3 AKG player (unmodified)
 src/path.asm             walkable map, BFS distance fields
 src/custai.asm           customers and electrician: state machines, movement, money
+src/decor.asm            decor page, smoke and air quality
 src/sim.asm              open month: clock, arrivals, heat, raids, month report page
 src/events.asm           calendar: inflation, eras, events, the euro, the law
 src/title.asm            title page, loading pages, save/load
@@ -472,4 +538,6 @@ tools/balance.py         twenty-year economy model
 tools/build_assets.py    PNG/font/text -> CPC data
 tools/font_data.py       5×7 font
 tools/test_headless.py   automated boot + play test
+tools/cpcectest.py       CPCEC test on all five CRTC types
+tools/cpcecshot.sh       runs CPCEC headless: keys in, frames out
 ```
