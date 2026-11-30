@@ -84,15 +84,15 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 ## 5. Development Milestones
 
 ### Milestone 1: Toolchain & Skeleton Engine (Weeks 1–2)
-* [ ] Set up build pipeline (`rasm` assembling `.asm` to `.bin`, `iDSK` injecting into `ufadiko.dsk`).
+* [x] Set up build pipeline (`rasm` assembling `.asm` to `.bin`, `iDSK` injecting into `ufadiko.dsk`).
 * [ ] Configure WinAPE / RetroVirtualMachine scripts for instant testing.
-* [ ] Implement hardware raster split-screen: Mode 0 (top 160 lines playfield) + Mode 1 (bottom 40 lines HUD).
-* [ ] Write 128KB bank-switching macros and back-buffer screen flip routine.
+* [x] Implement hardware raster split-screen: Mode 0 (top 160 lines playfield) + Mode 1 (bottom 40 lines HUD).
+* [x] Write 128KB bank-switching macros and back-buffer screen flip routine.
 
 ### Milestone 2: Room Renderer & Tile Engine (Weeks 3–4)
-* [ ] Design 16x16 or 24x24 isometric/angled-top-down tile engine.
-* [ ] Render Room 1 with floor tiles, walls, entrance door, and cashier counter.
-* [ ] Implement cursor/selection system (Keyboard + Kempston Joystick support) for placing arcade cabinets on valid grid tiles.
+* [x] Design 16x16 or 24x24 isometric/angled-top-down tile engine.
+* [x] Render Room 1 with floor tiles, walls, entrance door, and cashier counter.
+* [x] Implement cursor/selection system (Keyboard + Kempston Joystick support) for placing arcade cabinets on valid grid tiles.
 
 ### Milestone 3: Customer AI & Core Economy (Weeks 5–7)
 * [ ] Implement state-machine AI for customers: *Spawn $\rightarrow$ Queue at Cashier $\rightarrow$ Pick Favorite Game $\rightarrow$ Walk to Cabinet $\rightarrow$ Play $\rightarrow$ Leave/Buy Snack*.

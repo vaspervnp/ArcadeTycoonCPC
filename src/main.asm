@@ -1,0 +1,240 @@
+; =============================================================================
+; Arcade Tycoon: Ufadiko -- Amstrad CPC 6128
+; main.asm: boot stub, relocation, system init, interrupt handler
+;
+; Load sequence (see src/loader.bas):
+;   BASIC pages bank &C4 in and loads GFX1.BIN (sprites) to &4000, pages the
+;   main map back, loads ENGINE.BIN to &4000 and CALLs it. The stub below kills
+;   the firmware, copies the engine down to &0040 and jumps there.
+;
+; Memory once running:
+;   &0000-&003F  restart vectors (only &0038 = JP irq is used)
+;   &0040-&3FFF  engine code, data, variables, stack (top)
+;   &4000-&7FFF  bank window: base bank 1 / &C4 sprites / &C5 db / &C6 background
+;   &8000-&BFFF  screen B   } double buffer, flipped with CRTC R12
+;   &C000-&FFFF  screen A   }
+; =============================================================================
+
+        include "hw.asm"
+        include "../build/gfx_equ.asm"
+
+        org #4000
+boot:
+        di
+        ld bc,#7F00+GA_MODE0            ; ROMs off from now on: the firmware is gone
+        out (c),c
+        ld bc,#7F00+RAM_MAIN
+        out (c),c
+        ld hl,payload                   ; engine image sits right after this stub
+        ld de,ENGINE_ORG
+        ld bc,engine_end-engine_start
+        ldir                            ; dest < src, so a forward copy is safe
+        jp engine_start
+
+payload:
+        org ENGINE_ORG,payload          ; assemble for &0040, store after the stub
+
+engine_start:
+        ld sp,STACK_TOP
+        call sys_init
+        jp game_main
+
+; -----------------------------------------------------------------------------
+; sys_init -- take over the machine
+; -----------------------------------------------------------------------------
+sys_init:
+        ld hl,vars_start                ; zero all variables
+        ld de,vars_start+1
+        ld bc,vars_end-vars_start-1
+        ld (hl),0
+        ldir
+
+        ld a,#C3                        ; IM 1 vector: &0038 = JP irq
+        ld (#0038),a
+        ld hl,irq
+        ld (#0039),hl
+        im 1
+
+        call check_128k
+
+        ld hl,ink_black                 ; blank everything while we set up
+        call set_inks
+
+        ld bc,#7F00+GA_MODE0
+        out (c),c
+
+        ld hl,#8000                     ; clear both screen buffers
+        ld de,#8001
+        ld bc,#7FFF
+        ld (hl),0
+        ldir
+
+        ld a,SCREEN_A                   ; show A, draw into B
+        call crtc_set_start
+        ld a,SCREEN_B
+        ld (back_hi),a
+
+        ld hl,ink_play
+        call set_inks
+
+        ld bc,#7F00+GA_MODE0+GA_RESET_INT
+        out (c),c                       ; restart the 52-line counter cleanly
+        ei
+        ret
+
+; -----------------------------------------------------------------------------
+; check_128k -- stop with a red border on a 64K machine
+; -----------------------------------------------------------------------------
+check_128k:
+        RAMCFG RAM_SPARE
+        ld a,#AA
+        ld (BANK_WINDOW),a
+        RAMCFG RAM_MAIN
+        ld a,#55
+        ld (BANK_WINDOW),a              ; on a 64K CPC this hits the same byte
+        RAMCFG RAM_SPARE
+        ld a,(BANK_WINDOW)
+        ld e,a
+        RAMCFG RAM_MAIN
+        ld a,e
+        cp #AA
+        ret z
+        ld bc,#7F00+GA_BORDER           ; bright red border: needs a CPC 6128
+        out (c),c
+        ld c,#4C
+        out (c),c
+.stop:  di
+        halt
+        jr .stop
+
+; -----------------------------------------------------------------------------
+; set_inks -- HL = 16 ink values for pens 0-15; border black
+; -----------------------------------------------------------------------------
+set_inks:
+        ld bc,#7F00
+        ld e,0
+.pen:   out (c),e
+        ld a,(hl)
+        out (c),a
+        inc hl
+        inc e
+        ld a,e
+        cp 16
+        jr nz,.pen
+        ld a,GA_BORDER
+        out (c),a
+        ld a,#54
+        out (c),a
+        ret
+
+ink_black:
+        defs 16,#54
+
+; -----------------------------------------------------------------------------
+; irq -- 300 Hz gate array interrupt: frame counter + Mode 0/1 raster split
+; Uses only AF, BC, HL (no shadow registers), so main code may use EXX/EX AF.
+; -----------------------------------------------------------------------------
+irq:
+        push af
+        push bc
+        push hl
+        ld b,PPI_B
+        in a,(c)
+        rra
+        jr nc,.not_vsync
+
+        ; slot 0 -- in VSYNC, off screen: back to Mode 0 + playfield inks
+        xor a
+        ld (irq_slot),a
+        ld hl,frame_count
+        inc (hl)
+        ld bc,#7F00+GA_MODE0
+        out (c),c
+        ld hl,ink_play+1
+        call irq_inks123
+        jr .done
+
+.not_vsync:
+        ld hl,irq_slot
+        inc (hl)
+        ld a,(hl)
+        cp SPLIT_SLOT
+        jr nz,.done
+
+        ; slot 4 -- wait for the end of line 159, then Mode 1 + HUD inks.
+        ; Mode changes at the next HSYNC; ink writes are instant, and both the
+        ; last playfield line and the first HUD line are pen 0 in both
+        ; palettes, so the switch is invisible.
+        ; (Milestone 6: the Arkos player call replaces this busy-wait.)
+        ld b,SPLIT_WAIT1
+.w1:    djnz .w1
+        ld b,SPLIT_WAIT2
+.w2:    djnz .w2
+        ld bc,#7F00+GA_MODE1
+        out (c),c
+        ld hl,ink_hud+1
+        call irq_inks123
+
+.done:  pop hl
+        pop bc
+        pop af
+        ei
+        ret
+
+; pens 1-3 <- (HL)
+irq_inks123:
+        ld bc,#7F01
+        out (c),c
+        ld a,(hl)
+        out (c),a
+        inc hl
+        inc c
+        out (c),c
+        ld a,(hl)
+        out (c),a
+        inc hl
+        inc c
+        out (c),c
+        ld a,(hl)
+        out (c),a
+        ret
+
+; Calibrated in the headless emulator (tools/test_headless.py --split):
+; each DJNZ iteration is 4 us. With WAIT1 = 255 the clean window for WAIT2 is
+; 74..97 (switch too early below, line 161 still Mode 0 above); 85 sits in
+; the middle, about +-44 us of slack for real hardware and other CRTC types.
+SPLIT_WAIT1     equ 255
+SPLIT_WAIT2     equ 85
+
+; -----------------------------------------------------------------------------
+        include "screen.asm"
+        include "keyboard.asm"
+        include "math.asm"
+        include "text.asm"
+        include "room.asm"
+        include "game.asm"
+
+; ---- data ---------------------------------------------------------------------
+        include "../build/palette.asm"
+        include "../build/strings.asm"
+
+tiles_gfx:
+        incbin "../build/tiles.bin"
+font_gfx:
+        incbin "../build/font.bin"
+
+engine_end:
+
+; ---- variables (zeroed by sys_init, not stored in ENGINE.BIN) -----------------
+vars_start:
+frame_count:    defs 1
+irq_slot:       defs 1
+back_hi:        defs 1          ; high byte of the buffer being drawn (&80/&C0)
+        include "vars.asm"
+vars_end:
+
+        assert vars_end < STACK_TOP-256, "engine too big: no room left for the stack"
+        assert engine_end-engine_start < #3F00
+
+        save "build/engine.bin",#4000,payload+(engine_end-engine_start)-#4000
+        print "engine: ",{hex}engine_start,"-",{hex}engine_end," vars to ",{hex}vars_end

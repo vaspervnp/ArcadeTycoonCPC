@@ -1,0 +1,207 @@
+; =============================================================================
+; text.asm -- Mode 1 HUD text (character rows 20-24), English / Greek
+;
+; The font is 1 bpp, 8x8, codes FONT_FIRST..FONT_LAST (see build_assets.py).
+; Each glyph row expands to two Mode 1 bytes through pen_tab.
+; =============================================================================
+
+LANG_EN         equ 0
+LANG_GR         equ 1
+
+; -----------------------------------------------------------------------------
+; set_pen -- A = Mode 1 pen (0-3) for the following prints
+; pen_tab[n] = Mode 1 byte showing the 4-pixel pattern n in that pen.
+; -----------------------------------------------------------------------------
+set_pen:
+        ld c,a
+        ld hl,pen_tab
+        ld b,0                          ; B = nibble 0..15
+.l:     ld e,0
+        bit 0,c
+        jr z,.p1
+        ld a,b
+        add a,a
+        add a,a
+        add a,a
+        add a,a                         ; plane 0 -> bits 7..4
+        ld e,a
+.p1:    bit 1,c
+        jr z,.st
+        ld a,e
+        or b                            ; plane 1 -> bits 3..0
+        ld e,a
+.st:    ld (hl),e
+        inc hl
+        inc b
+        ld a,b
+        cp 16
+        jr nz,.l
+        ret
+
+; -----------------------------------------------------------------------------
+; get_str -- A = string id -> HL = text in the current language
+; -----------------------------------------------------------------------------
+get_str:
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl                       ; id * 4
+        ld a,(language)
+        add a,a
+        ld e,a
+        ld d,0
+        add hl,de
+        ld de,str_table
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ret
+
+; -----------------------------------------------------------------------------
+; hud_addr -- D = column (0-39), E = HUD row (0-4) -> HL in the back buffer
+; -----------------------------------------------------------------------------
+hud_addr:
+        ld a,e
+        add a,HUD_ROW
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl                       ; *16
+        ld b,h
+        ld c,l
+        add hl,hl
+        add hl,hl                       ; *64
+        add hl,bc                       ; *80
+        ld a,d
+        add a,a
+        ld c,a
+        ld b,0
+        add hl,bc
+        ld a,(back_hi)
+        or h
+        ld h,a
+        ret
+
+; -----------------------------------------------------------------------------
+; print_id -- A = string id, D = column, E = row (current pen)
+; print_text -- HL = 0-terminated text,  D = column, E = row
+; -----------------------------------------------------------------------------
+print_id:
+        push de
+        call get_str
+        pop de
+print_text:
+        push hl
+        call hud_addr
+        ex de,hl                        ; DE = screen
+        pop hl                          ; HL = text
+.char:  ld a,(hl)
+        or a
+        ret z
+        inc hl
+        push hl
+        push de
+        sub FONT_FIRST
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld bc,font_gfx
+        add hl,bc                       ; HL = glyph
+        ld b,pen_tab/256                ; BC indexes the page-aligned pen table
+        ; 8 glyph rows, unrolled. The 8 lines of a character row are &800
+        ; apart and never wrap, so "next line" is just D += 8.
+        repeat 8
+        ld a,(hl)
+        rrca
+        rrca
+        rrca
+        rrca
+        and #0F
+        ld c,a
+        ld a,(bc)
+        ld (de),a                       ; left 4 pixels
+        inc de
+        ld a,(hl)
+        and #0F
+        ld c,a
+        ld a,(bc)
+        ld (de),a                       ; right 4 pixels
+        dec de
+        inc hl
+        ld a,d
+        add a,#08
+        ld d,a
+        rend
+        pop de
+        inc de
+        inc de                          ; next character cell
+        pop hl
+        jp .char
+
+; -----------------------------------------------------------------------------
+; hud_clear -- blank HUD rows 20-24 of the back buffer
+; -----------------------------------------------------------------------------
+hud_clear:
+        ld a,(back_hi)
+        ld h,a
+        ld l,0
+        ld de,HUD_ROW*SCR_BYTES
+        add hl,de                       ; line 0 of char row 20
+        ld b,8
+.blk:   push bc
+        push hl
+        ld d,h
+        ld e,l
+        inc de
+        ld (hl),0
+        ld bc,HUD_ROWS*SCR_BYTES-1
+        ldir
+        pop hl
+        ld a,h
+        add a,#08
+        ld h,a
+        pop bc
+        djnz .blk
+        ret
+
+; -----------------------------------------------------------------------------
+; hud_copy -- copy HUD rows 20-24 from the front buffer into the back buffer
+; (cheaper than drawing the text a second time)
+; -----------------------------------------------------------------------------
+hud_copy:
+        ld a,(back_hi)
+        ld d,a
+        xor #40
+        ld h,a                          ; front buffer
+        ld l,HUD_ROW*SCR_BYTES & #FF
+        ld a,h
+        add a,HUD_ROW*SCR_BYTES >> 8
+        ld h,a
+        ld a,d
+        add a,HUD_ROW*SCR_BYTES >> 8
+        ld d,a
+        ld e,l
+        ld a,8
+.blk:   push hl
+        push de
+        ld bc,HUD_ROWS*SCR_BYTES
+        ldir
+        pop de
+        pop hl
+        ex af,af'
+        ld a,h
+        add a,#08
+        ld h,a
+        ld a,d
+        add a,#08
+        ld d,a
+        ex af,af'
+        dec a
+        jr nz,.blk
+        ret

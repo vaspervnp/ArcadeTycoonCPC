@@ -1,0 +1,37 @@
+# Arcade Tycoon: Ufadiko -- bilingual text.
+# Format:  ID | English | Greek
+# Converted by tools/build_assets.py into build/strings.asm (STR_<ID> equates +
+# one table of English/Greek pointer pairs). Text is upper-cased and Greek
+# accents are dropped (the HUD font has capitals only). Max 40 chars per line.
+
+TITLE        | UFADIKO * THESSALONIKI                | ΟΥΦΑΔΙΚΟ * ΘΕΣΣΑΛΟΝΙΚΗ
+CASH         | CASH:                                 | ΤΑΜΕΙΟ:
+CURRENCY     | GRD                                   | ΔΡΧ
+CLOSED       | STORE CLOSED                          | ΚΛΕΙΣΤΟ
+BUY          | BUY:                                  | ΑΓΟΡΑ:
+HELP         | MOVE:ARROWS SPC:BUY DEL:SELL TAB L:ΕΛ  | ΚΙΝ.:ΒΕΛΗ SPC:ΑΓΟΡΑ DEL:ΠΩΛΗΣΗ TAB L:EN
+
+GAME0        | UZAY MARAUDERS                        | ΟΥΖΑΪ ΜΑΡΑΟΥΝΤΕΡΣ
+GAME1        | PUCK-MAKIS                            | ΠΑΚ-ΜΑΚΗΣ
+GAME2        | GAIDAROS KONG                         | ΓΑΪΔΑΡΟΣ ΚΟΝΓΚ
+GAME3        | GALAXIAS '82                          | ΓΑΛΑΞΙΑΣ '82
+
+MSG_WELCOME  | 1982: PLACE YOUR FIRST CABINETS!      | 1982: ΒΑΛΕ ΤΑ ΠΡΩΤΑ ΜΗΧΑΝΗΜΑΤΑ!
+MSG_PLACED   | CABINET INSTALLED                     | ΤΟ ΜΗΧΑΝΗΜΑ ΜΠΗΚΕ ΣΤΗ ΘΕΣΗ ΤΟΥ
+MSG_BLOCKED  | CAN'T PLACE THAT HERE                 | ΔΕΝ ΧΩΡΑΕΙ ΕΔΩ
+MSG_NOCASH   | NOT ENOUGH DRACHMAS                   | ΔΕΝ ΦΤΑΝΟΥΝ ΟΙ ΔΡΑΧΜΕΣ
+MSG_SOLD     | SOLD AT HALF PRICE                    | ΠΟΥΛΗΘΗΚΕ ΜΙΣΟΤΙΜΗΣ
+MSG_NOTHING  | NOTHING TO SELL HERE                  | ΤΙΠΟΤΑ ΓΙΑ ΠΩΛΗΣΗ ΕΔΩ
+
+MONTH1       | JAN                                   | ΙΑΝ
+MONTH2       | FEB                                   | ΦΕΒ
+MONTH3       | MAR                                   | ΜΑΡ
+MONTH4       | APR                                   | ΑΠΡ
+MONTH5       | MAY                                   | ΜΑΪ
+MONTH6       | JUN                                   | ΙΟΥΝ
+MONTH7       | JUL                                   | ΙΟΥΛ
+MONTH8       | AUG                                   | ΑΥΓ
+MONTH9       | SEP                                   | ΣΕΠ
+MONTH10      | OCT                                   | ΟΚΤ
+MONTH11      | NOV                                   | ΝΟΕ
+MONTH12      | DEC                                   | ΔΕΚ

@@ -1,0 +1,157 @@
+; =============================================================================
+; keyboard.asm -- direct keyboard/joystick scan (firmware is off) and mapping
+; to game actions with auto-repeat for the cursor.
+;
+; The CPC joystick port is wired into keyboard matrix line 9, so "joystick
+; support" is just more entries in the key table below.
+; =============================================================================
+
+ACT_UP          equ %00000001
+ACT_DOWN        equ %00000010
+ACT_LEFT        equ %00000100
+ACT_RIGHT       equ %00001000
+ACT_PLACE       equ %00010000
+ACT_SELL        equ %00100000
+ACT_NEXT        equ %01000000
+ACT_LANG        equ %10000000
+ACT_DIRS        equ %00001111
+
+; second action byte: direct machine select
+ACT2_SEL1       equ %00000001
+ACT2_SEL2       equ %00000010
+ACT2_SEL3       equ %00000100
+ACT2_SEL4       equ %00001000
+
+REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
+REPEAT_RATE     equ 3
+
+; -----------------------------------------------------------------------------
+; kbd_scan -- read the 10 matrix lines into kbd_matrix (1 = pressed)
+; -----------------------------------------------------------------------------
+kbd_scan:
+        ld bc,#F40E                     ; PPI A = PSG register 14 (keyboard port)
+        out (c),c
+        ld bc,#F6C0                     ; PSG: latch register
+        out (c),c
+        ld bc,#F600                     ; PSG: inactive
+        out (c),c
+        ld bc,#F792                     ; PPI A = input
+        out (c),c
+        ld hl,kbd_matrix
+        ld e,#40                        ; PSG read + line 0
+.line:  ld b,PPI_C
+        out (c),e
+        ld b,PPI_A
+        in a,(c)
+        cpl
+        ld (hl),a
+        inc hl
+        inc e
+        ld a,e
+        cp #4A
+        jr nz,.line
+        ld bc,#F782                     ; PPI A = output again
+        out (c),c
+        ld bc,#F600
+        out (c),c
+        ret
+
+; key table: matrix line, bit mask, action byte index (0/1), action bit
+key_table:
+        db 0,%00000001, 0,ACT_UP        ; cursor up
+        db 9,%00000001, 0,ACT_UP        ; joystick up
+        db 8,%00001000, 0,ACT_UP        ; Q
+        db 0,%00000100, 0,ACT_DOWN      ; cursor down
+        db 9,%00000010, 0,ACT_DOWN      ; joystick down
+        db 8,%00100000, 0,ACT_DOWN      ; A
+        db 1,%00000001, 0,ACT_LEFT      ; cursor left
+        db 9,%00000100, 0,ACT_LEFT      ; joystick left
+        db 4,%00000100, 0,ACT_LEFT      ; O
+        db 0,%00000010, 0,ACT_RIGHT     ; cursor right
+        db 9,%00001000, 0,ACT_RIGHT     ; joystick right
+        db 3,%00001000, 0,ACT_RIGHT     ; P
+        db 5,%10000000, 0,ACT_PLACE     ; SPACE
+        db 9,%00100000, 0,ACT_PLACE     ; fire 1
+        db 2,%00000100, 0,ACT_PLACE     ; RETURN
+        db 1,%00000010, 0,ACT_PLACE     ; COPY
+        db 9,%10000000, 0,ACT_SELL      ; DEL
+        db 2,%00000001, 0,ACT_SELL      ; CLR
+        db 8,%00010000, 0,ACT_NEXT      ; TAB
+        db 9,%00010000, 0,ACT_NEXT      ; fire 2
+        db 4,%00010000, 0,ACT_LANG      ; L
+        db 8,%00000001, 1,ACT2_SEL1     ; 1
+        db 8,%00000010, 1,ACT2_SEL2     ; 2
+        db 7,%00000010, 1,ACT2_SEL3     ; 3
+        db 7,%00000001, 1,ACT2_SEL4     ; 4
+        db #FF
+
+; -----------------------------------------------------------------------------
+; input_update -- scan, map, edge-detect. Results in act_edge / act2_edge
+; (newly pressed this iteration; held directions auto-repeat).
+; -----------------------------------------------------------------------------
+input_update:
+        call kbd_scan
+        ld bc,0                         ; B = actions, C = actions2
+        ld hl,key_table
+.key:   ld a,(hl)
+        cp #FF
+        jr z,.mapped
+        ld e,a
+        ld d,0
+        inc hl
+        push hl
+        ld hl,kbd_matrix
+        add hl,de
+        ld a,(hl)                       ; matrix line
+        pop hl
+        and (hl)                        ; key bit
+        inc hl
+        ld e,(hl)                       ; which byte
+        inc hl
+        jr z,.skip
+        ld a,e
+        or a
+        ld a,(hl)
+        jr nz,.second
+        or b
+        ld b,a
+        jr .skip
+.second:
+        or c
+        ld c,a
+.skip:  inc hl
+        jr .key
+
+.mapped:
+        ; edges for byte 2
+        ld a,(act2_prev)
+        cpl
+        and c
+        ld (act2_edge),a
+        ld a,c
+        ld (act2_prev),a
+        ; edges for byte 1
+        ld a,(act_prev)
+        cpl
+        and b
+        ld (act_edge),a
+        ld a,b
+        ld (act_prev),a
+        ; auto-repeat for held directions
+        and ACT_DIRS
+        ret z
+        ld c,a
+        ld a,(act_edge)
+        and ACT_DIRS
+        jr z,.held
+        ld a,REPEAT_DELAY
+        ld (rep_timer),a
+        ret
+.held:  ld hl,rep_timer
+        dec (hl)
+        ret nz
+        ld (hl),REPEAT_RATE
+        ld a,(act_edge)
+        or c
+        ld (act_edge),a
+        ret

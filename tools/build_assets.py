@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Convert the Aseprite exports + text into CPC-ready data.
+
+Inputs (made by tools/make_sprites.lua through Aseprite):
+    assets/tiles.png      16x16 opaque Mode 0 tiles, one row
+    assets/cabinets.png   16x32 masked sprites
+    assets/cursor.png     16x16 masked sprites
+    assets/people.png     8x16 masked sprites
+    tools/font_data.py    5x7 font
+    src/strings.txt       English / Greek text
+
+Outputs (build/):
+    tiles.bin        tile pixels, 128 bytes per tile (16 rows x 8 bytes)
+    gfx1.bin         sprite bank, loaded into extra RAM bank &C4 at &4000
+    gfx_equ.asm      offsets of every sprite inside gfx1.bin (+ &4000)
+    font.bin         8 bytes per glyph, 1 bpp, codes 32..FONT_LAST
+    strings.asm      STR_* equates, pointer table, string data
+    palette_equ.asm  hardware ink codes for the 16 Mode 0 pens
+
+All PNGs are indexed: palette index == CPC pen. Index 16 is "transparent".
+"""
+import os
+import sys
+import unicodedata
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from font_data import G as FONT  # noqa: E402
+
+ASSETS = os.path.join(ROOT, "assets")
+BUILD = os.path.join(ROOT, "build")
+TRANSPARENT = 16
+
+# pen -> (firmware colour, expected RGB). Firmware colour n = 9*G + 3*R + B
+# with each channel 0/1/2 -> 0/128/255.
+PENS = [0, 1, 2, 3, 6, 15, 24, 26, 13, 4, 8, 20, 18, 16, 10, 12]
+# firmware colour -> gate array hardware colour number
+FW_TO_HW = [20, 4, 21, 28, 24, 29, 12, 5, 13, 22, 6, 23, 30, 0, 31, 14,
+            7, 15, 18, 2, 19, 26, 25, 27, 10, 3, 11]
+# HUD (Mode 1) pens 0..3: black, bright yellow, bright white, bright cyan
+HUD_PENS = [0, 24, 26, 20]
+
+
+def fw_rgb(fw):
+    lvl = (0, 128, 255)
+    g, r, b = fw // 9, (fw // 3) % 3, fw % 3
+    return (lvl[r], lvl[g], lvl[b])
+
+
+# ---------------------------------------------------------------- pixels ---
+def load_indexed(name):
+    path = os.path.join(ASSETS, name)
+    im = Image.open(path)
+    if im.mode != "P":
+        sys.exit(f"{name}: expected an indexed PNG, got {im.mode}")
+    pal = im.getpalette()
+    for pen, fw in enumerate(PENS):
+        got = tuple(pal[pen * 3:pen * 3 + 3])
+        if got != fw_rgb(fw):
+            sys.exit(f"{name}: palette entry {pen} is {got}, expected {fw_rgb(fw)} "
+                     "-- re-run tools/make_sprites.lua")
+    return im
+
+
+def mode0_byte(p0, p1):
+    """Two Mode 0 pens -> one screen byte (left pixel = p0)."""
+    b = 0
+    if p0 & 1: b |= 0x80
+    if p0 & 2: b |= 0x08
+    if p0 & 4: b |= 0x20
+    if p0 & 8: b |= 0x02
+    if p1 & 1: b |= 0x40
+    if p1 & 2: b |= 0x04
+    if p1 & 4: b |= 0x10
+    if p1 & 8: b |= 0x01
+    return b
+
+
+def opaque(im, x0, y0, w, h):
+    out = bytearray()
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w, 2):
+            p0, p1 = im.getpixel((x, y)), im.getpixel((x + 1, y))
+            if TRANSPARENT in (p0, p1):
+                sys.exit(f"transparent pixel in opaque graphic at {x},{y}")
+            out.append(mode0_byte(p0, p1))
+    return out
+
+
+def masked(im, x0, y0, w, h):
+    """(mask, data) byte pairs; screen = (screen AND mask) OR data."""
+    out = bytearray()
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w, 2):
+            p0, p1 = im.getpixel((x, y)), im.getpixel((x + 1, y))
+            mask = 0
+            if p0 == TRANSPARENT:
+                mask |= 0xAA
+                p0 = 0
+            if p1 == TRANSPARENT:
+                mask |= 0x55
+                p1 = 0
+            out += bytes((mask, mode0_byte(p0, p1)))
+    return out
+
+
+# ------------------------------------------------------------------ text ---
+GREEK_EXTRA = ["Γ", "Δ", "Θ", "Λ", "Ξ", "Π", "Σ", "Φ", "Ψ", "Ω", "€"]
+GREEK_LIKE_LATIN = dict(zip("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX"))
+CHAR_CODE = {chr(c): c for c in range(32, 96)}
+for i, ch in enumerate(GREEK_EXTRA):
+    CHAR_CODE[ch] = 96 + i
+FONT_LAST = 96 + len(GREEK_EXTRA) - 1
+
+
+def encode(text, where):
+    out = bytearray()
+    # drop accents / dialytika, then upper-case (final sigma -> Σ too)
+    norm = "".join(c for c in unicodedata.normalize("NFD", text)
+                   if not unicodedata.combining(c)).upper()
+    for ch in norm:
+        ch = GREEK_LIKE_LATIN.get(ch, ch)
+        if ch not in CHAR_CODE:
+            sys.exit(f"{where}: no glyph for {ch!r} in {text!r}")
+        out.append(CHAR_CODE[ch])
+    if len(out) > 40:
+        sys.exit(f"{where}: longer than 40 characters: {text!r}")
+    return out
+
+
+def build_font():
+    out = bytearray()
+    for code in range(32, FONT_LAST + 1):
+        ch = next((k for k, v in CHAR_CODE.items() if v == code), None)
+        rows = FONT.get(ch)
+        if rows is None:
+            rows = [".....", ".###.", ".#.#.", ".#.#.", ".#.#.", ".###.", "....."]
+        out.append(0)  # blank top row: keeps HUD line 160 at pen 0
+        for r in rows:
+            assert len(r) == 5, (ch, r)
+            bits = int(r.replace("#", "1").replace(".", "0"), 2)
+            out.append(((bits << 3) | (bits << 2)) & 0xFF)  # bold, 6 px wide
+    return out
+
+
+def build_strings():
+    ids, lines = [], []
+    path = os.path.join(ROOT, "src", "strings.txt")
+    with open(path, encoding="utf-8") as f:
+        for n, raw in enumerate(f, 1):
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) != 3:
+                sys.exit(f"strings.txt:{n}: need 'ID | English | Greek'")
+            ids.append(parts[0])
+            lines.append((encode(parts[1], f"strings.txt:{n}"),
+                          encode(parts[2], f"strings.txt:{n}")))
+    asm = ["; generated by tools/build_assets.py from src/strings.txt -- do not edit", ""]
+    for i, name in enumerate(ids):
+        asm.append(f"STR_{name} equ {i}")
+    asm.append(f"STR_COUNT equ {len(ids)}")
+    asm += ["", "; pointer table: (english, greek) per string id", "str_table:"]
+    for name in ids:
+        asm.append(f"        dw str_{name}_en, str_{name}_gr")
+    asm.append("")
+    for name, (en, gr) in zip(ids, lines):
+        for tag, data in (("en", en), ("gr", gr)):
+            asm.append(f"str_{name}_{tag}: db " + ",".join(str(b) for b in data) + ",0")
+    return "\n".join(asm) + "\n"
+
+
+# ------------------------------------------------------------------ main ---
+def main():
+    os.makedirs(BUILD, exist_ok=True)
+
+    tiles = load_indexed("tiles.png")
+    tile_bytes = bytearray()
+    n_tiles = tiles.width // 16
+    for t in range(n_tiles):
+        tile_bytes += opaque(tiles, t * 16, 0, 16, 16)
+    open(os.path.join(BUILD, "tiles.bin"), "wb").write(tile_bytes)
+
+    # sprite bank (&C4): cabinets, cursor, people
+    bank = bytearray()
+    equ = ["; generated by tools/build_assets.py -- do not edit",
+           "; addresses are valid while RAM_SPRITES (&C4) is paged in at &4000", ""]
+
+    def add_sheet(name, png, w, h):
+        im = load_indexed(png)
+        count = im.width // w
+        size = (w // 2) * h * 2
+        equ.append(f"GFX_{name} equ #{0x4000 + len(bank):04X}")
+        equ.append(f"GFX_{name}_SIZE equ {size}")
+        equ.append(f"GFX_{name}_W equ {w // 2}  ; bytes")
+        equ.append(f"GFX_{name}_H equ {h}")
+        equ.append(f"GFX_{name}_COUNT equ {count}")
+        for i in range(count):
+            bank.extend(masked(im, i * w, 0, w, h))
+
+    add_sheet("CABINET", "cabinets.png", 16, 32)
+    add_sheet("CURSOR", "cursor.png", 16, 16)
+    add_sheet("PERSON", "people.png", 8, 16)
+    equ.append(f"GFX_BANK_SIZE equ {len(bank)}")
+    equ.append(f"TILE_COUNT equ {n_tiles}")
+    if len(bank) > 0x4000:
+        sys.exit("sprite bank larger than 16K")
+    open(os.path.join(BUILD, "gfx1.bin"), "wb").write(bank)
+    open(os.path.join(BUILD, "gfx_equ.asm"), "w").write("\n".join(equ) + "\n")
+
+    open(os.path.join(BUILD, "font.bin"), "wb").write(build_font())
+    open(os.path.join(BUILD, "strings.asm"), "w", encoding="utf-8").write(build_strings())
+
+    pal = ["; generated by tools/build_assets.py -- do not edit",
+           "; gate array ink values (&40 | hardware colour) for pens 0..15",
+           "ink_play:  db " + ",".join(f"#{0x40 | FW_TO_HW[fw]:02X}" for fw in PENS),
+           "ink_hud:   db " + ",".join(f"#{0x40 | FW_TO_HW[fw]:02X}" for fw in HUD_PENS),
+           f"FONT_FIRST equ 32", f"FONT_LAST equ {FONT_LAST}"]
+    open(os.path.join(BUILD, "palette.asm"), "w").write("\n".join(pal) + "\n")
+
+    print(f"assets: {n_tiles} tiles ({len(tile_bytes)} B), sprite bank {len(bank)} B, "
+          f"font {FONT_LAST - 31} glyphs")
+
+
+if __name__ == "__main__":
+    main()
