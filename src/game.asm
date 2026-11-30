@@ -302,7 +302,7 @@ next_item:
 ; item_desc -- show the selected game's one-liner
 item_desc:
         ld a,(sel_machine)
-        cp GAME_COUNT
+        cp AGE_ITEMS                    ; games and pinballs have one
         jp nc,hud_changed
         add a,STR_DESC0
         jp set_msg
@@ -791,18 +791,36 @@ hud_draw:
         ld a,STR_BUY
         ld de,0*256+2
         call print_id
+        ld a,(sel_machine)              ; the price first: the name gets
+        call price_now                  ; what room is left of the row
+        ex de,hl
+        call fmt_money
+        ld b,0
+.pl:    ld a,(hl)
+        or a
+        jr z,.pld
+        inc hl
+        inc b
+        jr .pl
+.pld:   ld a,40-8-1
+        sub b
+        push af
         ld a,2
         call set_pen
         ld a,(sel_machine)
         add a,STR_GAME0
+        call get_str
+        pop af
+        ld e,a
+        ld d,0
+        add hl,de
+        ld (hl),0
+        ld hl,strbuf
         ld de,8*256+2
-        call print_id
+        call print_text
         ld a,1
         call set_pen
-        ld a,(sel_machine)
-        call price_now
-        ex de,hl
-        call fmt_money
+        ld hl,numbuf
         ld de,40*256+2
         call print_right
         jr .r3

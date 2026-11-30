@@ -2,25 +2,33 @@
 ; items.asm -- everything you can put on the floor (lives in low RAM: the
 ; renderer reads these tables with a sprite bank paged in)
 ;
-; Items 0-29 are the games, 6 per era, in release order within each era;
-; their cabinets come from the era packs (bank &C5). 30-32 are the kantina,
-; the froutaki and the video poker (sprite bank &C4). The object map stores
-; item id + 1.
+; Items 0-29 are the video games, 6 per era, in release order within each
+; era; their cabinets come from the era packs (bank &C5). 30-39 are the
+; pinballs (fliperakia), released across the same twenty years; 40-42 are the
+; kantina, the froutaki and the video poker. Pinballs and the last three are
+; always in the sprite bank (&C4). The object map stores item id + 1.
+;
+; Pinballs are mechanical: they fade from fashion at half the speed of the
+; video games, but wear out twice as fast (IF_MECH).
 ;
 ; "Arcade" machines take tokens bought at the till; the kantina sells frappe
 ; and bougatsa; "gambling" machines (basement only) earn far more per play
 ; but make the police interested (heat).
 ; =============================================================================
 
-ITEM_COUNT      equ 33
-ITEM_KANTINA    equ 30
-ITEM_FROUTAKI   equ 31
+PIN_FIRST       equ GAME_COUNT      ; 30: the pinballs
+PIN_COUNT       equ 10
+AGE_ITEMS       equ PIN_FIRST+PIN_COUNT ; 40: items with a release date that age
+ITEM_KANTINA    equ AGE_ITEMS
+ITEM_FROUTAKI   equ AGE_ITEMS+1
+ITEM_COUNT      equ AGE_ITEMS+3
 
 IK_ARCADE       equ 0
 IK_KANTINA      equ 1
 IK_GAMBLE       equ 2
 
 IF_BASKET       equ 1               ; item_flags: basketball game
+IF_MECH         equ 2               ; pinball: slow to fade, quick to wear
 
 ; release: months since January 1982
 item_rel:
@@ -29,6 +37,10 @@ item_rel:
         db 98, 113, 129, 135, 148, 142          ; Fasaria, Omonoia II, Kombos, Galis Jam, Dafni, Samouraki
         db 188, 172, 169, 182, 207, 213         ; Tekes 3, Saligkari, Krisi, Spiti, Zeibekiko, Taxi
         db 217, 220, 224, 227, 234, 238         ; Kafeneio, Tekes Tag, Tavli, Papou, Dimitris, Pro Evo
+        db 6, 20, 40, 64, 80                    ; pinballs: Kamaki, Bouzouki Nights, Periptero,
+                                                ; Frappe Frenzy, Laiki Agora
+        db 104, 128, 150, 184, 212              ; Derby Night, Koumbaros Family, Kafetzou,
+                                                ; Ouzo Overdrive, Millennium Bug
         db 0, 0, 0                              ; kantina, froutaki, poker
 ; popularity when new (out of 8)
 item_pop:
@@ -37,6 +49,7 @@ item_pop:
         db 7, 8, 8, 8, 8, 6
         db 8, 7, 7, 7, 8, 7
         db 8, 7, 6, 7, 8, 8
+        db 7, 6, 7, 7, 6, 8, 8, 7, 7, 6         ; pinballs
         db 0, 7, 5
 item_flags:
         db 0, 0, 0, 0, 0, 0
@@ -44,12 +57,13 @@ item_flags:
         db 0, 0, 0, IF_BASKET, 0, 0
         db 0, 0, 0, 0, 0, 0
         db 0, 0, 0, 0, 0, 0
+        defs PIN_COUNT, IF_MECH
         db 0, 0, 0
 item_kind:
-        defs GAME_COUNT, IK_ARCADE
+        defs AGE_ITEMS, IK_ARCADE
         db IK_KANTINA, IK_GAMBLE, IK_GAMBLE
 item_floor:                                     ; 1 = basement
-        defs GAME_COUNT, 0
+        defs AGE_ITEMS, 0
         db 0, 1, 1
 
 macro PRICE value
@@ -88,6 +102,16 @@ item_price:
         PRICE 3600000   ; Pump It Papou (dance)
         PRICE 4200000   ; Initial Dimitris (sit-down), 2001
         PRICE 2000000   ; Pro Evolution Frappe (PC)
+        PRICE 200000    ; Kamaki (pinball), 1982
+        PRICE 230000    ; Bouzouki Nights, 1983
+        PRICE 260000    ; Periptero, 1985
+        PRICE 520000    ; Frappe Frenzy, 1987
+        PRICE 560000    ; Laiki Agora, 1988
+        PRICE 1300000   ; Derby Night, 1990
+        PRICE 1800000   ; Koumbaros Family, 1992
+        PRICE 2100000   ; Kafetzou, 1994
+        PRICE 2600000   ; Ouzo Overdrive, 1997
+        PRICE 3000000   ; Millennium Bug, 1999
         PRICE 120000                            ; kantina   (1982: today's
                                                 ; price scales with inflation)
         PRICE 100000                            ; froutaki
@@ -132,11 +156,15 @@ item_sprite:
         add hl,de
         ld c,RAM_GAMES
         ret
-.extra: sub GAME_COUNT                  ; kantina / froutaki / poker: bank &C4
-        add a,a
+.extra: sub GAME_COUNT+PIN_COUNT        ; pinballs (30-39): GFX_PINBALL,
+        jr nc,.item                     ; kantina / froutaki / poker: GFX_ITEM
+        add a,PIN_COUNT
+        ld de,GFX_PINBALL
+        jr .c4
+.item:  ld de,GFX_ITEM
+.c4:    add a,a                         ; * 512
         ld h,a
         ld l,0
-        ld de,GFX_ITEM
         add hl,de
         ld c,RAM_SPRITES
         ret
@@ -170,7 +198,7 @@ price_now:
         ld bc,4
         ldir
         pop af
-        cp GAME_COUNT
+        cp AGE_ITEMS
         jr nc,.infl
         call item_age
         cp AGE_SECONDHAND
@@ -213,9 +241,9 @@ item_pop_now:
         call item_byte
         ld b,a
         ld a,c
-        cp GAME_COUNT
+        cp AGE_ITEMS
         ld a,b
-        ret nc                          ; not a game: fixed
+        ret nc                          ; no release date: fixed
         ld a,(ev_basket)
         or a
         jr z,.age
@@ -226,8 +254,17 @@ item_pop_now:
         ld a,8
         ret nz
 .age:   ld a,c
+        push af
         call item_age
-        ld c,0                          ; fading: -1 after a year, -2 after
+        ld c,a
+        pop af
+        ld hl,item_flags                ; a pinball fades at half the speed
+        call item_byte
+        and IF_MECH
+        ld a,c
+        jr z,.ag
+        srl a
+.ag:    ld c,0                          ; fading: -1 after a year, -2 after
         cp 12                           ; three, -4 after five, -6 after eight
         jr c,.done
         inc c

@@ -6,7 +6,8 @@ IDSK     = iDSK
 PYTHON   = python3
 DSK      = build/ufadiko.dsk
 
-ASSET_PNG = assets/tiles.png assets/games.png assets/items.png assets/cursor.png assets/people.png \
+ASSET_PNG = assets/tiles.png assets/games.png assets/items.png assets/pinballs.png \
+            assets/cursor.png assets/people.png \
             assets/sign.png assets/splash.png
 ERA_PACKS = build/era82.bin build/era86.bin build/era90.bin build/era95.bin build/era00.bin
 ASSET_OUT = build/tiles.bin build/gfx1.bin build/gfx_equ.asm $(ERA_PACKS) \

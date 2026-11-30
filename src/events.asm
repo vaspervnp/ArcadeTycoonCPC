@@ -116,8 +116,8 @@ month_news:
         inc hl
         ret z
         jr .ev
-.evd:   ld hl,item_rel                  ; a game out this month?
-        ld c,GAME_COUNT
+.evd:   ld hl,item_rel                  ; a game or a pinball out this month?
+        ld c,AGE_ITEMS
 .rel:   ld a,(hl)
         cp b
         ld a,STR_MSG_NEWGAME

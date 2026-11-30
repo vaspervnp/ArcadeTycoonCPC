@@ -457,6 +457,100 @@ do
 end
 
 -------------------------------------------------------------------------------
+-- PINBALLS (16x32 each, masked): ten flippers (fliperakia), released across
+-- the five eras like the video games. Front view: the backglass with its own
+-- picture (12x9), the score lamps, the playfield in perspective with bumpers,
+-- slingshots, the ball and the flippers, the lockdown bar, the cabinet with
+-- its coin door, and the legs.
+-- Placeholders: R frame/backbox, b backglass ground, P playfield, U bumpers,
+-- K cabinet; the art uses real pens (0-F) and b.
+-------------------------------------------------------------------------------
+local PIN_BODY = {
+  "..RRRRRRRRRRRR..",
+  -- rows 1-9: ".R" .. art .. "R."
+  ".RRRRRRRRRRRRRR.",
+  ".R060606060606R.",
+  ".88PPPPPPPPPP88.",
+  ".8PPUPPPPPUPPP8.",
+  ".8PUUUPPPUUUPP8.",
+  ".8PPUPPUPPUPPP8.",
+  ".8PPPPUUUPPPPP8.",
+  ".8PPPPPUPPPPPP8.",
+  ".8PPPPPP7PPPPP8.",
+  ".8P7PPPPPPPP7P8.",
+  ".8PP77PPPP77PP8.",
+  ".8PPPP7PP7PPPP8.",
+  ".8PPPPP00PPPPP8.",
+  ".88888888888888.",
+  ".KKKKKKKKKKKKKK.",
+  ".KKKKK0440KKKKK.",
+  ".KKKKK0000KKKKK.",
+  ".KKKKK0660KKKKK.",
+  ".KKKKKKKKKKKKKK.",
+  "..88........88..",
+  "..88........88..",
+  ".888.......888..",
+}
+
+local PINBALLS = {
+  { -- KAMAKI, 1982: the sun in shades over the sea
+    c = { R = "5", b = "2", P = "1", U = "6", K = "5" },
+    art = { "bbbb6666bbbb", "bb66666666bb", "b6666666666b", "b0000660000b", "b6000660006b",
+            "b6666666666b", "bb66644666bb", "bbb666666bbb", "EEEEEEEEEEEE" } },
+  { -- BOUZOUKI NIGHTS, 1983: a bouzouki and the plates
+    c = { R = "9", b = "0", P = "9", U = "6", K = "3" },
+    art = { "bbbbbbbbbb58", "bbbbbbbbb5bb", "bbbbbbbb5bbb", "bbbbbbb5bbbb", "bb5555Fbbbbb",
+            "b555555bb77b", "b550555b7b7b", "b555555bb77b", "bb5555bbbbbb" } },
+  { -- PERIPTERO, 1985: the kiosk with its awning and magazines
+    c = { R = "4", b = "E", P = "E", U = "4", K = "4" },
+    art = { "b4747474747b", "b4747474747b", "bb88888888bb", "bb86D6C6A8bb", "bb85B5D568bb",
+            "bb88888888bb", "bb80000008bb", "bb88888888bb", "bbb8bbbb8bbb" } },
+  { -- FRAPPE FRENZY, 1987: the glass, the foam, the straw
+    c = { R = "A", b = "9", P = "5", U = "7", K = "9" },
+    art = { "bbbbbb4bbbbb", "bbbbbb4bbbbb", "bb77777777bb", "bb77777777bb", "bb85555558bb",
+            "bb85555558bb", "bbb855558bbb", "bbb855558bbb", "bbbb8888bbbb" } },
+  { -- LAIKI AGORA, 1988: tomatoes on the crate
+    c = { R = "C", b = "6", P = "C", U = "4", K = "F" },
+    art = { "bbbCbbbbbCbb", "bb444bbb444b", "b44744bb4474", "b44444bb4444", "bb444bbbb444",
+            "bFFFFFFFFFFb", "bF5F5F5F5FFb", "bFFFFFFFFFFb", "bbbbbbbbbbbb" } },
+  { -- DERBY NIGHT, 1990: the ball and a red flare, under the lights
+    c = { R = "3", b = "0", P = "C", U = "7", K = "1" },
+    art = { "bbbbbbbb4bbb", "bbbbbbb444bb", "bbbbbbbb5bbb", "bb7777bb8bbb", "b770077b8bbb",
+            "b707707b8bbb", "b770077bbbbb", "bb7777bbbbbb", "CCCCCCCCCCCC" } },
+  { -- KOUMBAROS FAMILY, 1992: the wedding cake
+    c = { R = "7", b = "D", P = "D", U = "A", K = "8" },
+    art = { "bbbbb43bbbbb", "bbbb7777bbbb", "bbbb7D77bbbb", "bbb777777bbb", "bbb7D77D7bbb",
+            "bb77777777bb", "bb7D77D77Dbb", "b8888888888b", "bbbbbbbbbbbb" } },
+  { -- KAFETZOU, 1994: the eye in the coffee cup
+    c = { R = "6", b = "9", P = "1", U = "B", K = "9" },
+    art = { "b6bbbbbbbb6b", "bb77777777bb", "bb70BBBB0777", "bb7B0220B7b7", "bb70BBBB0777",
+            "bbb777777bbb", "bbbb7777bbbb", "bb88888888bb", "bbbbbbbbbbbb" } },
+  { -- OUZO OVERDRIVE, 1997: the bottle and a cloudy glass
+    c = { R = "B", b = "2", P = "2", U = "7", K = "E" },
+    art = { "bbb88bbbbbbb", "bbb88bbbbbbb", "bb8778bbbbbb", "bb7777bbbbbb", "bb7EE7bb88bb",
+            "bb7EE7b8778b", "bb7777b8778b", "bb7777b8888b", "bb8888bbbbbb" } },
+  { -- MILLENNIUM BUG, 1999: the bug that would end the world
+    c = { R = "C", b = "0", P = "0", U = "C", K = "0" },
+    art = { "bCbbbbbbbbCb", "bbCbbbbbbCbb", "bbbCCCCCCbbb", "bbCC7CC7CCbb", "bCCCCCCCCCCb",
+            "CbCC0CC0CCbC", "bbCCCCCCCCbb", "bCbCCCCCCbCb", "bbbbb44bbbbb" } },
+}
+
+do
+  local spr, img = newSprite(16 * #PINBALLS, 32)
+  for i, pin in ipairs(PINBALLS) do
+    local rows = { PIN_BODY[1] }
+    for _, a in ipairs(pin.art) do
+      assert(#a == 12, "pinball " .. i .. " art row: " .. a)
+      rows[#rows + 1] = ".R" .. a .. "R."
+    end
+    for r = 2, #PIN_BODY do rows[#rows + 1] = PIN_BODY[r] end
+    assert(#rows == 32, "pinball " .. i .. " has " .. #rows .. " rows")
+    paint(img, (i - 1) * 16, 0, rows, pin.c)
+  end
+  finish(spr, img, "pinballs")
+end
+
+-------------------------------------------------------------------------------
 -- CURSOR (16x16, masked): frame 0 = valid (green), frame 1 = blocked (red)
 -------------------------------------------------------------------------------
 local CURSOR = {

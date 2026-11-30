@@ -806,8 +806,22 @@ cust_played:
         call mul16x8
         ld bc,m_takings
         call book24
-.wear:  call rand                       ; wear: 1 play in 4 costs 1%
-        and 3
+.wear:  ld a,(ix+CU_MACHINE)            ; wear: 1 play in 4 costs 1%,
+        dec a                           ; 1 in 2 on a pinball
+        ld e,a
+        ld d,0
+        ld hl,obj_map
+        add hl,de
+        ld a,(hl)
+        dec a
+        ld hl,item_flags
+        call item_byte
+        and IF_MECH
+        xor IF_MECH                     ; pinball: 0, else 2
+        or 1                            ; -> mask 1 or 3
+        ld b,a
+        call rand
+        and b
         jr nz,.needs
         ld a,(ix+CU_MACHINE)
         dec a

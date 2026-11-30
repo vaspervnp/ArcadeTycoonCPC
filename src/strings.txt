@@ -44,41 +44,21 @@ GAME26       | VIRTUA TAVLI                          | ΒΙΡΤΣΟΥΑ ΤΑΒΛ
 GAME27       | PUMP IT PAPOU                         | ΠΑΜΠ ΙΤ ΠΑΠΠΟΥ
 GAME28       | INITIAL DIMITRIS                      | ΙΝΙΣΙΑΛ ΔΗΜΗΤΡΗΣ
 GAME29       | PRO EVOLUTION FRAPPE                  | ΠΡΟ ΕΒΟΛΙΟΥΣΙΟΝ ΦΡΑΠΕ
-GAME30       | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
-GAME31       | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
-GAME32       | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
+GAME30       | KAMAKI                                | ΚΑΜΑΚΙ
+GAME31       | BOUZOUKI NIGHTS                       | ΝΥΧΤΕΣ ΜΠΟΥΖΟΥΚΙΟΥ
+GAME32       | PERIPTERO                             | ΠΕΡΙΠΤΕΡΟ
+GAME33       | FRAPPE FRENZY                         | ΦΡΑΠΕ ΦΡΕΝΙΤΙΔΑ
+GAME34       | LAIKI AGORA                           | ΛΑΪΚΗ ΑΓΟΡΑ
+GAME35       | DERBY NIGHT                           | ΝΤΕΡΜΠΙ ΤΗΣ ΝΥΧΤΑΣ
+GAME36       | KOUMBAROS FAMILY                      | Η ΟΙΚΟΓΕΝΕΙΑ ΚΟΥΜΠΑΡΟΥ
+GAME37       | KAFETZOU                              | Η ΚΑΦΕΤΖΟΥ
+GAME38       | OUZO OVERDRIVE                        | ΟΥΖΟ ΟΒΕΡΝΤΡΑΪΒ
+GAME39       | MILLENNIUM BUG                        | Ο ΙΟΣ ΤΟΥ 2000
+GAME40       | KANTINA (SNACK BAR)                   | ΚΑΝΤΙΝΑ
+GAME41       | FROUTAKI                              | ΦΡΟΥΤΑΚΙ
+GAME42       | VIDEO POKER                           | ΒΙΝΤΕΟ ΠΟΚΕΡ
 
 # one-liners shown when a game is picked in the shop (max 40 characters)
-DESC0        | THEY CAME FROM SPACE FOR OUR DRACHMAS | ΗΡΘΑΝ ΑΠ'ΤΟ ΔΙΑΣΤΗΜΑ ΓΙΑ ΤΙΣ ΔΡΑΧΜΕΣ
-DESC1        | EAT THE DOTS, DODGE THE TAX OFFICE    | ΦΑΕ ΤΙΣ ΤΕΛΙΤΣΕΣ, ΑΠΟΦΥΓΕ ΤΗΝ ΕΦΟΡΙΑ
-DESC2        | A DONKEY THROWS BARRELS OF RETSINA    | ΓΑΪΔΑΡΟΣ ΠΕΤΑΕΙ ΒΑΡΕΛΙΑ ΡΕΤΣΙΝΑ
-DESC3        | GALAXIES AWAY, STILL NO BUS TO KALAMARIA | ΓΑΛΑΞΙΕΣ ΜΑΚΡΙΑ, ΛΕΩΦΟΡΕΙΟ ΠΟΥΘΕΝΑ
-DESC4        | CROSS EGNATIA AT RUSH HOUR. GOOD LUCK | ΠΕΡΑΣΕ ΤΗΝ ΕΓΝΑΤΙΑ ΣΤΙΣ 2. ΚΑΛΗ ΤΥΧΗ
-DESC5        | A CENTIPEDE IN THE GARDEN OF YIAYIA   | ΣΑΡΑΝΤΑΠΟΔΑΡΟΥΣΑ ΣΤΟΝ ΚΗΠΟ ΤΗΣ ΓΙΑΓΙΑΣ
-DESC6        | KARATE FOR ONE PITA GYRO, NO ONIONS   | ΚΑΡΑΤΕ ΓΙΑ ΕΝΑ ΓΥΡΟ ΧΩΡΙΣ ΚΡΕΜΜΥΔΙ
-DESC7        | A FERRARI ON EGNATIA. IN YOUR DREAMS  | ΦΕΡΑΡΙ ΣΤΗΝ ΕΓΝΑΤΙΑ. ΣΤΑ ΟΝΕΙΡΑ ΣΟΥ
-DESC8        | TWO-ON-TWO BASKETBALL. GREECE MAD FOR IT | ΜΠΑΣΚΕΤ ΔΥΟ ΕΝΑΝΤΙΟΝ ΔΥΟ. ΤΡΕΛΑ!
-DESC9        | TWO DRAGONS BLOW BUBBLES OF BOUGATSA  | ΔΡΑΚΑΚΙΑ ΦΥΣΑΝΕ ΦΟΥΣΚΕΣ ΜΠΟΥΓΑΤΣΑ
-DESC10       | TWIN BROTHERS CLEAN UP VARDARIS       | ΔΙΔΥΜΑ ΑΔΕΡΦΙΑ ΚΑΘΑΡΙΖΟΥΝ ΤΟ ΒΑΡΔΑΡΗ
-DESC11       | FALLING BRICKS, LIKE A POLYKATOIKIA   | ΤΟΥΒΛΑ ΠΟΥ ΠΕΦΤΟΥΝ, ΣΑΝ ΠΟΛΥΚΑΤΟΙΚΙΑ
-DESC12       | THE MAYOR'S DAUGHTER IS IN TROUBLE    | Η ΚΟΡΗ ΤΟΥ ΔΗΜΑΡΧΟΥ ΣΕ ΜΠΕΛΑΔΕΣ
-DESC13       | HADOUKEN AT THE KIOSK. LINE UP COINS! | ΧΑΝΤΟΥΚΕΝ! ΟΙ ΜΑΡΚΕΣ ΠΑΝΕ ΣΤΗ ΣΕΙΡΑ
-DESC14       | FINISH HIM. THE PARENTS ARE NOT HAPPY | ΤΕΛΕΙΩΣΕ ΤΟΝ. ΟΙ ΓΟΝΕΙΣ ΔΕΝ ΧΑΙΡΟΝΤΑΙ
-DESC15       | HE'S ON FIRE! THE WHOLE CITY GOES WILD | ΠΑΙΡΝΕΙ ΦΩΤΙΑ! ΤΡΕΛΑΙΝΕΤΑΙ Η ΠΟΛΗ
-DESC16       | 8 PLAYERS RACE TO THE BEACH. LET'S GO! | ΟΚΤΩ ΑΓΩΝΙΖΟΝΤΑΙ ΓΙΑ ΤΗΝ ΠΑΡΑΛΙΑ
-DESC17       | SWORDS, BLOOD AND A NEO-GEO CARTRIDGE | ΣΠΑΘΙΑ, ΑΙΜΑ ΚΑΙ ΚΑΣΕΤΑ ΝΕΟ-ΓΚΕΟ
-DESC18       | IRON FIST TOURNAMENT IN NEA PARALIA   | ΤΟΥΡΝΟΥΑ ΓΡΟΘΙΑΣ ΣΤΗ ΝΕΑ ΠΑΡΑΛΙΑ
-DESC19       | A TANK, A SNAIL AND MANY EXPLOSIONS   | ΕΝΑ ΤΑΝΚ, ΕΝΑ ΣΑΛΙΓΚΑΡΙ, ΠΟΛΛΑ ΜΠΑΜ
-DESC20       | PEDAL DOWN, HIDE, RELOAD. TOTAL CRISIS | ΠΑΤΑ, ΚΡΥΨΟΥ, ΓΕΜΙΣΕ. ΚΡΙΣΗ ΑΠΟΛΥΤΗ
-DESC21       | ZOMBIES AT THE ROTONDA AFTER MIDNIGHT | ΖΟΜΠΙ ΣΤΗ ΡΟΤΟΝΤΑ ΜΕΤΑ ΤΑ ΜΕΣΑΝΥΧΤΑ
-DESC22       | DANCE ZEIBEKIKO ON THE ARROWS, OPA!   | ΖΕΪΜΠΕΚΙΚΟ ΠΑΝΩ ΣΤΑ ΒΕΛΑΚΙΑ, ΩΠΑ!
-DESC23       | FARES TO THE AIRPORT, NO SEATBELTS    | ΚΟΥΡΣΕΣ ΓΙΑ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΧΩΡΙΣ ΖΩΝΗ
-DESC24       | TERRORISTS WIN IF THE FRAPPE GOES WARM | ΑΝ ΖΕΣΤΑΘΕΙ Ο ΦΡΑΠΕΣ, ΚΕΡΔΙΖΟΥΝ ΟΙ ΚΑΚΟΙ
-DESC25       | TAG-TEAM FIGHTS. BRING A FRIEND       | ΜΑΧΕΣ ΣΕ ΖΕΥΓΑΡΙΑ. ΦΕΡΕ ΚΑΙ ΦΙΛΟ
-DESC26       | BACKGAMMON IN 3D. THE OLD MEN APPROVE | ΤΑΒΛΙ ΣΕ 3D. ΟΙ ΠΑΠΠΟΥΔΕΣ ΕΓΚΡΙΝΟΥΝ
-DESC27       | NINE ARROWS AND A GRANDPA WHO WON'T STOP | ΕΝΝΙΑ ΒΕΛΑΚΙΑ, ΕΝΑΣ ΑΣΤΑΜΑΤΗΤΟΣ ΠΑΠΠΟΥΣ
-DESC28       | DRIFTING DOWN TO CHORTIATIS AT NIGHT  | ΝΤΡΙΦΤ ΣΤΟ ΧΟΡΤΙΑΤΗ ΜΕΣΑ ΣΤΗ ΝΥΧΤΑ
-DESC29       | FOOTBALL ON PC: ONE MORE MATCH, MAMA! | ΜΠΑΛΑ ΣΤΟ PC: ΑΛΛΟ ΕΝΑ ΜΑΤΣ, ΜΑΝΑ!
 
 # prep help line: four pages, one after the other
 HELP1        | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
@@ -201,3 +181,48 @@ RANK3        | TYCOON OF THESSALONIKI                | ΜΕΓΙΣΤΑΝΑΣ ΤΗ
 RANK4        | AN ARCADE LEGEND                      | ΘΡΥΛΟΣ ΤΩΝ ΟΥΦΑΔΙΚΩΝ
 END_THEEND   | THE END - THANKS FOR PLAYING          | ΤΕΛΟΣ - ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ
 T_SIGN       | REVIVE8BIT - 2026 - VASPER            | REVIVE8BIT - 2026 - VASPER
+
+# ---- far text: kept in the sprite bank &C4 (see build_assets.py) ----------
+# Everything after this line lives in bank &C4, behind the sprites; the
+# pointer table for all strings stays in &C7.
+@C4
+DESC0        | THEY CAME FROM SPACE FOR OUR DRACHMAS | ΗΡΘΑΝ ΑΠ'ΤΟ ΔΙΑΣΤΗΜΑ ΓΙΑ ΤΙΣ ΔΡΑΧΜΕΣ
+DESC1        | EAT THE DOTS, DODGE THE TAX OFFICE    | ΦΑΕ ΤΙΣ ΤΕΛΙΤΣΕΣ, ΑΠΟΦΥΓΕ ΤΗΝ ΕΦΟΡΙΑ
+DESC2        | A DONKEY THROWS BARRELS OF RETSINA    | ΓΑΪΔΑΡΟΣ ΠΕΤΑΕΙ ΒΑΡΕΛΙΑ ΡΕΤΣΙΝΑ
+DESC3        | GALAXIES AWAY, STILL NO BUS TO KALAMARIA | ΓΑΛΑΞΙΕΣ ΜΑΚΡΙΑ, ΛΕΩΦΟΡΕΙΟ ΠΟΥΘΕΝΑ
+DESC4        | CROSS EGNATIA AT RUSH HOUR. GOOD LUCK | ΠΕΡΑΣΕ ΤΗΝ ΕΓΝΑΤΙΑ ΣΤΙΣ 2. ΚΑΛΗ ΤΥΧΗ
+DESC5        | A CENTIPEDE IN THE GARDEN OF YIAYIA   | ΣΑΡΑΝΤΑΠΟΔΑΡΟΥΣΑ ΣΤΟΝ ΚΗΠΟ ΤΗΣ ΓΙΑΓΙΑΣ
+DESC6        | KARATE FOR ONE PITA GYRO, NO ONIONS   | ΚΑΡΑΤΕ ΓΙΑ ΕΝΑ ΓΥΡΟ ΧΩΡΙΣ ΚΡΕΜΜΥΔΙ
+DESC7        | A FERRARI ON EGNATIA. IN YOUR DREAMS  | ΦΕΡΑΡΙ ΣΤΗΝ ΕΓΝΑΤΙΑ. ΣΤΑ ΟΝΕΙΡΑ ΣΟΥ
+DESC8        | TWO-ON-TWO BASKETBALL. GREECE MAD FOR IT | ΜΠΑΣΚΕΤ ΔΥΟ ΕΝΑΝΤΙΟΝ ΔΥΟ. ΤΡΕΛΑ!
+DESC9        | TWO DRAGONS BLOW BUBBLES OF BOUGATSA  | ΔΡΑΚΑΚΙΑ ΦΥΣΑΝΕ ΦΟΥΣΚΕΣ ΜΠΟΥΓΑΤΣΑ
+DESC10       | TWIN BROTHERS CLEAN UP VARDARIS       | ΔΙΔΥΜΑ ΑΔΕΡΦΙΑ ΚΑΘΑΡΙΖΟΥΝ ΤΟ ΒΑΡΔΑΡΗ
+DESC11       | FALLING BRICKS, LIKE A POLYKATOIKIA   | ΤΟΥΒΛΑ ΠΟΥ ΠΕΦΤΟΥΝ, ΣΑΝ ΠΟΛΥΚΑΤΟΙΚΙΑ
+DESC12       | THE MAYOR'S DAUGHTER IS IN TROUBLE    | Η ΚΟΡΗ ΤΟΥ ΔΗΜΑΡΧΟΥ ΣΕ ΜΠΕΛΑΔΕΣ
+DESC13       | HADOUKEN AT THE KIOSK. LINE UP COINS! | ΧΑΝΤΟΥΚΕΝ! ΟΙ ΜΑΡΚΕΣ ΠΑΝΕ ΣΤΗ ΣΕΙΡΑ
+DESC14       | FINISH HIM. THE PARENTS ARE NOT HAPPY | ΤΕΛΕΙΩΣΕ ΤΟΝ. ΟΙ ΓΟΝΕΙΣ ΔΕΝ ΧΑΙΡΟΝΤΑΙ
+DESC15       | HE'S ON FIRE! THE WHOLE CITY GOES WILD | ΠΑΙΡΝΕΙ ΦΩΤΙΑ! ΤΡΕΛΑΙΝΕΤΑΙ Η ΠΟΛΗ
+DESC16       | 8 PLAYERS RACE TO THE BEACH. LET'S GO! | ΟΚΤΩ ΑΓΩΝΙΖΟΝΤΑΙ ΓΙΑ ΤΗΝ ΠΑΡΑΛΙΑ
+DESC17       | SWORDS, BLOOD AND A NEO-GEO CARTRIDGE | ΣΠΑΘΙΑ, ΑΙΜΑ ΚΑΙ ΚΑΣΕΤΑ ΝΕΟ-ΓΚΕΟ
+DESC18       | IRON FIST TOURNAMENT IN NEA PARALIA   | ΤΟΥΡΝΟΥΑ ΓΡΟΘΙΑΣ ΣΤΗ ΝΕΑ ΠΑΡΑΛΙΑ
+DESC19       | A TANK, A SNAIL AND MANY EXPLOSIONS   | ΕΝΑ ΤΑΝΚ, ΕΝΑ ΣΑΛΙΓΚΑΡΙ, ΠΟΛΛΑ ΜΠΑΜ
+DESC20       | PEDAL DOWN, HIDE, RELOAD. TOTAL CRISIS | ΠΑΤΑ, ΚΡΥΨΟΥ, ΓΕΜΙΣΕ. ΚΡΙΣΗ ΑΠΟΛΥΤΗ
+DESC21       | ZOMBIES AT THE ROTONDA AFTER MIDNIGHT | ΖΟΜΠΙ ΣΤΗ ΡΟΤΟΝΤΑ ΜΕΤΑ ΤΑ ΜΕΣΑΝΥΧΤΑ
+DESC22       | DANCE ZEIBEKIKO ON THE ARROWS, OPA!   | ΖΕΪΜΠΕΚΙΚΟ ΠΑΝΩ ΣΤΑ ΒΕΛΑΚΙΑ, ΩΠΑ!
+DESC23       | FARES TO THE AIRPORT, NO SEATBELTS    | ΚΟΥΡΣΕΣ ΓΙΑ ΤΟ ΑΕΡΟΔΡΟΜΙΟ ΧΩΡΙΣ ΖΩΝΗ
+DESC24       | TERRORISTS WIN IF THE FRAPPE GOES WARM | ΑΝ ΖΕΣΤΑΘΕΙ Ο ΦΡΑΠΕΣ, ΚΕΡΔΙΖΟΥΝ ΟΙ ΚΑΚΟΙ
+DESC25       | TAG-TEAM FIGHTS. BRING A FRIEND       | ΜΑΧΕΣ ΣΕ ΖΕΥΓΑΡΙΑ. ΦΕΡΕ ΚΑΙ ΦΙΛΟ
+DESC26       | BACKGAMMON IN 3D. THE OLD MEN APPROVE | ΤΑΒΛΙ ΣΕ 3D. ΟΙ ΠΑΠΠΟΥΔΕΣ ΕΓΚΡΙΝΟΥΝ
+DESC27       | NINE ARROWS AND A GRANDPA WHO WON'T STOP | ΕΝΝΙΑ ΒΕΛΑΚΙΑ, ΕΝΑΣ ΑΣΤΑΜΑΤΗΤΟΣ ΠΑΠΠΟΥΣ
+DESC28       | DRIFTING DOWN TO CHORTIATIS AT NIGHT  | ΝΤΡΙΦΤ ΣΤΟ ΧΟΡΤΙΑΤΗ ΜΕΣΑ ΣΤΗ ΝΥΧΤΑ
+DESC29       | FOOTBALL ON PC: ONE MORE MATCH, MAMA! | ΜΠΑΛΑ ΣΤΟ PC: ΑΛΛΟ ΕΝΑ ΜΑΤΣ, ΜΑΝΑ!
+DESC30       | SILVER BALL, BEACH TOWEL, BIG EGO     | ΑΣΗΜΕΝΙΑ ΜΠΙΛΙΑ, ΠΕΤΣΕΤΑ ΚΑΙ ΜΑΓΚΙΑ
+DESC31       | SMASH THE PLATES FOR A MULTIBALL      | ΣΠΑΣΕ ΤΑ ΠΙΑΤΑ ΓΙΑ MULTIBALL
+DESC32       | TILT THE KIOSK, WIN A CHEWING GUM     | ΚΟΥΝΑ ΤΟ ΠΕΡΙΠΤΕΡΟ, ΚΕΡΔΙΣΕ ΤΣΙΧΛΑ
+DESC33       | SHAKE IT HARDER: MORE FOAM, MORE POINTS | ΧΤΥΠΑ ΤΟ ΦΡΑΠΕ ΓΙΑ ΠΕΡΙΣΣΟΤΕΡΟ ΑΦΡΟ
+DESC34       | SHOUT THE PRICES, HIT THE TOMATO RAMP | ΦΩΝΑΞΕ ΤΙΜΕΣ, ΧΤΥΠΑ ΤΗ ΡΑΜΠΑ
+DESC35       | FLARES, FLIPPERS AND A REFEREE TO BLAME | ΚΑΠΝΟΓΟΝΑ ΚΑΙ ΦΤΑΙΕΙ Ο ΔΙΑΙΤΗΤΗΣ
+DESC36       | THE WEDDING NEVER ENDS. NEITHER DOES IT | Ο ΓΑΜΟΣ ΔΕΝ ΤΕΛΕΙΩΝΕΙ ΠΟΤΕ
+DESC37       | SHE READS YOUR SCORE IN THE COFFEE CUP | ΣΟΥ ΛΕΕΙ ΤΟ ΣΚΟΡ ΣΤΟ ΦΛΙΤΖΑΝΙ
+DESC38       | SEVEN BALLS, ALL OF THEM CLOUDY       | ΕΠΤΑ ΜΠΙΛΙΕΣ, ΟΛΕΣ ΘΟΛΕΣ
+DESC39       | THE LAST PINBALL BEFORE THE YEAR 2000 | ΤΟ ΤΕΛΕΥΤΑΙΟ ΦΛΙΠΕΡ ΠΡΙΝ ΤΟ 2000

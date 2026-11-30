@@ -18,7 +18,8 @@ from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, _lib  # 
 
 T_STAIRS_DOWN = 13
 OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
-ITEM_KANTINA, ITEM_FROUTAKI, ITEM_POKER = 30, 31, 32
+ITEM_KANTINA, ITEM_FROUTAKI, ITEM_POKER = 40, 41, 42
+PIN_PERIPTERO = 32
 
 DSK = os.path.join(ROOT, "build", "ufadiko.dsk")
 SHOTS = os.path.join(ROOT, "build", "shots")
@@ -447,6 +448,12 @@ def era_test(c, sym, cash):
     before = cash()
     tap(c, " ")
     check(before - cash() == 480000, f"a 1986 release at full price ({before - cash()})")
+    tap(c, KEY_RIGHT); tap(c, KEY_RIGHT)
+    poke("sel_machine", PIN_PERIPTERO)             # a pinball from 1985
+    before = cash()
+    tap(c, " ")
+    check(before - cash() == 260000 and byte("obj_map", 78) == PIN_PERIPTERO + 1,
+          f"the Periptero pinball installed at full price ({before - cash()})")
     c.run_frames(10)
     shot(c, "15_new_cabinet")
 

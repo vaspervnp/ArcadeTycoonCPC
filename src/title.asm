@@ -5,7 +5,7 @@
 SAVE_MAGIC_0    equ 85              ; "UFA" + version
 SAVE_MAGIC_1    equ 70
 SAVE_MAGIC_2    equ 65
-SAVE_VERSION    equ 6               ; bump when the save block changes
+SAVE_VERSION    equ 7               ; bump when the save block changes
 
 ; -----------------------------------------------------------------------------
 ; page_start -- begin a full Mode 1 page in the back buffer

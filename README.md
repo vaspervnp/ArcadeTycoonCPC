@@ -91,6 +91,25 @@ description of each game.
 | 4 | 1995 | Tekes 3 … Trelo Taxi | 3D, light guns, dance mats |
 | 5 | 2000 | Kafeneio Strike … Pro Evolution Frappé | LAN PCs |
 
+* **Pinballs (*fliperakia*):** ten pinball machines come out over the same twenty years,
+  three to five years apart, from *Kamaki* (1982) and *Bouzouki Nights* (1983) through
+  *Laiki Agora* (1988), *Derby Night* (1990) and *Kafetzou* (1994) to *Ouzo Overdrive*
+  (1997) and *Millennium Bug* (1999). They play for tokens like the video games, but they
+  are mechanical: their popularity fades at half the speed, and they wear out twice as
+  fast (one play in two costs 1%), so an electrician pays for himself.
+
+  | Pinball | Out | Price |
+  |---|---|---|
+  | Kamaki | 1982 | 200.000 |
+  | Bouzouki Nights | 1983 | 230.000 |
+  | Periptero | 1985 | 260.000 |
+  | Frappe Frenzy | 1987 | 520.000 |
+  | Laiki Agora | 1988 | 560.000 |
+  | Derby Night | 1990 | 1.300.000 |
+  | Koumbaros Family | 1992 | 1.800.000 |
+  | Kafetzou | 1994 | 2.100.000 |
+  | Ouzo Overdrive | 1997 | 2.600.000 |
+  | Millennium Bug | 1999 | 3.000.000 |
 * **Era packs:** each era's cabinet sprites are a 3 KB file on the disc (`ERA82.BIN`,
   `ERA86.BIN`, `ERA90.BIN`, `ERA95.BIN`, `ERA00.BIN`). When a new era begins (and after
   a new game or a load), the packs that are due are streamed into bank `&C5` behind a
@@ -242,7 +261,7 @@ game's memory at each step:
   confiscation);
 * twenty years: December 1985 rolls over into 1986. The `ERA86.BIN` pack is streamed into
   bank `&C5` next to the 1982 one, the price index goes to 21, a 1982 cabinet costs half
-  and a 1986 release full price. Then the game is saved with W, the written disc image is
+  and a 1986 release full price, and a 1985 pinball goes in. Then the game is saved with W, the written disc image is
   booted on a fresh machine, and Load restores the cash, date, machines and era packs;
 * sound: the shop radio plays after New game and the PSG registers move with it, M
   switches it off (the chip goes quiet) and on again, and the police siren is on channel C
@@ -293,6 +312,7 @@ the build reads).
 | `tiles` | 21 × 16×16 | carpet ×2, brick wall, pink/cyan neon, poster, skirting, side walls, front wall, door, counter ×2; stairs down, curtain; basement stone walls ×2, dark floor ×2, front wall, stairs up |
 | `games` | 30 × 16×32 | every arcade game, in five styles (upright, sit-down, light gun, dance mat, PC desk), each with its own screen picture and colours; cut into the five era packs |
 | `items` | 3 × 16×32 | kantina, froutaki, video poker |
+| `pinballs` | 10 × 16×32 | the ten pinballs: backglass with its own picture (the sun in shades, a bouzouki, the kiosk, a frappé, tomatoes, a football and a flare, a wedding cake, the coffee cup, ouzo, the millennium bug), score lamps, playfield with bumpers and flippers, coin door, legs |
 | `cursor` | 2 × 16×16 | valid (green) and blocked (red) |
 | `people` | 15 × 8×16 | cashier; 3 customer types and the electrician × (walk, walk, back view); guard; lookout |
 | `sign` | 8×8 | "out of order" note for broken cabinets |
@@ -303,7 +323,11 @@ purpose.
 
 ## Text and languages
 
-All text is in [src/strings.txt](src/strings.txt) as `ID | English | Greek`. The build
+All text is in [src/strings.txt](src/strings.txt) as `ID | English | Greek`. Most of
+it goes to bank `&C7` (`TEXT.BIN`). The strings after the `@C4` line (the one-line
+descriptions of the 40 games and pinballs) are stored in the sprite bank `&C4`, behind the
+sprites; the pointer table for all strings stays in `&C7`, and `get_str` pages in the
+bank the string is in. The build
 upper-cases it, drops Greek accents, and maps Greek capitals that look like Latin letters
 (Α, Β, Ε, …) to the Latin glyphs. The 10 Greek capitals with no Latin look-alike
 (Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω) and `€` have their own glyphs in
@@ -320,7 +344,7 @@ fail the build.
 |---|---|
 | `&0000-&003F` | `&0038` = `JP irq` (firmware is switched off) |
 | `&0040-&3FFF` | low engine code and data (about 10K: interrupt, screen, drawing, rendering, disc access, music player, songs and effects), variables (about 2K), stack |
-| `&4000-&7FFF` | bank window: `&C4` sprites · `&C5` the game cabinets (era packs) · `&C6` background copy (the title picture until the shop is drawn) · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title, ending; about 7K) and the pathfinding buffers |
+| `&4000-&7FFF` | bank window: `&C4` sprites, pinballs and the game descriptions · `&C5` the game cabinets (era packs) · `&C6` background copy (the title picture until the shop is drawn) · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title, ending; about 7K) and the pathfinding buffers |
 | `&8000-&BFFF` | screen B |
 | `&C000-&FFFF` | screen A |
 
@@ -424,7 +448,7 @@ src/screen.asm           double buffer, addressing, blitters
 src/keyboard.asm         matrix scan, key/joystick mapping, auto-repeat
 src/math.asm             32-bit add/sub/halve, number formatting
 src/text.asm             Mode 1 HUD text, language lookup
-src/items.asm            what can be built: release month, kind, floor, price, popularity, repairs
+src/items.asm            what can be built (games, pinballs, kantina, gambling): release, price, popularity, wear
 src/room.asm             both floors: maps, digging, objects, static-layer renderer
 src/draw.asm             per-frame drawing: erase lists, cursor, customers, occlusion
 src/disk.asm             firmware sandwich: era packs, the title picture, save and load

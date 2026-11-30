@@ -157,13 +157,22 @@ def build_font():
     return out
 
 
-def build_strings():
+def build_strings(far_base):
+    """-> (equ text, TEXT.BIN for bank &C7, far text for bank &C4 at far_base).
+
+    Strings after the '@C4' line in strings.txt are stored in the sprite bank
+    (&C4), behind the sprites, at far_base; the pointer table for every
+    string stays in &C7, and get_str pages the right bank for the copy."""
     ids, lines = [], []
+    far_first = None
     path = os.path.join(ROOT, "src", "strings.txt")
     with open(path, encoding="utf-8") as f:
         for n, raw in enumerate(f, 1):
             line = raw.rstrip("\n")
             if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if line.strip() == "@C4":
+                far_first = len(ids)
                 continue
             parts = [p.strip() for p in line.split("|")]
             if len(parts) != 3:
@@ -178,16 +187,24 @@ def build_strings():
            f"TEXT_BASE equ #{TEXT_BASE:04X}   ; in bank &C7", ""]
     for i, name in enumerate(ids):
         equ.append(f"STR_{name} equ {i}")
+    if far_first is None:
+        far_first = len(ids)
     equ.append(f"STR_COUNT equ {len(ids)}")
+    equ.append(f"STR_FAR_FIRST equ {far_first}   ; from here on the text is in bank &C4")
     blob = bytearray(len(ids) * 4)
+    far = bytearray()
     for i, (en, gr) in enumerate(lines):
         for j, data in enumerate((en, gr)):
-            addr = TEXT_BASE + len(blob)
+            if i < far_first:
+                addr = TEXT_BASE + len(blob)
+                blob += data + b"\0"
+            else:
+                addr = far_base + len(far)
+                far += data + b"\0"
             blob[i * 4 + j * 2:i * 4 + j * 2 + 2] = addr.to_bytes(2, "little")
-            blob += data + b"\0"
     if TEXT_BASE + len(blob) > 0x8000:
         sys.exit(f"text is {len(blob)} bytes: does not fit bank &C7 above TEXT_BASE")
-    return "\n".join(equ) + "\n", blob
+    return "\n".join(equ) + "\n", blob, far
 
 
 # ------------------------------------------------------------------ main ---
@@ -219,13 +236,18 @@ def main():
             bank.extend(masked(im, i * w, 0, w, h))
 
     add_sheet("ITEM", "items.png", 16, 32)
+    add_sheet("PINBALL", "pinballs.png", 16, 32)
     add_sheet("CURSOR", "cursor.png", 16, 16)
     add_sheet("PERSON", "people.png", 8, 16)
     add_sheet("SIGN", "sign.png", 8, 8)
     equ.append(f"GFX_BANK_SIZE equ {len(bank)}")
     equ.append(f"TILE_COUNT equ {n_tiles}")
+    # the far text (descriptions) shares the bank, behind the sprites
+    equ_text, blob, far = build_strings(0x4000 + len(bank))
+    equ.append(f"FAR_TEXT equ #{0x4000 + len(bank):04X}  ; {len(far)} bytes")
+    bank += far
     if len(bank) > 0x4000:
-        sys.exit("sprite bank larger than 16K")
+        sys.exit(f"sprite bank + far text is {len(bank)} bytes, more than 16K")
     open(os.path.join(BUILD, "gfx1.bin"), "wb").write(bank)
 
     # era packs: 6 game cabinets each, streamed into bank &C5 from disc
@@ -251,7 +273,6 @@ def main():
     open(os.path.join(BUILD, "splash.bin"), "wb").write(opaque(splash, 0, 0, 160, 160))
 
     open(os.path.join(BUILD, "font.bin"), "wb").write(build_font())
-    equ_text, blob = build_strings()
     open(os.path.join(BUILD, "strings_equ.asm"), "w").write(equ_text)
     open(os.path.join(BUILD, "text.bin"), "wb").write(blob)
 
@@ -263,7 +284,7 @@ def main():
     open(os.path.join(BUILD, "palette.asm"), "w").write("\n".join(pal) + "\n")
 
     print(f"assets: {n_tiles} tiles ({len(tile_bytes)} B), sprite bank {len(bank)} B, "
-          f"font {FONT_LAST - 31} glyphs, text {len(blob)} B")
+          f"font {FONT_LAST - 31} glyphs, text {len(blob)} B + {len(far)} B in &C4")
 
 
 if __name__ == "__main__":

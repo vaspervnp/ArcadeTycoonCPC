@@ -44,6 +44,8 @@ set_pen:
 ; Call with RAM_MAIN paged in; leaves it paged in.
 ; -----------------------------------------------------------------------------
 get_str:
+        cp STR_FAR_FIRST                ; carry: the text is in &C7 with
+        push af                         ; the table, else in &C4
         ld l,a
         ld h,0
         add hl,hl
@@ -60,7 +62,10 @@ get_str:
         inc hl
         ld h,(hl)
         ld l,a
-        ld de,strbuf
+        pop af
+        jr c,.near
+        RAMCFG RAM_SPRITES              ; the descriptions: behind the sprites
+.near:  ld de,strbuf
 .cp:    ld a,(hl)
         ld (de),a
         inc hl
