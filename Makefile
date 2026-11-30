@@ -67,6 +67,16 @@ test: $(DSK)
 cpcec: $(DSK)
 	$(PYTHON) tools/cpcectest.py
 
+# The manuals: screenshots in both languages (headless emulator), then
+# docs/manual_en.md and manual_gr.md printed to PDF by a headless Chrome/Edge.
+# `make manuals` only re-prints the PDFs.
+docs: $(DSK)
+	$(PYTHON) tools/manual_shots.py
+	$(PYTHON) tools/make_manuals.py
+
+manuals:
+	$(PYTHON) tools/make_manuals.py
+
 # Real emulators
 run-cpcec: $(DSK)
 	$(HOME)/tools/cpcec/cpcec -m2 $(DSK)
@@ -80,4 +90,4 @@ run-winape: $(DSK)
 clean:
 	rm -f build/*.bin build/*.asm build/*.bas build/*.dsk build/*.sym build/*.png
 
-.PHONY: all sprites test cpcec run-cpcec run-rvm run-winape clean
+.PHONY: all sprites test cpcec docs manuals run-cpcec run-rvm run-winape clean

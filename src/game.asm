@@ -1012,8 +1012,12 @@ hud_draw:
         ld a,STR_HELP_ALERT
         ld de,0*256+4
         jp print_id
-.calm:  ld a,STR_HELP_OPEN
-        ld de,0*256+4
+.calm:  ld a,(basement)                 ; with the heat gauge: a shorter line
+        or a
+        ld a,STR_HELP_OPEN
+        jr z,.hl
+        ld a,STR_HELP_HEAT
+.hl:    ld de,0*256+4
         call print_id
         ld a,(basement)
         or a

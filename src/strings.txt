@@ -69,6 +69,7 @@ HELP4        | F:FRAPPE B:BOUGATSA K:TOAST J:JUICE   | F:ΦΡΑΠΕ B:ΜΠΟΥΓ
 HELP5        | X: KNOCK DOWN A WALL, RENT THE NEXT ROOM | X: ΓΚΡΕΜΙΣΕ ΤΟΙΧΟ, ΝΟΙΚΙΑΣΕ ΤΟ ΔΙΠΛΑΝΟ
 HELP6        | D: DECOR   M: RADIO ON/OFF   L: ΕΛΛΗΝΙΚΑ | D: ΔΙΑΚΟΣΜΗΣΗ  M: ΡΑΔΙΟ  L: ENGLISH
 HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO L:ΕΛ          | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ L:EN
+HELP_HEAT    | SPC:FAST V:FLOOR M:RADIO              | SPC:ΓΡΗΓ V:ΟΡΟΦ M:ΡΑΔΙΟ
 HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
 HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 

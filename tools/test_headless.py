@@ -308,6 +308,8 @@ def basement_test(c, sym, cash):
     check(before - cash() == 3 * 300000, f"300.000 a wall in 1982 ({before - cash()})")
     check(byte("room_map", 33) in (0, 1) and byte("room_map", 77) in (0, 1),
           "their floor is laid")
+    c.run_frames(10)
+    shot(c, "25_rooms_open")
     poke("cur_x", 4); poke("cur_y", 5)
 
     print("dig the basement (U):")
@@ -371,6 +373,7 @@ def basement_test(c, sym, cash):
     c.key_down("2"); c.run_frames(4); c.key_up("2"); c.run_frames(10)
     check(byte("decor_fans") == 1 and before - cash() == 80000,
           f"a fan for 80.000 ({before - cash()})")
+    shot(c, "26_decor")
     c.key_down(" "); c.run_frames(4); c.key_up(" "); c.run_frames(10)
     run_loops(c, 4)
     check(byte("full_hud") == 0, "SPACE: back to the shop")

@@ -7,6 +7,11 @@ English and Greek. See [plan_milestones](plan_milestones) for the full design.
 
 Written in Z80 assembly for a real CPC 6128 (128 KB is required).
 
+**Manuals:** [English](docs/manual_en.md) ([PDF](docs/manual_en.pdf)) ·
+[Ελληνικά](docs/manual_gr.md) ([PDF](docs/manual_gr.pdf)). `make docs` takes their
+screenshots again (in both languages, in the headless emulator) and prints the PDFs
+with a headless Chrome or Edge; `make manuals` only prints the PDFs.
+
 ## Status
 
 | Milestone | State |
@@ -506,6 +511,7 @@ all, the customer leaves.
 ```
 Makefile                 build, test, emulator targets
 plan_milestones          design document and roadmap
+docs/                    player's manuals, English and Greek (md + pdf), img/ screenshots
 assets/                  Aseprite sources (.aseprite) and exports (.png); revive8b.scr/.txt
 src/main.asm             boot stub, init, interrupt / raster split
 src/hw.asm               hardware constants, RAMCFG macro
@@ -538,6 +544,8 @@ tools/balance.py         twenty-year economy model
 tools/build_assets.py    PNG/font/text -> CPC data
 tools/font_data.py       5×7 font
 tools/test_headless.py   automated boot + play test
+tools/manual_shots.py    screenshots for the manuals (docs/img), both languages
+tools/make_manuals.py    docs/manual_*.md -> PDF (headless Chrome / Edge)
 tools/cpcectest.py       CPCEC test on all five CRTC types
 tools/cpcecshot.sh       runs CPCEC headless: keys in, frames out
 ```
