@@ -1,0 +1,116 @@
+# Arcade Tycoon: Ufadiko (Amstrad CPC 6128)
+**Platform:** Amstrad CPC 6128 (128KB RAM, Z80 @ 4MHz, Extended DSK format)  
+**Toolchain:** `rasm` (Z80 Assembler) + `iDSK` (Disk Image Utility)  
+**Setting:** Thessaloniki, Greece (1982 – 2002)  
+**Languages:** English & Greek  
+
+---
+
+## 1. High-Level Concept
+**Arcade Tycoon: Ufadiko** is an isometric/top-down business management simulation set in the golden era of Greek arcades ("Ufadika"). Starting in 1982 with a small storefront near Aristotelous Square or Kamara in Thessaloniki, you must manage your budget, buy trending cabinets, expand your rooms, serve local snacks, and navigate the shady underworld of illegal "froutakia" (slot/poker machines) while avoiding police raids—all leading up to the 2002 Law 3037/2002 ban on electronic games in Greece.
+
+---
+
+## 2. Technical Specifications (CPC 6128 Architecture)
+To fit a deep simulation onto the CPC 6128, we will leverage the extra 64KB RAM bank switching and an Extended DSK (`EDSK`) format for streaming era-specific assets.
+
+* **Graphics Mode:** Mode 0 (160x200, 16 colors) for rich, vibrant arcade cabinets, neon signs, and Greek street aesthetics, paired with a hardware split-screen (Raster interrupt) switching to Mode 1 (320x200, 4 colors) for crisp UI text, stats, and financial ledgers at the bottom.
+* **Memory Management (128KB):**
+  * **Main 64KB (`&0000 - &FFFF`):** Core Z80 simulation engine, pathfinding AI, sound driver (AY-3-8912), and current room tilemap.
+  * **Bank 1 (`&4000 - &7FFF` mapped):** Arcade cabinet sprite sheets, customer animations, and UI icons.
+  * **Bank 2 (`&4000 - &7FFF` mapped):** Game database (titles, release years, popularity curves, satire descriptions) and save-game states.
+  * **Bank 3 (`&4000 - &7FFF` mapped):** Back-buffer for flicker-free software sprite rendering.
+* **Disk Streaming (`iDSK`):** Utilizing standard AMSDOS firmware calls (or custom direct FDC routines for fast loading) to load new era graphics/music packs from `.dsk` every 4 in-game years (e.g., `ERA82.BIN`, `ERA86.BIN`, `ERA90.BIN`, `ERA95.BIN`, `ERA00.BIN`).
+
+---
+
+## 3. Core Gameplay Loop
+1. **Prep Phase (Store Closed):** Buy/sell arcade cabinets, hire staff, expand rooms, set token ("marka") prices, and upgrade amenities.
+2. **Open Hours (Real-Time Simulation):** Customers enter, exchange Drachmas (GRD) for tokens at the cashier, play machines, buy snacks, and generate revenue or wear-and-tear.
+3. **End-of-Day/Month Summary:** Pay rent, electricity bills (DEI), staff wages, and bribes. Adjust strategy based on changing customer tastes and historical events.
+
+---
+
+## 4. Authentic Greek Features & Progression (1982–2002)
+
+### A. Starting Setup (1982)
+* **Location:** 1 small room in Thessaloniki.
+* **Staff:** 1 Cashier (exchanges Drachmas for brass tokens / *markes*).
+* **Starter Selection (Choose 3):**
+  * *Space Invaders* $\rightarrow$ **Uzay Marauders**
+  * *Pac-Man* $\rightarrow$ **Puck-Makis**
+  * *Donkey Kong* $\rightarrow$ **Gaidaros Kong**
+  * *Galaxian* $\rightarrow$ **Galaxias '82**
+
+### B. Era-Specific Satire Games & Cabinets
+As years progress, old machines lose hype and new cabinet styles unlock (Woodgrain upright, Candy cabs, Sit-down racers, Light-gun shooters, Neo-Geo style multi-carts):
+* **Mid-80s:** *Karate Champ* $\rightarrow$ **Souvlaki Fighter**, *OutRun* $\rightarrow$ **Egnatia Drift**, *Bubble Bobble* $\rightarrow$ **Bougatsa Bobble**, *Double Dragon* $\rightarrow$ **Diplo Drakoumel**.
+* **Early 90s:** *Street Fighter II* $\rightarrow$ **Omonoia Brawler II**, *Mortal Kombat* $\rightarrow$ **Mortal Kombos**, *NBA Jam* $\rightarrow$ **Galis Jam '93** (huge boost in Thessaloniki!).
+* **Late 90s / Early 2000s:** *Tekken 3* $\rightarrow$ **Tekes 3**, *Metal Slug* $\rightarrow$ **Metalliko Saligkari**, *Counter-Strike (Early LAN PCs)* $\rightarrow$ **Kafeneio Strike**.
+
+### C. Store Expansions & Facilities
+* **Room Expansions:** Knock down walls to expand from 1 room up to 4 main floor rooms.
+* **Kantina / Snack Bar:** Sell local favorites to keep customers inside longer and boost profits:
+  * *Frappé* (Essential—boosts customer play speed/stamina).
+  * *Bougatsa* (Morning rush bonus).
+  * *Toast (Ham & Cheese)* & *Amita Motion* juice.
+* **Amenities & Decor:**
+  * *Ashtrays & Ventilation Fans:* In the 80s/90s, smoking inside was standard. Without exhaust fans, air quality drops and younger kids leave.
+  * *Neon Signs & Posters:* Increases store "Hype" visible from the street.
+  * *Jukebox / Radio:* Plays era-appropriate Greek pop/rock or synth hits (AY chip chiptunes).
+
+### D. Staff Management
+* **Cashier:** Faster token exchange, reduces queue frustration.
+* **Bouncer / Store Guard (Portieris):**
+  * Checks IDs at the hidden basement door (must be 18+ to enter).
+  * Throws out troublemakers (*kagoures*) who kick the machines when they lose.
+* **Electrician / Technician (Mastoras):** Automatically repairs broken joysticks, stuck coin slots, and burnt CRT monitors.
+* **Lookout (Tsiliadoros):** Stands outside on the street to warn you of incoming police patrols.
+
+### E. The Underground Room ("Froutakia" / Illegal Gambling)
+* Unlockable secret basement accessed via a false wall or curtain.
+* **Machines:** *Froutakia* (Fruit slots), Video Poker, *Barbouti* digital tables.
+* **High Risk, High Reward:** Generates massive Drachma profits compared to standard 20-drachma tokens.
+* **Police Raids (Astynomia):** If underage kids sneak in (no guard) or your "Heat" meter gets too high, the police raid the shop. You must either pay a hefty bribe (*fakelaki*), hide the machines via a secret switch in time, or face heavy fines/temporary closure.
+
+### F. Historical Events & Endgame (2002)
+* **1987 EuroBasket Win:** Massive nationwide arcade boom; basketball games earn 3x revenue.
+* **1997 Thessaloniki Cultural Capital:** Huge influx of tourists with extra cash.
+* **2001–2002 Currency Transition:** Transition from Greek Drachmas (GRD) to Euros (€).
+* **2002 Endgame (Law 3037/2002):** The infamous Greek law banning all electronic games in public places approaches. Your goal is to maximize your fortune, achieve "Arcade Legend" status, and cleanly pivot or retire before the final shutdown!
+
+---
+
+## 5. Development Milestones
+
+### Milestone 1: Toolchain & Skeleton Engine (Weeks 1–2)
+* [ ] Set up build pipeline (`rasm` assembling `.asm` to `.bin`, `iDSK` injecting into `ufadiko.dsk`).
+* [ ] Configure WinAPE / RetroVirtualMachine scripts for instant testing.
+* [ ] Implement hardware raster split-screen: Mode 0 (top 160 lines playfield) + Mode 1 (bottom 40 lines HUD).
+* [ ] Write 128KB bank-switching macros and back-buffer screen flip routine.
+
+### Milestone 2: Room Renderer & Tile Engine (Weeks 3–4)
+* [ ] Design 16x16 or 24x24 isometric/angled-top-down tile engine.
+* [ ] Render Room 1 with floor tiles, walls, entrance door, and cashier counter.
+* [ ] Implement cursor/selection system (Keyboard + Kempston Joystick support) for placing arcade cabinets on valid grid tiles.
+
+### Milestone 3: Customer AI & Core Economy (Weeks 5–7)
+* [ ] Implement state-machine AI for customers: *Spawn $\rightarrow$ Queue at Cashier $\rightarrow$ Pick Favorite Game $\rightarrow$ Walk to Cabinet $\rightarrow$ Play $\rightarrow$ Leave/Buy Snack*.
+* [ ] Implement simple A* or flow-field pathfinding around placed cabinets.
+* [ ] Build Drachma/Token economy, machine wear-and-tear, and end-of-day financial summary screen.
+
+### Milestone 4: Staff, Food, & Underground Mechanics (Weeks 8–10)
+* [ ] Add Electrician AI (walks to smoking/broken machines to fix them).
+* [ ] Add Kantina counter logic (Frappé & Bougatsa inventory and customer hunger/thirst meters).
+* [ ] Implement Secret Basement toggle (switching view between Ground Floor and Underground).
+* [ ] Implement Store Guard age-check logic and Police Raid minigame/alert system.
+
+### Milestone 5: 20-Year Progression & Disk Streaming (Weeks 11–13)
+* [ ] Create the database of ~30 satire arcade games across 5 eras (1982–2002).
+* [ ] Implement `iDSK` multi-file loading so each 4-year block loads new cabinet sprites and era events seamlessly from disk.
+* [ ] Implement Save/Load game functionality directly to the `.dsk` image.
+
+### Milestone 6: Audio, Polish & Balancing (Weeks 14–16)
+* [ ] Integrate Arkos Tracker 2 player for AY-3-8912 background music and arcade ambient SFX (coin drops, bleeps, police sirens).
+* [ ] Balance inflation (1982 Drachmas vs. 2001 Drachmas vs. 2002 Euros).
+* [ ] Add intro splash screen, Thessaloniki pixel-art skyline, and final 2002 ending evaluation screen.
