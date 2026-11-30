@@ -18,6 +18,9 @@ BASKET_FROM     equ 66              ; July 1987: EuroBasket '87 fever...
 BASKET_TO       equ 71              ; ... until the end of the year
 TOURIST_FROM    equ 180             ; 1997: Thessaloniki, Cultural Capital
 TOURIST_TO      equ 191
+EURO_M          equ 240             ; January 2002: the euro
+LAW_NEWS_M      equ 245             ; June 2002: the ban is debated
+LAST_M          equ 246             ; July 2002: Law 3037/2002, the last month
 
 ; consumer prices, 1982 = 10 (Greek CPI, rounded)
 infl_tab:
@@ -76,6 +79,12 @@ calendar_update:
         inc c
 .nt:    ld a,c
         ld (ev_tourists),a
+        ld a,b                          ; 2002: euros
+        cp EURO_M
+        ld a,0
+        jr c,.ne
+        inc a
+.ne:    ld (euro),a
         ret
 
 ; -----------------------------------------------------------------------------
@@ -97,15 +106,17 @@ month_news:
         ld a,c
         cp STR_ERA4+1
         jr nz,.era
-        ld a,b
-        cp BASKET_FROM
-        ld a,STR_EV_BASKET
+        ld hl,news_tab                  ; dated events
+.ev:    ld a,(hl)
+        inc hl
+        cp #FF
+        jr z,.evd
+        cp b
+        ld a,(hl)
+        inc hl
         ret z
-        ld a,b
-        cp TOURIST_FROM
-        ld a,STR_EV_TOURISTS
-        ret z
-        ld hl,item_rel                  ; a game out this month?
+        jr .ev
+.evd:   ld hl,item_rel                  ; a game out this month?
         ld c,GAME_COUNT
 .rel:   ld a,(hl)
         cp b
@@ -116,6 +127,14 @@ month_news:
         jr nz,.rel
         ld a,NO_MSG
         ret
+
+news_tab:
+        db BASKET_FROM, STR_EV_BASKET
+        db TOURIST_FROM, STR_EV_TOURISTS
+        db EURO_M, STR_EV_EURO
+        db LAW_NEWS_M, STR_EV_LAWNEWS
+        db LAST_M, STR_EV_LASTMONTH
+        db #FF
 
 ; -----------------------------------------------------------------------------
 ; infl_mul -- HL = a 1982 amount / 10 -> E:HL = today's amount

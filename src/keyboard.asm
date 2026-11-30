@@ -39,6 +39,7 @@ ACT3_HIDE       equ %10000000       ; H: hide the machines (raid)
 
 ; fourth action byte
 ACT4_SAVE       equ %00000001       ; W: save the game
+ACT4_MUSIC      equ %00000010       ; M: radio on / off
 ACT_BYTES       equ 4
 
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
@@ -48,6 +49,9 @@ REPEAT_RATE     equ 3
 ; kbd_scan -- read the 10 matrix lines into kbd_matrix (1 = pressed)
 ; -----------------------------------------------------------------------------
 kbd_scan:
+        ld a,i                          ; IFF2 -> parity: were interrupts on?
+        push af
+        di                              ; the interrupt writes the PSG too
         ld bc,#F40E                     ; PPI A = PSG register 14 (keyboard port)
         out (c),c
         ld bc,#F6C0                     ; PSG: latch register
@@ -73,6 +77,9 @@ kbd_scan:
         out (c),c
         ld bc,#F600
         out (c),c
+        pop af
+        ret po
+        ei
         ret
 
 ; key table: matrix line, bit mask, action byte index (0/1), action bit
@@ -115,6 +122,7 @@ key_table:
         db 6,%01000000, 2,ACT3_B        ; B
         db 5,%00010000, 2,ACT3_HIDE     ; H
         db 7,%00001000, 3,ACT4_SAVE     ; W
+        db 4,%01000000, 3,ACT4_MUSIC    ; M
         db #FF
 
 ; -----------------------------------------------------------------------------

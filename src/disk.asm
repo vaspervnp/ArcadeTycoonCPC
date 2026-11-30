@@ -44,6 +44,7 @@ MOTOR_FRAMES    equ 50              ; 1 s spin-up
 ; -----------------------------------------------------------------------------
 fw_run:
         ld (fw_job),hl
+        call sound_pause                ; nobody steps the player in there
         ld bc,MOTOR_PORT                ; spin the drive up on our own clock
         ld a,1
         out (c),a
@@ -130,6 +131,7 @@ fw_run:
         out (c),c
         im 1
         ei
+        call sound_resume
         ld a,(fw_ok)
         rla                             ; carry = success
         ret
@@ -152,8 +154,8 @@ set_name:
 ; jobs (run under the firmware by fw_run)
 ; -----------------------------------------------------------------------------
 
-; job_load_era -- era (fw_arg) pack into bank &C5 at its slot
-job_load_era:
+; job_load_bank -- the named file into bank (fw_bank) at (fw_dest)
+job_load_bank:
         ld a,(fw_name_len)
         ld b,a
         ld hl,FW_NAME
@@ -161,7 +163,9 @@ job_load_era:
         call CAS_IN_OPEN
         ret nc
         ld hl,(fw_dest)
-        ld bc,#7F00+RAM_GAMES
+        ld a,(fw_bank)
+        ld b,#7F
+        ld c,a
         out (c),c
         call CAS_IN_DIRECT
         push af
@@ -232,8 +236,26 @@ disk_load_era:
 .m:     add hl,de
         djnz .m
 .d:     ld (fw_dest),hl
-        ld hl,job_load_era
+        ld a,RAM_GAMES
+        ld (fw_bank),a
+        ld hl,job_load_bank
         jp fw_run
+
+; disk_load_splash -- the title picture back into bank &C6 (the ending)
+disk_load_splash:
+        ld hl,splash_name
+        call set_name
+        ld a,b
+        ld (fw_name_len),a
+        ld hl,SPLASH_ADDR
+        ld (fw_dest),hl
+        ld a,RAM_BG
+        ld (fw_bank),a
+        ld hl,job_load_bank
+        jp fw_run
+
+splash_name:
+        db "SPLASH.BIN",0
 
 era_names:
         db "ERA82.BIN",0

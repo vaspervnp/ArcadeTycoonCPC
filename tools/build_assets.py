@@ -244,6 +244,12 @@ def main():
             f"ERA_PACK_SIZE equ {GAMES_PER_ERA * 512}"]
     open(os.path.join(BUILD, "gfx_equ.asm"), "w").write("\n".join(equ) + "\n")
 
+    # title picture: 160 screen lines of 80 bytes, loaded into bank &C6
+    splash = load_indexed("splash.png")
+    if splash.size != (160, 160):
+        sys.exit("splash.png must be 160x160")
+    open(os.path.join(BUILD, "splash.bin"), "wb").write(opaque(splash, 0, 0, 160, 160))
+
     open(os.path.join(BUILD, "font.bin"), "wb").write(build_font())
     equ_text, blob = build_strings()
     open(os.path.join(BUILD, "strings_equ.asm"), "w").write(equ_text)

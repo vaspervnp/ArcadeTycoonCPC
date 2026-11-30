@@ -55,6 +55,7 @@ SCREEN_B        equ #80             ; high byte of screen buffer B
 ; ---- Screen layout ------------------------------------------------------------
 SCR_BYTES       equ 80              ; bytes per line (R1 = 40)
 PLAY_LINES      equ 160             ; Mode 0 playfield: lines 0-159
+SPLASH_ADDR     equ #4000           ; title picture in bank &C6 (until the shop is drawn)
 HUD_ROW         equ 20              ; Mode 1 HUD: character rows 20-24
 HUD_ROWS        equ 5
 

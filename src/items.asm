@@ -55,39 +55,41 @@ item_floor:                                     ; 1 = basement
 macro PRICE value
         dw ({value}) & #FFFF, ({value}) >> 16
 mend
-; price new, in the drachmas of its release year
+; price new, in the drachmas of its release year (cabinets got dearer with
+; everything else; sit-downs, light guns and dance stages cost the most)
 item_price:
-        PRICE 180000
-        PRICE 220000
-        PRICE 200000
-        PRICE 160000
-        PRICE 190000
-        PRICE 200000
-        PRICE 240000
-        PRICE 380000
-        PRICE 250000
-        PRICE 230000
-        PRICE 260000
-        PRICE 220000
-        PRICE 300000
-        PRICE 420000
-        PRICE 450000
-        PRICE 400000
-        PRICE 900000
-        PRICE 380000
-        PRICE 600000
-        PRICE 420000
-        PRICE 700000
-        PRICE 650000
-        PRICE 800000
-        PRICE 750000
-        PRICE 500000
-        PRICE 650000
-        PRICE 550000
-        PRICE 750000
-        PRICE 950000
-        PRICE 500000
-        PRICE 120000                            ; kantina
+        PRICE 180000    ; Uzay Marauders, 1982
+        PRICE 220000    ; Puck-Makis
+        PRICE 200000    ; Gaidaros Kong
+        PRICE 160000    ; Galaxias '82
+        PRICE 220000    ; Vatrahos Egnatias, 1983
+        PRICE 250000    ; Saranta-Podarousa, 1984
+        PRICE 480000    ; Souvlaki Fighter, 1986
+        PRICE 750000    ; Egnatia Drift (sit-down)
+        PRICE 520000    ; Diplo Dribble, 1987
+        PRICE 500000    ; Bougatsa Bobble
+        PRICE 600000    ; Diplo Drakoumel, 1988
+        PRICE 550000    ; Tetrakis, 1989
+        PRICE 1100000   ; Final Fasaria, 1990
+        PRICE 1600000   ; Omonoia Brawler II, 1991
+        PRICE 1900000   ; Mortal Kombos, 1992
+        PRICE 1700000   ; Galis Jam '93
+        PRICE 3200000   ; Dafni USA (sit-down), 1994
+        PRICE 1500000   ; Samouraki Showdown, 1993
+        PRICE 2600000   ; Tekes 3, 1997
+        PRICE 2200000   ; Metalliko Saligkari, 1996
+        PRICE 3000000   ; Time Krisi (light gun)
+        PRICE 2800000   ; Spiti ton Pethamenon, 1997
+        PRICE 3500000   ; Zeibekiko Revolution (dance), 1999
+        PRICE 3800000   ; Trelo Taxi (sit-down)
+        PRICE 1800000   ; Kafeneio Strike (LAN PC), 2000
+        PRICE 3200000   ; Tekes Tag
+        PRICE 2000000   ; Virtua Tavli
+        PRICE 3600000   ; Pump It Papou (dance)
+        PRICE 4200000   ; Initial Dimitris (sit-down), 2001
+        PRICE 2000000   ; Pro Evolution Frappe (PC)
+        PRICE 120000                            ; kantina   (1982: today's
+                                                ; price scales with inflation)
         PRICE 100000                            ; froutaki
         PRICE 140000                            ; video poker
 
@@ -152,8 +154,9 @@ item_age:
         ret
 
 ; -----------------------------------------------------------------------------
-; price_now -- A = item -> DE = its price today (games older than four years
-; go second-hand at half price). Clobbers A, BC, HL.
+; price_now -- A = item -> DE = its price today: games at their release
+; price (half that once older than four years, second-hand); the kantina and
+; the gambling machines at 1982 prices scaled by inflation. Clobbers A, BC, HL.
 ; -----------------------------------------------------------------------------
 price_now:
         push af
@@ -168,7 +171,7 @@ price_now:
         ldir
         pop af
         cp GAME_COUNT
-        jr nc,.new
+        jr nc,.infl
         call item_age
         cp AGE_SECONDHAND
         jr c,.new
@@ -176,15 +179,18 @@ price_now:
         call half32
 .new:   ld de,price_buf
         ret
+.infl:  ld hl,price_buf                 ; today's drachmas
+        ld a,(infl)
+        call mul32_8
+        ld c,10
+        call div32_8
+        jr .new
 
-; repair_unit -- A = item -> DE = repair cost per 1% of wear (base price / 200)
+; repair_unit -- A = item -> DE = repair cost per 1% of wear (its price
+; today / 200)
 repair_unit:
-        add a,a
-        add a,a
-        ld e,a
-        ld d,0
-        ld hl,item_price
-        add hl,de
+        call price_now
+        ex de,hl
         ld e,(hl)                       ; 24 bits are enough for any price
         inc hl
         ld d,(hl)
@@ -221,8 +227,8 @@ item_pop_now:
         ret nz
 .age:   ld a,c
         call item_age
-        ld c,0                          ; years past their best
-        cp 12
+        ld c,0                          ; fading: -1 after a year, -2 after
+        cp 12                           ; three, -4 after five, -6 after eight
         jr c,.done
         inc c
         cp 36
@@ -230,10 +236,10 @@ item_pop_now:
         inc c
         cp 60
         jr c,.done
-        inc c
+        ld c,4
         cp 96
         jr c,.done
-        inc c
+        ld c,6
 .done:  ld a,b
         sub c
         jr z,.one

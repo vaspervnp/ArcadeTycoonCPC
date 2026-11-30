@@ -35,6 +35,8 @@ game_main:
         ld h,a
         set 0,l                         ; never zero
         ld (rng_seed),hl
+        ld a,SONG_TITLE
+        call music_play
         ld b,NO_MSG
 .title: call title_page
         or a
@@ -47,6 +49,8 @@ game_main:
 .new:   call new_game
 .go:    call ensure_eras
         call enter_shop
+        ld a,SONG_SHOP                  ; the radio in the shop
+        call music_play
 
 .loop:  ld hl,loop_count
         inc (hl)
@@ -62,6 +66,9 @@ game_main:
         ld a,(act3_edge)                ; V: the other floor, in every phase
         and ACT3_VIEW
         call nz,toggle_view
+        ld a,(act4_edge)                ; M: radio on / off
+        and ACT4_MUSIC
+        call nz,music_toggle
         ld a,(act4_edge)                ; W: save (prep only)
         and ACT4_SAVE
         jr z,.nosave
@@ -100,7 +107,7 @@ game_main:
         or a
         jr z,.flip
         call show_report
-        jr .loop
+        jp .loop
 .flip:  ld a,(full_hud_off)             ; leaving the report page: the split
         or a                            ; comes back with this flip
         jr z,.f
@@ -114,6 +121,23 @@ game_main:
 ; new_game -- January 1982, one small room, 750.000 drachmas
 ; -----------------------------------------------------------------------------
 new_game:
+        call month_reset                ; (adds to tot_visitors, cleared next)
+        ld a,(language)                 ; everything saved goes, but the language
+        push af
+        ld hl,save_start
+        ld de,save_start+1
+        ld bc,SAVE_LEN-1
+        ld (hl),0
+        ldir
+        pop af
+        ld (language),a
+        xor a
+        ld (m_bankrupt_last),a
+        ld (alarm),a
+        ld (fast),a
+        ld (bsmt_closed),a
+        ld (go_report),a
+        ld (closing),a
         call room_init
         ld hl,START_CASH & #FFFF
         ld (money),hl
@@ -169,12 +193,47 @@ help_tick:
 ; -----------------------------------------------------------------------------
 set_msg:
         ld (msg_id),a
+        push hl                         ; a sound to go with it?
+        push bc
+        ld c,a
+        ld hl,msg_sfx
+.s:     ld a,(hl)
+        cp #FF
+        jr z,.q
+        inc hl
+        cp c
+        ld a,(hl)
+        inc hl
+        jr nz,.s
+        call sfx_play
+.q:     pop bc
+        pop hl
         xor a
         ld (msg_has_val),a
 hud_changed:
         ld a,3
         ld (hud_dirty),a
         ret
+
+; messages that make a sound (message, effect), &FF ends
+msg_sfx:
+        db STR_MSG_PLACED, SFX_BUY,     STR_MSG_SOLD, SFX_SELL
+        db STR_MSG_BLOCKED, SFX_ERROR,  STR_MSG_NOCASH, SFX_ERROR
+        db STR_MSG_NOTHING, SFX_ERROR,  STR_MSG_NOMACH, SFX_ERROR
+        db STR_MSG_NODIG, SFX_ERROR,    STR_MSG_HAVEBSMT, SFX_ERROR
+        db STR_MSG_NOBSMT, SFX_ERROR,   STR_MSG_WRONGFLOOR, SFX_ERROR
+        db STR_MSG_NOKANTINA, SFX_ERROR, STR_MSG_STOCKFULL, SFX_ERROR
+        db STR_MSG_DISKERR, SFX_ERROR,  STR_MSG_THIRSTY, SFX_ERROR
+        db STR_MSG_HUNGRY, SFX_ERROR,   STR_MSG_KID, SFX_ERROR
+        db STR_MSG_REPAIRED, SFX_REPAIR, STR_MSG_FIXED, SFX_REPAIR
+        db STR_MSG_BROKE, SFX_BREAK,    STR_MSG_DUG, SFX_DIG
+        db STR_MSG_HIRE_E, SFX_COIN,    STR_MSG_HIRE_G, SFX_COIN
+        db STR_MSG_HIRE_T, SFX_COIN,    STR_MSG_FRAPPE, SFX_COIN
+        db STR_MSG_BOUGATSA, SFX_COIN,  STR_MSG_BRIBED, SFX_COIN
+        db STR_MSG_OPENED, SFX_BELL,    STR_MSG_NEWGAME, SFX_BELL
+        db STR_MSG_SAVED, SFX_BELL,     STR_MSG_HIDDEN, SFX_HIDE
+        db STR_MSG_RAIDED, SFX_RAID
+        db #FF
 
 ; set_msg_val -- A = message, (msg_val) = amount in drachmas shown after it
 set_msg_val:
@@ -868,13 +927,18 @@ fmt_money_neg:
 fmt_money:
         ld de,numbuf
 fmt_money_de:
+        ld a,(euro)
+        or a
+        jr nz,.eur
         ld a,'.'
         call fmt_u32
+        ld a,STR_CURRENCY
+.cur:   push af
         ld a,' '
         ld (de),a
         inc de
+        pop af
         push de
-        ld a,STR_CURRENCY
         call get_str
         pop de
 .cp:    ld a,(hl)
@@ -885,6 +949,87 @@ fmt_money_de:
         jr nz,.cp
         ld hl,numbuf
         ret
+
+.eur:   push de                         ; 2002: euros and cents
+        call to_cents
+        ld hl,conv
+        ld c,100
+        call div32_8
+        ld (conv_r),a
+        pop de
+        ld hl,conv
+        ld a,'.'
+        call fmt_u32
+        ld a,','
+        ld (de),a
+        inc de
+        ld a,(conv_r)
+        ld b,'0'-1
+.t:     inc b
+        sub 10
+        jr nc,.t
+        add a,'0'+10
+        ex de,hl
+        ld (hl),b
+        inc hl
+        ld (hl),a
+        inc hl
+        ex de,hl
+        ld a,STR_EURO
+        jr .cur
+
+; -----------------------------------------------------------------------------
+; to_cents -- (HL) = drachmas -> conv = euro cents, rounded.
+; 1 EUR = 340.75 GRD = 1363/4, and 1363 = 29 * 47: two 8-bit divisions give
+; the whole euros' worth (q) and the remainder r, then
+; cents = 400 q + round(400 r / 1363).
+; -----------------------------------------------------------------------------
+to_cents:
+        ld de,conv
+        ld bc,4
+        ldir
+        ld hl,conv
+        ld c,29
+        call div32_8
+        ld (conv_r),a                   ; r1
+        ld c,47
+        call div32_8                    ; conv = q, A = r2
+        ld l,a
+        ld h,0
+        ld a,29
+        call mul16x8                    ; HL = 29 r2
+        ld a,(conv_r)
+        ld e,a
+        ld d,0
+        add hl,de                       ; HL = r = 29 r2 + r1 (< 1363)
+        push hl
+        ld hl,conv
+        ld a,20
+        call mul32_8
+        ld a,20
+        call mul32_8                    ; conv = 400 q
+        pop hl
+        ld a,200
+        call mul16x8                    ; E:HL = 200 r
+        add hl,hl
+        rl e                            ; 400 r
+        ld bc,1363/2                    ; rounding
+        add hl,bc
+        jr nc,.r
+        inc e
+.r:     ld (conv_t),hl
+        ld a,e
+        ld (conv_t+2),a
+        xor a
+        ld (conv_t+3),a
+        ld hl,conv_t
+        ld c,29
+        call div32_8
+        ld c,47
+        call div32_8                    ; conv_t = round(400 r / 1363)
+        ld hl,conv
+        ld de,conv_t
+        jp add32
 
 ; fmt_byte -- A -> HL = decimal text (numbuf)
 fmt_byte:

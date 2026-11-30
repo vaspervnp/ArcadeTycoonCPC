@@ -64,6 +64,7 @@ font_gfx:
         include "sim.asm"
         include "events.asm"
         include "title.asm"
+        include "ending.asm"
         include "game.asm"
 hi_data_end:
 
@@ -176,8 +177,9 @@ ink_black:
         defs 16,#54
 
 ; -----------------------------------------------------------------------------
-; irq -- 300 Hz gate array interrupt: frame counter + Mode 0/1 raster split
-; Uses only AF, BC, HL (no shadow registers), so main code may use EXX/EX AF.
+; irq -- 300 Hz gate array interrupt: frame counter + Mode 0/1 raster split,
+; and once a frame the music and sound effects. Every register it touches is
+; put back, so main code may use EXX/EX AF and the index registers freely.
 ; -----------------------------------------------------------------------------
 irq:
         push af
@@ -214,11 +216,33 @@ irq:
         ld bc,#7F00+GA_BORDER
         out (c),c
         out (c),a
-        jr .done
+        jr .music
 .page:  ld bc,#7F00+GA_MODE1
         out (c),c
         ld hl,ink_hud+1
         call irq_inks123
+
+        ; the music player and the effects (sound.asm), once a frame. They
+        ; use every register, both sets and the index registers.
+.music: push de
+        push ix
+        push iy
+        exx
+        ex af,af'
+        push af
+        push bc
+        push de
+        push hl
+        call music_tick
+        pop hl
+        pop de
+        pop bc
+        pop af
+        ex af,af'
+        exx
+        pop iy
+        pop ix
+        pop de
         jr .done
 
 .not_vsync:
@@ -235,7 +259,8 @@ irq:
         ; Mode changes at the next HSYNC; ink writes are instant, and both the
         ; last playfield line and the first HUD line are pen 0 in both
         ; palettes, so the switch is invisible.
-        ; (Milestone 6: the Arkos player call replaces this busy-wait.)
+        ; (The music runs in the VSYNC slot instead: the player's time per
+        ; tick varies, and this wait has to be exact.)
         ld b,SPLIT_WAIT1
 .w1:    djnz .w1
         ld b,SPLIT_WAIT2
@@ -285,6 +310,7 @@ SPLIT_WAIT2     equ 85
         include "room.asm"
         include "draw.asm"
         include "disk.asm"
+        include "sound.asm"
 
 ; ---- data ---------------------------------------------------------------------
         include "../build/palette.asm"

@@ -5,7 +5,7 @@
 SAVE_MAGIC_0    equ 85              ; "UFA" + version
 SAVE_MAGIC_1    equ 70
 SAVE_MAGIC_2    equ 65
-SAVE_VERSION    equ 5               ; bump when the save block changes
+SAVE_VERSION    equ 6               ; bump when the save block changes
 
 ; -----------------------------------------------------------------------------
 ; page_start -- begin a full Mode 1 page in the back buffer
@@ -47,30 +47,34 @@ centre:
 title_page:
         ld a,b
         ld (title_msg),a
-.draw:  call page_start
         ld a,1
-        call set_pen
-        ld a,STR_T_TITLE1
-        ld e,4
-        call centre
-        ld a,STR_T_TITLE2
-        ld e,6
-        call centre
+        ld (in_title),a
+.draw:  xor a                           ; the split screen: picture above,
+        ld (full_hud),a                 ; text in the Mode 1 strip below
+        ld a,HUD_ROW
+        ld (text_top),a
+        ld b,2                          ; the same page into both buffers
+.both:  push bc
+        call splash_blit
+        call hud_clear
         ld a,2
         call set_pen
         ld a,STR_T_SUB
-        ld e,9
+        ld e,0
         call centre
         ld a,3
         call set_pen
         ld a,STR_T_NEW
-        ld de,10*256+14
+        ld de,4*256+1
         call print_id
         ld a,STR_T_LOAD
-        ld de,10*256+16
+        ld de,4*256+2
         call print_id
         ld a,STR_T_LANG
-        ld de,10*256+18
+        ld de,4*256+3
+        call print_id
+        ld a,STR_T_MUSIC
+        ld de,22*256+3
         call print_id
         ld a,(title_msg)
         cp NO_MSG
@@ -79,26 +83,36 @@ title_page:
         ld a,1
         call set_pen
         pop af
-        ld e,22
+        ld e,4
         call centre
-.show:  call page_show
+.show:  call scr_flip
+        pop bc
+        djnz .both
 .wait:  call wait_frame
         call input_update
+        ld a,(act4_edge)                ; M: radio
+        and ACT4_MUSIC
+        call nz,music_toggle
         ld a,(act2_edge)
         bit 0,a
         ld a,0
-        ret nz                          ; 1: new game
+        jr nz,.go                       ; 1: new game
         ld a,(act2_edge)
         bit 1,a
         ld a,1
-        ret nz                          ; 2: load
+        jr nz,.go                       ; 2: load
         ld a,(act_edge)
         and ACT_LANG
         jr z,.wait
         ld a,(language)
         xor 1
         ld (language),a
-        jr .draw
+        jp .draw
+.go:    push af
+        xor a
+        ld (in_title),a
+        pop af
+        ret
 
 ; -----------------------------------------------------------------------------
 ; disk_page -- A = message: show it on screen A, ready for fw_run (which

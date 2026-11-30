@@ -55,29 +55,47 @@ def boot(sym=None, choice="1", dsk=DSK):
     c.run_frames(150)
     c.insert_disc(dsk)
     c.type_text('RUN"UFADIKO\n')
-    full = sym["full_hud"]
-    for _ in range(80):                 # loader: 4 files from disc
+    title, loops = sym["in_title"], sym["loop_count"]
+    for _ in range(80):                 # loader: 5 files from disc
         c.run_frames(25)
-        if c.pc < 0x8000 and c.read_ram(full, 1)[0] == 1 and c.mode == 1:
+        if c.pc < 0x8000 and c.read_ram(title, 1)[0] == 1:
             break
     c.run_frames(25)
     if choice is None:
         return c
+    start_shop(c, sym, choice)
+    return c
+
+
+def start_shop(c, sym, choice):
+    """On the title page: press 1 / 2 and wait for the shop's main loop."""
+    loops = sym["loop_count"]
+    before = c.read_ram(loops, 1)[0]
     c.key_down(choice)
     c.run_frames(6)
     c.key_up(choice)
-    for _ in range(120):                # era pack(s) from disc, then the shop
+    for _ in range(150):                # era pack(s) from disc, then the shop
         c.run_frames(10)
-        if c.read_ram(full, 1)[0] == 0 and c.mode == 0:
+        if (c.read_ram(loops, 1)[0] != before and c.read_ram(sym["full_hud"], 1)[0] == 0
+                and c.mode == 0):
             break
     c.run_frames(50)
-    return c
 
 
 def bank(c, n, size=16384):
     """Contents of 16K RAM bank n (4-7 = the extra 64K)."""
     p = _lib.cpcemu_ram_ptr(c._h, n)
     return bytes(p[0:size])
+
+
+def songs():
+    """SONG_* ids from build/music.asm."""
+    out = {}
+    for line in open(os.path.join(ROOT, "build", "music.asm")):
+        if line.startswith("SONG_"):
+            name, _, value = line.split()
+            out[name] = int(value)
+    return out
 
 
 def strings():
@@ -327,6 +345,10 @@ def basement_test(c, sym, cash):
     poke("heat", 255)
     run_until(lambda: byte("alarm") == 1, 2000)
     check(byte("alarm") == 1, "raid alert")
+    c.run_frames(3)
+    r = c.psg_regs()
+    check(r[4] in (150, 200) and r[5] == 0 and r[10] == 11 and not r[7] & 4,
+          f"police siren on channel C (period {r[4]}, volume {r[10]})")
     c.run_frames(8)
     shot(c, "11_alert")
     tap(c, "H")
@@ -423,7 +445,7 @@ def era_test(c, sym, cash):
     poke("sel_machine", 6)                        # Souvlaki Man (1986)
     before = cash()
     tap(c, " ")
-    check(before - cash() == 240000, f"a 1986 release at full price ({before - cash()})")
+    check(before - cash() == 480000, f"a 1986 release at full price ({before - cash()})")
     c.run_frames(10)
     shot(c, "15_new_cabinet")
 
@@ -451,6 +473,95 @@ def era_test(c, sym, cash):
     shot(d, "16_loaded")
 
 
+def sound_test(c, sym):
+    """Milestone 6: the shop radio, M, and an effect on top of the music."""
+    song = songs()
+
+    def byte(name):
+        return c.read_ram(sym[name], 1)[0]
+
+    print("sound:")
+    check(byte("music_on") == 1 and byte("music_song") == song["SONG_SHOP"],
+          "the shop radio plays after New game")
+    seen = set()
+    for _ in range(50):
+        c.run_frames(1)
+        r = c.psg_regs()
+        seen.add((r[0], r[2], r[8], r[9]))
+    check(len(seen) > 10, f"the PSG registers move with the tune ({len(seen)} states in 1 s)")
+    tap(c, "M")
+    check(byte("radio_off") == 1 and byte("music_on") == 0, "M switches the radio off")
+    c.run_frames(5)
+    r = c.psg_regs()
+    check(r[8] == 0 and r[9] == 0, "and the chip goes quiet")
+    tap(c, "M")
+    check(byte("radio_off") == 0 and byte("music_on") == 1, "M switches it back on")
+    return song
+
+
+def ending_test(sym):
+    """Milestone 6: the euro in 2002, Law 3037/2002 and the ending, on a fresh
+    machine: one cabinet, then the calendar is moved on."""
+    st, song = strings(), songs()
+    c = boot(sym)
+
+    def byte(name):
+        return c.read_ram(sym[name], 1)[0]
+
+    def month_through():
+        tap(c, "S")
+        tap(c, " ")
+        for _ in range(500):
+            c.run_frames(25)
+            if c.mode == 1 and byte("full_hud") and byte("phase") == 1:
+                return True
+        return False
+
+    def next_month():
+        tap(c, " ")
+        for _ in range(150):
+            c.run_frames(10)
+            if byte("full_hud") == 0 and c.mode == 0:
+                break
+        run_loops(c, 4)
+
+    print("December 2001 -> January 2002: the euro:")
+    tap(c, " ")                                   # a cabinet
+    c.write_ram(sym["money"], (10_000_000).to_bytes(4, "little"))
+    c.write_ram(sym["year"], (2001).to_bytes(2, "little"))
+    c.write_ram(sym["month"], bytes([11]))
+    check(month_through(), "December report")
+    next_month()
+    check(byte("euro") == 1, "money in euros from January 2002")
+    check(byte("news") == st["STR_EV_EURO"], "the euro news on the HUD")
+    shot(c, "17_euro")
+
+    print("June -> July 2002: the last month, then the law:")
+    c.write_ram(sym["month"], bytes([5]))
+    check(month_through(), "June report")
+    next_month()
+    check(byte("news") == st["STR_EV_LASTMONTH"], "July 2002: the last month")
+    check(month_through(), "July report")
+    tap(c, " ")
+    c.run_frames(30)
+    check(byte("music_song") == song["SONG_ENDING"], "the ending tune")
+    check(st["STR_RANK0"] <= byte("end_rank") <= st["STR_RANK4"], "a title from the papers")
+    check(c.mode == 1 and byte("full_hud") == 1, "the summing-up page")
+    shot(c, "19_ending")
+    tap(c, " ")
+    for _ in range(80):                          # SPLASH.BIN from the disc again
+        c.run_frames(10)
+        if byte("full_hud") == 0:
+            break
+    c.run_frames(20)
+    check(byte("full_hud") == 0, "the skyline: THE END (split screen again)")
+    shot(c, "20_the_end")
+    tap(c, " ")
+    c.run_frames(50)
+    check(byte("in_title") == 1 and byte("music_song") == song["SONG_TITLE"],
+          "SPACE: back to the title page")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", action="store_true")
@@ -463,15 +574,12 @@ def main():
     LOOP = sym.get("loop_count")
     print("boot:")
     c = boot(sym, choice=None)
-    check(c.read_ram(sym["full_hud"], 1)[0] == 1, "title page shown")
+    check(c.read_ram(sym["in_title"], 1)[0] == 1, "title page shown")
+    check(c.read_ram(sym["music_on"], 1)[0] == 1, "title music playing")
     shot(c, "00_title")
-    c.key_down("1"); c.run_frames(6); c.key_up("1")
-    for _ in range(120):
-        c.run_frames(10)
-        if c.read_ram(sym["full_hud"], 1)[0] == 0 and c.mode == 0:
-            break
-    c.run_frames(50)
+    start_shop(c, sym, "1")
     check(c.read_ram(sym["eras_loaded"], 1)[0] & 1, "era pack ERA82 streamed from the disc")
+    sound_test(c, sym)
     check(c.mode == 0, "shop on screen after New game")
     shot(c, "01_boot")
     check_split(c)
@@ -526,6 +634,7 @@ def main():
     month_test(c, sym, cash)
     basement_test(c, sym, cash)
     era_test(c, sym, cash)
+    ending_test(sym)
 
     print("FAILED: " + ", ".join(failures) if failures else "all checks passed")
     sys.exit(1 if failures else 0)

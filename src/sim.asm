@@ -33,6 +33,8 @@ WAGE_LOOKOUT    equ 1500
 
 ; police
 HEAT_DECAY      equ 4               ; per day
+CROWD_BASE      equ 5               ; crowd = 5 + 10 * appeal (capped)
+CROWD_APPEAL_MAX equ 20
 RAID_HEAT       equ 80              ; no raids below this
 ALERT_LOOKOUT   equ 300             ; frames of warning with a lookout
 ALERT_NONE      equ 75              ; ... and without
@@ -351,7 +353,19 @@ sim_spawn:
         dec (hl)
         ret nz
         call shop_appeal                ; gap shrinks with the appeal of the
-        or a                            ; machines, grows with dear tokens
+        push af                         ; machines, grows with dear tokens
+        cp CROWD_APPEAL_MAX             ; each sprite stands for a crowd that
+        jr c,.cr                        ; grows with the appeal too
+        ld a,CROWD_APPEAL_MAX
+.cr:    add a,a
+        ld b,a
+        add a,a
+        add a,a
+        add a,b                         ; * 10
+        add a,CROWD_BASE
+        ld (crowd_now),a
+        pop af
+        or a
         jr nz,.some
         ld a,255                        ; nothing worth playing: nobody comes
         ld (spawn_timer),a
@@ -605,7 +619,12 @@ show_report:
         call scr_flip
         jr .wait
 
-.next:  ; next month
+.next:  ld a,(now_m)                    ; that was July 2002: the law
+        cp LAST_M
+        jr nz,.go
+        call month_reset
+        jp ending
+.go:    ; next month
         ld hl,month
         inc (hl)
         ld a,(hl)
@@ -637,6 +656,9 @@ show_report:
 ; month_reset -- clear the monthly counters (remembering a bankruptcy for
 ; the next prep's message)
 month_reset:
+        ld hl,tot_visitors              ; twenty years of visitors
+        ld de,m_visitors
+        call add32
         ld a,(m_bankrupt)
         ld (m_bankrupt_last),a
         ld hl,m_start

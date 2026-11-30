@@ -55,6 +55,7 @@ lookout_hired:  defs 1
 frappe_stock:   defs 1
 bougatsa_stock: defs 1
 heat:           defs 1          ; police interest 0-255
+tot_visitors:   defs 4          ; all twenty years (the ending)
 language:       defs 1          ; LANG_EN / LANG_GR
 save_end:
 SAVE_LEN        equ save_end-save_start
@@ -65,7 +66,14 @@ infl:           defs 1          ; price index, 1982 = 10
 ev_basket:      defs 1          ; EuroBasket '87 fever
 ev_tourists:    defs 1          ; 1997 Cultural Capital
 eras_loaded:    defs 1          ; era packs in bank &C5 (bit per era)
+euro:           defs 1          ; 2002: money shown in euros
+conv:           defs 4          ; to_cents
+conv_t:         defs 4
+conv_r:         defs 1
+fw_bank:        defs 1          ; bank a disc load goes into
 news:           defs 1
+end_rank:       defs 1          ; the ending's title (STR_RANK*)
+in_title:       defs 1          ; the title page is up (tests watch this)
 title_msg:      defs 1
 price_buf:      defs 4
 book_tmp:       defs 4
@@ -83,6 +91,19 @@ rc_item:        defs 1
 cf_row:         defs 1
 col_dirty:      defs ROOM_W         ; bit 0 = buffer &8000, bit 1 = buffer &C000
 stage_buf:      defs GFX_GAME_SIZE
+
+; sound (sound.asm): sfx_mix..sfx_step are loaded as one block
+music_on:       defs 1
+music_song:     defs 1
+music_held:     defs 1
+radio_off:      defs 1
+sfx_mix:        defs 1
+sfx_vol:        defs 1
+sfx_per:        defs 2
+sfx_step:       defs 2
+sfx_len:        defs 1
+sfx_next:       defs 1
+siren_on:       defs 1
 
 ; drawing
 erase_cnt:      defs 2          ; rectangles to erase, per buffer
@@ -121,6 +142,7 @@ bsmt_closed:    defs 1          ; basement shut for the rest of the month
 alarm:          defs 1          ; police alert running (border flashes)
 alert:          defs 2          ; frames until they arrive
 fine_due:       defs 4
+crowd_now:      defs 1          ; real visitors per sprite (sim_spawn)
 cust_tab:       defs N_ENT*CU_SIZE
 bfs_field:      defs 2
 bfs_head:       defs 1

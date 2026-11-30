@@ -84,8 +84,8 @@ DESC29       | FOOTBALL ON PC: ONE MORE MATCH, MAMA! | ΜΠΑΛΑ ΣΤΟ PC: Α�
 HELP1        | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
 HELP2        | TAB:ITEM V:FLOOR U:DIG W:SAVE L:ΕΛ     | TAB:ΕΙΔΟΣ V:ΟΡΟΦ U:ΥΠΟΓΕΙΟ W:SAVE L:EN
 HELP3        | HIRE E:ELECTRICIAN G:GUARD T:LOOKOUT   | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡΗΣ T:ΤΣΙΛΙΑΔΟΡΟΣ
-HELP4        | KANTINA STOCK: F:FRAPPE B:BOUGATSA     | ΚΑΝΤΙΝΑ: F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ
-HELP_OPEN    | SPC:FAST V:FLOOR L:ΕΛ                  | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ L:EN
+HELP4        | F:FRAPPE B:BOUGATSA M:RADIO ON/OFF     | F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ M:ΡΑΔΙΟΦΩΝΟ
+HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO L:ΕΛ          | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ L:EN
 HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
 HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 
@@ -181,3 +181,22 @@ T_LANG       | L  ΕΛΛΗΝΙΚΑ                           | L  ENGLISH
 T_NOSAVE     | NO SAVED GAME ON THIS DISC            | ΔΕΝ ΥΠΑΡΧΕΙ ΑΠΟΘΗΚΕΥΣΗ
 T_LOADING    | LOADING FROM DISC...                  | ΦΟΡΤΩΣΗ ΑΠΟ ΤΗ ΔΙΣΚΕΤΑ...
 T_SAVING     | SAVING TO DISC...                     | ΑΠΟΘΗΚΕΥΣΗ ΣΤΗ ΔΙΣΚΕΤΑ...
+T_MUSIC      | M  RADIO ON/OFF                       | M  ΡΑΔΙΟΦΩΝΟ
+EURO         | €                                     | €
+EV_EURO      | 2002: THE EURO IS HERE! 1€=340,75 GRD | 2002: ΗΡΘΕ ΤΟ ΕΥΡΩ! 1€=340,75 ΔΡΧ
+EV_LAWNEWS   | PARLIAMENT DEBATES A VIDEO GAME BAN!  | Η ΒΟΥΛΗ ΣΥΖΗΤΑ ΑΠΑΓΟΡΕΥΣΗ ΠΑΙΧΝΙΔΙΩΝ!
+EV_LASTMONTH | LAW 3037/2002: THIS IS THE LAST MONTH | ΝΟΜΟΣ 3037/2002: ΤΕΛΕΥΤΑΙΟΣ ΜΗΝΑΣ!
+END_TITLE    | LAW 3037/2002                         | ΝΟΜΟΣ 3037/2002
+END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
+END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
+END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.
+END_START    | YOU STARTED WITH (1982)               | ΞΕΚΙΝΗΣΕΣ ΜΕ (1982)
+END_FORTUNE  | YOUR FORTUNE (2002)                   | Η ΠΕΡΙΟΥΣΙΑ ΣΟΥ (2002)
+END_VISITS   | VISITORS IN TWENTY YEARS              | ΠΕΛΑΤΕΣ ΣΕ ΕΙΚΟΣΙ ΧΡΟΝΙΑ
+END_RATING   | THE PAPERS CALL YOU:                  | ΟΙ ΕΦΗΜΕΡΙΔΕΣ ΣΕ ΛΕΝΕ:
+RANK0        | BANKRUPT - BACK TO THE VILLAGE        | ΧΡΕΟΚΟΠΟΣ - ΠΙΣΩ ΣΤΟ ΧΩΡΙΟ
+RANK1        | A SMALL-TIME OPERATOR                 | ΜΙΚΡΟΜΑΓΑΖΑΤΟΡΑΣ
+RANK2        | THE KING OF KAMARA                    | Ο ΒΑΣΙΛΙΑΣ ΤΗΣ ΚΑΜΑΡΑΣ
+RANK3        | TYCOON OF THESSALONIKI                | ΜΕΓΙΣΤΑΝΑΣ ΤΗΣ ΘΕΣΣΑΛΟΝΙΚΗΣ
+RANK4        | AN ARCADE LEGEND                      | ΘΡΥΛΟΣ ΤΩΝ ΟΥΦΑΔΙΚΩΝ
+END_THEEND   | THE END - THANKS FOR PLAYING          | ΤΕΛΟΣ - ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ

@@ -276,6 +276,84 @@ rand_below:
 ; -----------------------------------------------------------------------------
 ; div24_8 -- E:HL / C -> E:HL = quotient, A = remainder. Clobbers B.
 ; -----------------------------------------------------------------------------
+; -----------------------------------------------------------------------------
+; div32_8 -- (HL) 4-byte value /= C (C < 128), A = remainder. HL kept.
+; -----------------------------------------------------------------------------
+div32_8:
+        push hl
+        inc hl
+        inc hl
+        inc hl
+        xor a
+        ld b,4
+.byte:  push bc
+        ld e,(hl)
+        ld b,8
+.bit:   sla e
+        rla
+        cp c
+        jr c,.n
+        sub c
+        inc e
+.n:     djnz .bit
+        ld (hl),e
+        dec hl
+        pop bc
+        djnz .byte
+        pop hl
+        ret
+
+; -----------------------------------------------------------------------------
+; mul32_8 -- (HL) 4-byte value *= A (the low 32 bits). HL kept.
+; -----------------------------------------------------------------------------
+mul32_8:
+        push hl
+        ld c,a                          ; C = factor
+        ld e,0                          ; E = carry into the next byte
+        ld b,4
+.byte:  push bc
+        push hl
+        ld a,e
+        ld h,(hl)                       ; HL = byte * factor
+        ld l,0
+        ld d,0
+        ld e,c
+        ld b,8
+.m:     add hl,hl
+        jr nc,.nc
+        add hl,de
+.nc:    djnz .m
+        ld e,a
+        ld d,0
+        add hl,de                       ; + carry
+        ld a,l
+        ld e,h
+        pop hl
+        ld (hl),a
+        inc hl
+        pop bc
+        djnz .byte
+        pop hl
+        ret
+
+; cmp32 -- carry set if (DE) < (HL), both 4-byte values
+cmp32:
+        inc hl
+        inc hl
+        inc hl
+        inc de
+        inc de
+        inc de
+        ld b,4
+.l:     ld a,(de)
+        cp (hl)
+        ret nz
+        dec hl
+        dec de
+        djnz .l
+        or a
+        ret
+
 div24_8:
         xor a
         ld b,24

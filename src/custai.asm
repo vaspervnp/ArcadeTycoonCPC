@@ -11,9 +11,13 @@
 ;                                          +--- TO_KANTINA --> EAT <-+
 ;                                               (thirsty / hungry)
 ;
-; Every on-screen visitor stands for CROWD real ones: one sprite buying 10
-; tokens books 10 * CROWD tokens. That keeps the screen readable while the
-; month's takings stay in a believable range.
+; Every on-screen visitor stands for a crowd of real ones: one sprite buying
+; 10 tokens books 10 * crowd tokens. The crowd grows with the shop's appeal
+; (crowd = 5 + 10 * appeal, see sim_spawn): the screen only ever holds eight
+; customers, but a floor full of new games is a busier shop than two worn-out
+; cabinets. Snacks and bets are per person at the counter or the machine and
+; use the fixed CROWD. That keeps the screen readable while the month's
+; takings stay in a believable range.
 ;
 ; The electrician (entity ELEC, when hired) waits at his bench, walks to any
 ; machine that is broken or badly worn - basement included - and fixes it.
@@ -597,27 +601,31 @@ cust_served:
         inc a
 .st:    ld (ix+CU_TOKENS),a
 
-        ld l,a                          ; takings = tokens * price * CROWD
+        ld l,a                          ; takings = tokens * price * crowd
         ld h,0
         ld a,(token_price)
         call mul16x8
-        ld a,CROWD
+        ld a,(crowd_now)
         call mul16x8
         ld bc,m_takings
         call book24
 
         ld l,(ix+CU_TOKENS)             ; tokens sold
         ld h,0
-        ld a,CROWD
+        ld a,(crowd_now)
         call mul16x8
         ex de,hl
         ld hl,m_tokens
         call add32_16
-        ld de,CROWD                     ; visitors
+        ld a,(crowd_now)                    ; visitors
+        ld e,a
+        ld d,0
         ld hl,m_visitors
         call add32_16
         ld a,3                          ; HUD numbers changed
         ld (hud_dirty),a
+        ld a,SFX_COIN                   ; tokens into the hand
+        call sfx_play
         ; fall through
 
 ; -----------------------------------------------------------------------------
@@ -760,6 +768,9 @@ hold_machine:
 ; -----------------------------------------------------------------------------
 cust_played:
         dec (ix+CU_TOKENS)
+        call rand                       ; now and then a bleep from the floor
+        and 3
+        call z,arcade_bleep
         call held_kind                  ; gambling: the house takes the bet
         cp IK_GAMBLE
         jr nz,.arcade
@@ -785,13 +796,13 @@ cust_played:
         call item_byte
         and IF_BASKET
         jr z,.wear
-        ld a,(token_price)              ; 2 more tokens * CROWD
+        ld a,(token_price)              ; 2 more tokens * crowd
         add a,a
         ld l,a
         ld h,0
         jr nc,.b
         inc h
-.b:     ld a,CROWD
+.b:     ld a,(crowd_now)
         call mul16x8
         ld bc,m_takings
         call book24

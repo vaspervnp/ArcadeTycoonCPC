@@ -7,10 +7,12 @@ PYTHON   = python3
 DSK      = build/ufadiko.dsk
 
 ASSET_PNG = assets/tiles.png assets/games.png assets/items.png assets/cursor.png assets/people.png \
-            assets/sign.png
+            assets/sign.png assets/splash.png
 ERA_PACKS = build/era82.bin build/era86.bin build/era90.bin build/era95.bin build/era00.bin
 ASSET_OUT = build/tiles.bin build/gfx1.bin build/gfx_equ.asm $(ERA_PACKS) \
-            build/font.bin build/strings_equ.asm build/text.bin build/palette.asm
+            build/font.bin build/strings_equ.asm build/text.bin build/palette.asm \
+            build/splash.bin
+MUSIC_OUT = build/music.asm build/music_cfg.asm
 SRC       = $(wildcard src/*.asm)
 
 # Emulators (override on the command line or in the environment)
@@ -24,7 +26,11 @@ $(ASSET_OUT) &: $(ASSET_PNG) tools/build_assets.py tools/font_data.py src/string
 	$(PYTHON) tools/build_assets.py
 
 # rasm writes build/engine.bin through the SAVE directive in main.asm
-build/engine.bin: $(SRC) $(ASSET_OUT)
+# the tunes (AKG song data for the Arkos player)
+$(MUSIC_OUT) &: tools/music.py
+	$(PYTHON) tools/music.py
+
+build/engine.bin: $(SRC) $(ASSET_OUT) $(MUSIC_OUT)
 	$(ASM) src/main.asm -o build/rasmoutput -s -void
 
 # BASIC loader as an AMSDOS ASCII file: CR+LF lines, ^Z terminated
@@ -39,6 +45,7 @@ $(DSK): build/engine.bin build/ufadiko.bas
 	$(IDSK) $(DSK) -i build/ufadiko.bas -t 0 -f > /dev/null
 	$(IDSK) $(DSK) -i build/gfx1.bin   -t 1 -c 4000 -e 4000 -f > /dev/null
 	$(IDSK) $(DSK) -i build/text.bin   -t 1 -c 5C00 -f > /dev/null
+	$(IDSK) $(DSK) -i build/splash.bin -t 1 -c 4000 -f > /dev/null
 	$(IDSK) $(DSK) -i build/engine.bin -t 1 -c 4000 -e 4000 -f > /dev/null
 	for f in $(ERA_PACKS); do $(IDSK) $(DSK) -i $$f -t 1 -c 4000 -f > /dev/null; done
 	$(IDSK) $(DSK) -l
@@ -48,6 +55,7 @@ $(DSK): build/engine.bin build/ufadiko.bas
 # tools/make_sprites.lua through run_lua_script instead (see README).
 sprites:
 	aseprite -b --script-param assets=assets --script tools/make_sprites.lua
+	aseprite -b --script-param assets=assets --script tools/make_skyline.lua
 
 # Headless boot test + screenshots (uses ~/cpcemu, see tools/test_headless.py)
 test: $(DSK)

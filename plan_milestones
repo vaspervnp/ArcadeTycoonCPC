@@ -111,6 +111,6 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 * [x] Implement Save/Load game functionality directly to the `.dsk` image.
 
 ### Milestone 6: Audio, Polish & Balancing (Weeks 14–16)
-* [ ] Integrate Arkos Tracker 2 player for AY-3-8912 background music and arcade ambient SFX (coin drops, bleeps, police sirens).
-* [ ] Balance inflation (1982 Drachmas vs. 2001 Drachmas vs. 2002 Euros).
-* [ ] Add intro splash screen, Thessaloniki pixel-art skyline, and final 2002 ending evaluation screen.
+* [x] Integrate Arkos Tracker 2 player for AY-3-8912 background music and arcade ambient SFX (coin drops, bleeps, police sirens).
+* [x] Balance inflation (1982 Drachmas vs. 2001 Drachmas vs. 2002 Euros).
+* [x] Add intro splash screen, Thessaloniki pixel-art skyline, and final 2002 ending evaluation screen.

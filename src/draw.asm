@@ -179,6 +179,30 @@ draw_frame:
 ; -----------------------------------------------------------------------------
 ; draw_cursor -- green on a free floor cell, red otherwise (RAM_SPRITES in)
 ; -----------------------------------------------------------------------------
+; -----------------------------------------------------------------------------
+; splash_blit -- the title picture (SPLASH.BIN in bank &C6: 160 screen lines
+; of 80 bytes) into the playfield of the back buffer
+; -----------------------------------------------------------------------------
+splash_blit:
+        RAMCFG RAM_BG
+        ld hl,SPLASH_ADDR
+        ld a,(back_hi)
+        ld d,a
+        ld e,0
+        ld b,PLAY_LINES
+.l:     push bc
+        push de
+        ld bc,SCR_BYTES
+        ldir
+        ex (sp),hl                      ; HL = this line, (sp) = source
+        call next_line
+        ex de,hl
+        pop hl
+        pop bc
+        djnz .l
+        RAMCFG RAM_MAIN
+        ret
+
 ; cursor_cell -- DE = cursor (x,y) on the floor in view, HL = its world index
 ; (low RAM: draw_cursor runs with the sprite bank paged in)
 cursor_cell:

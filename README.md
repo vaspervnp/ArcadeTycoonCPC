@@ -16,7 +16,7 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
 | 3. Customer AI & core economy | Done: customers with a state machine and BFS pathfinding, tokens, machine wear and breakdowns, repairs, token pricing, monthly report. |
 | 4. Staff, food & underground | Done: secret basement with froutakia and video poker, kantina with frappé/bougatsa stock and customer thirst/hunger, electrician AI, guard, lookout, heat and police raids. |
 | 5. 20-year progression & disk streaming | Done: 30 games in 5 eras, era packs streamed from the disc, inflation 1982–2002, popularity decay and second-hand prices, EuroBasket '87 and the 1997 tourists, title page, save/load to the disc. |
-| 6. Audio, polish & balancing | Not started |
+| 6. Audio, polish & balancing | Done: Arkos Tracker AKG music (three original tunes) and sound effects from the interrupt, police siren, title picture of Thessaloniki, the euro in 2002, Law 3037/2002 and the ending with a final rating, a 20-year balance pass. |
 
 ### How a month plays
 
@@ -36,14 +36,17 @@ Written in Z80 assembly for a real CPC 6128 (128 KB is required).
    credit. Press SPACE to start the next month's prep.
 
 **Numbers (1982):** you start with 750.000 GRD, and the starter cabinets cost
-160.000–220.000. Tokens start at 20 GRD and can be set from 10 to 50 in steps of 5. Cheaper
-tokens bring visitors in faster; dearer ones make each visit pay more. Rent is
-30.000/month, electricity 3.000 per machine, and the cashier's wage 25.000. Each customer
-on screen counts as **25 real visitors** (`CROWD` in `src/custai.asm`), so the shop doesn't
-look overcrowded but the month's money still adds up. One play in four wears a machine down
-by 1%. At 0% it breaks and gets an out-of-order sign. A repair costs 1/200 of the machine's
-price per 1% of wear, so fixing a dead machine costs half its price. Two cabinets earn
-roughly 125–145.000 GRD a month.
+160.000–220.000. Tokens start at 20 GRD and can be set from 10 to 250 (in steps of 5, then
+10 above 50 and 25 above 100). Cheap tokens bring visitors in faster but mean more plays,
+so more wear. Rent is 30.000/month, electricity 3.000 per machine, and the cashier's wage
+25.000. The screen holds at most eight customers, and each one stands for a **crowd** of
+real visitors that grows with the shop's appeal (the popularity of its working machines
+added up, / 6): crowd = 5 + 10 × appeal, up to 205. Two new 1982 cabinets give a crowd of
+25; a floor full of new releases is a much busier shop; a few faded old cabinets draw almost
+nobody. One play in four wears a machine down by 1%. At 0% it breaks and gets an
+out-of-order sign. A repair costs 1/200 of the machine's price today per 1% of wear, so
+fixing a dead machine costs half its price. Two cabinets earn roughly 150.000 GRD a month,
+four about 300.000.
 
 ### The basement, the staff and the police
 
@@ -97,20 +100,78 @@ description of each game.
   bribes, parts) is a 1982 amount scaled by a consumer price index (1982 = 10, 1986 = 21,
   1990 = 38, 1995 = 72, 2000 = 91). Token prices are what you set, so a 20 GRD token in
   1995 buys a customer far fewer plays.
-* **Ageing:** a game's popularity drops by one point after one year, three years, five
-  years and eight years. A cabinet that has been out for four years or more sells
-  second-hand at half its price.
+* **Ageing:** a game's popularity (1–8) drops by 1 after a year, 2 after three years, 4
+  after five and 6 after eight (never below 1). A cabinet that has been out for four years
+  or more sells second-hand at half its price.
+* **Prices:** a cabinet costs what it cost in its release year: 160.000–250.000 GRD in
+  1982–84, around 500.000 in the late 80s, 1–3 million in the 90s (the sit-downs, light
+  guns and dance stages most). The kantina and the gambling machines cost their 1982 price
+  times the price index.
 * **Events:** in the second half of 1987, after Greece won EuroBasket '87, the
   basketball games are everybody's favourite, and players buy two extra tokens on them.
   All through 1997 (Thessaloniki, European Capital of Culture), tourists spend half as
   much again.
+* **2002:** from January every amount is shown in euros and cents (1 € = 340,75 GRD; the
+  game keeps counting in drachmas and converts for display). In June the HUD reports that
+  parliament is debating a ban on electronic games; July is the last month.
+
+### The end: Law 3037/2002
+
+After the July 2002 report the law bans electronic games in public places and the shop
+closes for good. A summing-up page shows the money you started with, the visitors of
+twenty years, your fortune in euros, and what the papers call you:
+
+| Fortune | Title |
+|---|---|
+| under 2.000 € | Bankrupt – back to the village |
+| 2.000 € | A small-time operator |
+| 100.000 € | The King of Kamara |
+| 500.000 € | Tycoon of Thessaloniki |
+| 2.000.000 € | An Arcade Legend |
+
+Then the title picture comes back (reloaded from the disc) with THE END, and SPACE goes
+back to the title page for a new game.
+
+**Balance.** [tools/balance.py](tools/balance.py) is a month-by-month model of the twenty
+years with the game's rules and numbers measured in the emulator. With the current numbers,
+two cabinets bought in 1982 and never replaced fade out and go bankrupt in the 90s; four
+cabinets kept fresh end as Tycoon of Thessaloniki (about 580.000 €); a full floor with a
+basement and a kantina reaches Arcade Legend. It ignores raids and fines, so real games end
+a little lower.
+
+### Music and sound
+
+The music is played by the **Arkos Tracker AKG player** ([src/playerakg.asm](src/playerakg.asm),
+by Targhan/Arkos, from the Arkos Tracker 3 distribution, unmodified), fifty times a
+second from the VSYNC interrupt. There are three original tunes, written as text in
+[tools/music.py](tools/music.py), which compiles them to AKG song data
+(`build/music.asm`) and the player configuration that goes with it:
+
+* **Kamara**, the title tune: a hasapiko in D hijaz, bouzouki over an oom-pah bass;
+* **Ufadiko 1984**, the radio in the shop: synth pop in A minor with drums;
+* **Teleia**, the ending: the title melody, slow.
+
+A song exported from Arkos Tracker 3 (AKG, as source) can replace `build/music.asm`, as long
+as it keeps the subsongs in the same order. `python3 tools/render_music.py` records the
+tunes from the emulator's sound chip into `build/music_*.wav`.
+
+Sound effects play on channel C, written after the player on the same interrupt so they
+have the last word: coins at the till, a ka-ching when you buy, a falling tone when you
+sell, a buzz for anything refused, a ratchet for repairs, a bwoop when a machine breaks, a
+rumble for digging, a ding-dong for news and saving, a whoosh for hiding the machines, a
+crash when the police raid, and now and then an arcade bleep from the floor. While the
+police are on the way, a two-tone siren replaces the drums. **M** switches the radio on
+and off (effects stay on).
+
+The keyboard is read through the same chip (PSG port A), so the keyboard scan runs with
+interrupts off, and the firmware sandwich silences the chip while the disc is in use.
 
 ### Saving and loading
 
-The title page offers **1** new game, **2** load the saved game, and **L** for the other
-language. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
-(625 bytes: both floors, machine conditions, cash, date, prices, staff, stock,
-heat and language). There is one save slot, and the last save replaces it.
+The title page shows Thessaloniki's waterfront at dusk and offers **1** new game, **2**
+load the saved game, **L** for the other language and **M** for the music. During prep, **W** saves the game to `UFADIKO.SAV` on the disc in the drive
+(629 bytes: both floors, machine conditions, cash, date, prices, staff, stock,
+heat, visitors so far and language). There is one save slot, and the last save replaces it.
 
 ## Building
 
@@ -143,6 +204,7 @@ RUN"UFADIKO
 | Order frappé / bougatsa for the kantina | F / B |
 | Open the shop | S |
 | Save the game (prep) | W |
+| Radio on / off (any time) | M |
 | Fast forward (shop open) | SPACE |
 | Police coming: hide the machines / pay a fakelaki | H / B |
 | Next month (on the report) | SPACE |
@@ -179,6 +241,13 @@ game's memory at each step:
   bank `&C5` next to the 1982 one, the price index goes to 21, a 1982 cabinet costs half
   and a 1986 release full price. Then the game is saved with W, the written disc image is
   booted on a fresh machine, and Load restores the cash, date, machines and era packs;
+* sound: the shop radio plays after New game and the PSG registers move with it, M
+  switches it off (the chip goes quiet) and on again, and the police siren is on channel C
+  during an alert;
+* 2002, on a fresh machine: December 2001 rolls into January 2002 with money in euros and
+  the euro news; June into July with the last-month news; after the July report comes the
+  ending (its tune, a rating, the summing-up page), then the skyline reloaded from the
+  disc, and SPACE goes back to the title page;
 * timing: the Mode 0/Mode 1 split lands cleanly between lines 159 and 161, the idle loop
   runs at 50 fps, and so does the open shop with a few customers.
 
@@ -224,6 +293,7 @@ the build reads).
 | `cursor` | 2 × 16×16 | valid (green) and blocked (red) |
 | `people` | 15 × 8×16 | cashier; 3 customer types and the electrician × (walk, walk, back view); guard; lookout |
 | `sign` | 8×8 | "out of order" note for broken cabinets |
+| `splash` | 160×160 | the title picture: Olympus across the gulf, the sun setting into the sea, the Rotunda's minaret, the White Tower with the flag, apartment blocks with lit windows and solar heaters, and a neon UFADIKO sign ([tools/make_skyline.lua](tools/make_skyline.lua)); stored as 160 screen lines (`SPLASH.BIN`) |
 
 Mode 0 pixels are about 1.7× wider than they are tall, so the art is drawn squashed on
 purpose.
@@ -246,13 +316,14 @@ fail the build.
 | Address | Contents |
 |---|---|
 | `&0000-&003F` | `&0038` = `JP irq` (firmware is switched off) |
-| `&0040-&3FFF` | low engine code and data (about 7K: interrupt, screen, drawing, rendering, disc access), variables (about 2K), stack |
-| `&4000-&7FFF` | bank window: `&C4` sprites · `&C5` the game cabinets (era packs) · `&C6` background copy · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title; about 6.5K) and the pathfinding buffers |
+| `&0040-&3FFF` | low engine code and data (about 10K: interrupt, screen, drawing, rendering, disc access, music player, songs and effects), variables (about 2K), stack |
+| `&4000-&7FFF` | bank window: `&C4` sprites · `&C5` the game cabinets (era packs) · `&C6` background copy (the title picture until the shop is drawn) · `&C7` firmware copy and text · or, with the plain map paged in, base RAM holding the font, the high engine code (game, simulation, customers, calendar, title, ending; about 7K) and the pathfinding buffers |
 | `&8000-&BFFF` | screen B |
 | `&C000-&FFFF` | screen A |
 
-The BASIC loader ([src/loader.bas](src/loader.bas)) loads `GFX1.BIN` into bank `&C4`
-and `TEXT.BIN` (both languages, about 7.5K) into bank `&C7`, then loads `ENGINE.BIN` at
+The BASIC loader ([src/loader.bas](src/loader.bas)) loads `GFX1.BIN` into bank `&C4`,
+`TEXT.BIN` (both languages, about 8.5K) into bank `&C7` and `SPLASH.BIN` into bank `&C6`,
+then loads `ENGINE.BIN` at
 `&4000` and calls it. A small stub copies the firmware's RAM away (see below), switches
 off the ROMs and the firmware, copies the low engine down to `&0040`, and starts it. The
 engine checks for the extra 64 KB and stops with a red border on a 64K machine.
@@ -297,8 +368,10 @@ it sets Mode 0 and the playfield inks. On the 4th interrupt after it (around lin
 it waits until just past line 159, then sets Mode 1 and loads HUD inks into pens 1–3.
 Lines 159 and 160 are pen 0 (black) in both palettes, so the switch is invisible. The
 wait was measured in the emulator: the delay that works ranges over about 90 µs, and the
-code uses the middle of that range. Milestone 6 will run the music player during this
-wait instead of looping.
+code uses the middle of that range. The music player runs in the VSYNC interrupt instead
+of this wait: its time per tick varies, and the split has to be exact. Because the
+interrupt can land while any bank is paged in, the player, the songs and the effects
+all live below `&4000`, and the handler saves every register the player touches.
 
 ### Rendering
 
@@ -348,17 +421,24 @@ src/text.asm             Mode 1 HUD text, language lookup
 src/items.asm            what can be built: release month, kind, floor, price, popularity, repairs
 src/room.asm             both floors: maps, digging, objects, static-layer renderer
 src/draw.asm             per-frame drawing: erase lists, cursor, customers, occlusion
-src/disk.asm             firmware sandwich: era packs, save and load files
+src/disk.asm             firmware sandwich: era packs, the title picture, save and load
+src/sound.asm            music control, sound effects, police siren, PSG access
+src/playerakg.asm        Arkos Tracker 3 AKG player (unmodified)
 src/path.asm             walkable map, BFS distance fields
 src/custai.asm           customers and electrician: state machines, movement, money
 src/sim.asm              open month: clock, arrivals, heat, raids, month report page
-src/events.asm           calendar: inflation, eras, EuroBasket '87, 1997 tourists
+src/events.asm           calendar: inflation, eras, events, the euro, the law
 src/title.asm            title page, loading pages, save/load
+src/ending.asm           July 2002: the summing-up page, the rating, THE END
 src/game.asm             main loop, prep input (buy/sell/repair/price/save), HUD
 src/vars.asm             variables
 src/strings.txt          English / Greek text
 src/loader.bas           BASIC loader
 tools/make_sprites.lua   pixel art (run by Aseprite)
+tools/make_skyline.lua   the title picture (run by Aseprite)
+tools/music.py           the tunes, compiled to Arkos AKG song data
+tools/render_music.py    records the tunes from the emulator to WAV
+tools/balance.py         twenty-year economy model
 tools/build_assets.py    PNG/font/text -> CPC data
 tools/font_data.py       5×7 font
 tools/test_headless.py   automated boot + play test
