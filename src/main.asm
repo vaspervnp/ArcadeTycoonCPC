@@ -143,14 +143,23 @@ irq:
         rra
         jr nc,.not_vsync
 
-        ; slot 0 -- in VSYNC, off screen: back to Mode 0 + playfield inks
+        ; slot 0 -- in VSYNC, off screen: back to Mode 0 + playfield inks,
+        ; or Mode 1 + HUD inks for the whole frame on full-screen text pages
         xor a
         ld (irq_slot),a
         ld hl,frame_count
         inc (hl)
+        ld a,(full_hud)
+        or a
+        jr nz,.page
         ld bc,#7F00+GA_MODE0
         out (c),c
         ld hl,ink_play+1
+        call irq_inks123
+        jr .done
+.page:  ld bc,#7F00+GA_MODE1
+        out (c),c
+        ld hl,ink_hud+1
         call irq_inks123
         jr .done
 
@@ -159,6 +168,9 @@ irq:
         inc (hl)
         ld a,(hl)
         cp SPLIT_SLOT
+        jr nz,.done
+        ld a,(full_hud)
+        or a
         jr nz,.done
 
         ; slot 4 -- wait for the end of line 159, then Mode 1 + HUD inks.
@@ -212,6 +224,9 @@ SPLIT_WAIT2     equ 85
         include "math.asm"
         include "text.asm"
         include "room.asm"
+        include "path.asm"
+        include "cust.asm"
+        include "sim.asm"
         include "game.asm"
 
 ; ---- data ---------------------------------------------------------------------
@@ -230,6 +245,7 @@ vars_start:
 frame_count:    defs 1
 irq_slot:       defs 1
 back_hi:        defs 1          ; high byte of the buffer being drawn (&80/&C0)
+full_hud:       defs 1          ; non-zero: whole frame in Mode 1 (report pages)
         include "vars.asm"
 vars_end:
 

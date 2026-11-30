@@ -4,12 +4,16 @@
 # one table of English/Greek pointer pairs). Text is upper-cased and Greek
 # accents are dropped (the HUD font has capitals only). Max 40 chars per line.
 
-TITLE        | UFADIKO * THESSALONIKI                | ΟΥΦΑΔΙΚΟ * ΘΕΣΣΑΛΟΝΙΚΗ
+TITLE        | UFADIKO                               | ΟΥΦΑΔΙΚΟ
 CASH         | CASH:                                 | ΤΑΜΕΙΟ:
 CURRENCY     | GRD                                   | ΔΡΧ
-CLOSED       | STORE CLOSED                          | ΚΛΕΙΣΤΟ
+CLOSED       | CLOSED                                | ΚΛΕΙΣΤΟ
+OPEN_DAY     | OPEN - DAY                            | ΑΝΟΙΧΤΟ - ΜΕΡΑ
+FAST         | >>                                    | >>
+TOKEN        | TOKEN:                                | ΜΑΡΚΑ:
 BUY          | BUY:                                  | ΑΓΟΡΑ:
-HELP         | MOVE:ARROWS SPC:BUY DEL:SELL TAB L:ΕΛ  | ΚΙΝ.:ΒΕΛΗ SPC:ΑΓΟΡΑ DEL:ΠΩΛΗΣΗ TAB L:EN
+HELP         | SPC:BUY DEL:SELL R:FIX ,.:PRICE S:OPEN | SPC:ΑΓΟΡΑ DEL:ΠΩΛ R:ΦΤΙΑΞ ,.:ΤΙΜΗ S:ΠΑΜΕ
+HELP_OPEN    | SPACE: FAST FORWARD          L:ΕΛ     | SPACE: ΓΡΗΓΟΡΑ               L:EN
 
 GAME0        | UZAY MARAUDERS                        | ΟΥΖΑΪ ΜΑΡΑΟΥΝΤΕΡΣ
 GAME1        | PUCK-MAKIS                            | ΠΑΚ-ΜΑΚΗΣ
@@ -22,6 +26,28 @@ MSG_BLOCKED  | CAN'T PLACE THAT HERE                 | ΔΕΝ ΧΩΡΑΕΙ ΕΔ�
 MSG_NOCASH   | NOT ENOUGH DRACHMAS                   | ΔΕΝ ΦΤΑΝΟΥΝ ΟΙ ΔΡΑΧΜΕΣ
 MSG_SOLD     | SOLD AT HALF PRICE                    | ΠΟΥΛΗΘΗΚΕ ΜΙΣΟΤΙΜΗΣ
 MSG_NOTHING  | NOTHING TO SELL HERE                  | ΤΙΠΟΤΑ ΓΙΑ ΠΩΛΗΣΗ ΕΔΩ
+MSG_OPENED   | DOORS OPEN - HERE THEY COME!          | ΑΝΟΙΞΑΜΕ - ΕΡΧΟΝΤΑΙ ΠΕΛΑΤΕΣ!
+MSG_NOMACH   | BUY A WORKING MACHINE FIRST           | ΑΓΟΡΑΣΕ ΠΡΩΤΑ ΜΗΧΑΝΗΜΑ
+MSG_BROKE    | A MACHINE BROKE DOWN!                 | ΧΑΛΑΣΕ ΕΝΑ ΜΗΧΑΝΗΜΑ!
+MSG_CLOSING  | CLOSING TIME                          | ΚΛΕΙΝΟΥΜΕ
+MSG_REPAIRED | REPAIRED:                             | ΕΠΙΣΚΕΥΗ:
+MSG_NOREPAIR | IT WORKS FINE                         | ΔΟΥΛΕΥΕΙ ΜΙΑ ΧΑΡΑ
+MSG_NEWMONTH | NEW MONTH - SPEND WISELY              | ΝΕΟΣ ΜΗΝΑΣ - ΠΡΟΣΕΧΕ ΤΑ ΕΞΟΔΑ
+
+# month report (full Mode 1 screen) and OPEN HUD labels
+REPORT       | MONTH REPORT                          | ΑΠΟΛΟΓΙΣΜΟΣ ΜΗΝΑ
+VISITORS     | VISITORS:                             | ΠΕΛΑΤΕΣ:
+TOKENS_SOLD  | TOKENS SOLD:                          | ΜΑΡΚΕΣ ΠΟΥ ΠΟΥΛΗΘΗΚΑΝ:
+TAKINGS      | TAKINGS:                              | ΕΙΣΠΡΑΞΕΙΣ:
+RENT         | RENT:                                 | ΕΝΟΙΚΙΟ:
+DEI          | ELECTRICITY (DEI):                    | ΡΕΥΜΑ (ΔΕΗ):
+WAGES        | WAGES (CASHIER):                      | ΜΙΣΘΟΣ (ΤΑΜΙΑΣ):
+REPAIRS      | REPAIRS:                              | ΕΠΙΣΚΕΥΕΣ:
+PROFIT       | PROFIT:                               | ΚΕΡΔΟΣ:
+LOSS         | LOSS:                                 | ΖΗΜΙΑ:
+BROKEN       | BROKEN MACHINES:                      | ΧΑΛΑΣΜΕΝΑ ΜΗΧΑΝΗΜΑΤΑ:
+BANKRUPT     | THE BANK SAYS: NO MORE CREDIT!        | Η ΤΡΑΠΕΖΑ ΚΟΒΕΙ ΤΗΝ ΠΙΣΤΩΣΗ!
+PRESS_SPACE  | PRESS SPACE                           | ΠΑΤΑ SPACE
 
 MONTH1       | JAN                                   | ΙΑΝ
 MONTH2       | FEB                                   | ΦΕΒ

@@ -1,7 +1,9 @@
 """5x7 HUD font for Arcade Tycoon: Ufadiko (original design).
 
 Each glyph is 7 rows of 5 columns. build_assets.py emboldens it to 6 pixels
-wide (CPC-style double-width stems), puts it in an 8x8 cell with a blank top
+wide (CPC-style double-width stems). Emboldening fills one-pixel gaps, which
+ruins tight diagonals, so a glyph may instead be drawn 6 columns wide: it is
+then used exactly as drawn. Either way the glyph goes in an 8x8 cell with a blank top
 row and two blank columns on the right, and stores it as 1 bit per pixel.
 
 Codes 32..95 are plain ASCII (upper case only). Greek capitals that look like
@@ -78,13 +80,13 @@ G["_"] = [".....", ".....", ".....", ".....", ".....", ".....", "#####"]
 
 # Greek capitals without a Latin look-alike, and the euro sign (for 2002).
 G["Γ"] = ["#####", "#....", "#....", "#....", "#....", "#....", "#...."]
-G["Δ"] = ["..#..", "..#..", ".#.#.", ".#.#.", "#...#", "#...#", "#####"]
+G["Δ"] = ["..##..", "..##..", ".####.", ".#..#.", "##..##", "##..##", "######"]
 G["Θ"] = [".###.", "#...#", "#...#", "#####", "#...#", "#...#", ".###."]
-G["Λ"] = ["..#..", "..#..", ".#.#.", ".#.#.", "#...#", "#...#", "#...#"]
+G["Λ"] = ["..##..", "..##..", ".####.", ".#..#.", "##..##", "##..##", "##..##"]
 G["Ξ"] = ["#####", ".....", ".....", ".###.", ".....", ".....", "#####"]
 G["Π"] = ["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#"]
 G["Σ"] = ["#####", "#....", ".#...", "..#..", ".#...", "#....", "#####"]
-G["Φ"] = ["..#..", ".###.", "#.#.#", "#.#.#", "#.#.#", ".###.", "..#.."]
-G["Ψ"] = ["#.#.#", "#.#.#", "#.#.#", ".###.", "..#..", "..#..", "..#.."]
-G["Ω"] = [".###.", "#...#", "#...#", "#...#", ".#.#.", ".#.#.", "##.##"]
+G["Φ"] = ["..##..", ".####.", "#.##.#", "#.##.#", "#.##.#", ".####.", "..##.."]
+G["Ψ"] = ["#.##.#", "#.##.#", "#.##.#", ".####.", "..##..", "..##..", "..##.."]
+G["Ω"] = [".####.", "##..##", "##..##", "##..##", ".#..#.", ".#..#.", "##..##"]
 G["€"] = ["..###", ".#...", "####.", ".#...", "####.", ".#...", "..###"]

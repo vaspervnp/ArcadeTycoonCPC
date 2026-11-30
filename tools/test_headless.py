@@ -121,6 +121,97 @@ def check_split(c):
         c.write_ram(off, data)
 
 
+def month_test(c, sym, cash):
+    """Milestone 3: open the shop, let a month run, read the report."""
+    def u32(name):
+        return int.from_bytes(c.read_ram(sym[name], 4), "little")
+
+    def byte(name):
+        return c.read_ram(sym[name], 1)[0]
+
+    cust = sym["cust_tab"]
+
+    def active():
+        return sum(1 for i in range(8) if c.read_ram(cust + i * 18, 1)[0])
+
+    # Uzay Marauders (cell 4,5) is one play from breaking down
+    cond = sym["cond_map"]
+    c.write_ram(cond + 54, bytes([1]))
+
+    print("open the shop (S):")
+    before = cash()
+    tap(c, "S")
+    check(byte("phase") == 1, "phase = open")
+    most, frames, seen_play = 0, 0, False
+    for _ in range(40):                  # ~16 s of shop life at normal speed
+        c.run_frames(20)
+        frames += 20
+        most = max(most, active())
+        states = {c.read_ram(cust + i * 18, 1)[0] for i in range(8)}
+        seen_play |= 6 in states
+        if most >= 3 and seen_play:
+            break
+    shot(c, "04_open")
+    n = active()
+    f = run_loops(c, 25, limit=400)
+    check(f <= 100, f"open shop with {n} customers draws at {50 * 25 / max(f, 1):.0f} fps "
+          f"(25 loops in {f} frames)")
+    check(most >= 2, f"customers come in (up to {most} at once)")
+    check(seen_play, "somebody reaches a machine and plays")
+    check(u32("m_visitors") > 0, f"visitors counted ({u32('m_visitors')})")
+    check(cash() > before, f"token sales raise the cash ({before} -> {cash()})")
+
+    print("fast forward to the end of the month:")
+    tap(c, " ")
+    check(byte("fast") == 1, "fast forward on")
+    for _ in range(400):
+        c.run_frames(25)
+        frames += 25
+        if c.mode == 1 and byte("phase") == 1 and byte("full_hud"):
+            break
+    check(byte("full_hud") == 1, f"month report page shown (after ~{frames} frames)")
+    takings = u32("m_takings")
+    bills = u32("m_bills")
+    check(takings > 0, f"takings {takings}")
+    check(bills == 30000 + 25000 + 3000 * 2, f"bills = rent + wages + DEI for 2 machines ({bills})")
+    check(byte("m_broken") == 1, "the worn-out Uzay Marauders broke down")
+    c.run_frames(10)
+    shot(c, "05_report_gr")
+    tap(c, "L")
+    c.run_frames(10)
+    shot(c, "06_report_en")
+
+    print("next month:")
+    tap(c, " ")
+    c.run_frames(30)
+    check(byte("phase") == 0, "back to the prep phase")
+    check(byte("month") == 1, "it is February")
+    check(byte("full_hud") == 0, "split screen restored")
+    check(u32("m_visitors") == 0, "monthly counters cleared")
+    shot(c, "07_february")
+
+    print("repair the broken machine (R on it):")
+    for _ in range(2):
+        tap(c, KEY_LEFT)
+    for _ in range(2):
+        tap(c, KEY_DOWN)
+    before = cash()
+    tap(c, "R")
+    check(before - cash() == 90000, f"full repair costs 90.000 ({before - cash()})")
+    check(c.read_ram(cond + 54, 1)[0] == 100, "condition back to 100")
+    tap(c, "R")
+    check(c.read_ram(cond + 54, 1)[0] == 100 and before - cash() == 90000,
+          "repairing a working machine costs nothing")
+
+    print("token price:")
+    tap(c, ".")
+    tap(c, ".")
+    check(byte("token_price") == 30, f"two presses of . -> 30 ({byte('token_price')})")
+    for _ in range(6):
+        tap(c, ",")
+    check(byte("token_price") == 10, f"floor at 10 ({byte('token_price')})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", action="store_true")
@@ -183,6 +274,8 @@ def main():
     check(lang is None or c.read_ram(lang, 1)[0] == 1, "language = Greek")
     c.run_frames(10)
     shot(c, "03_greek")
+
+    month_test(c, sym, cash)
 
     print("FAILED: " + ", ".join(failures) if failures else "all checks passed")
     sys.exit(1 if failures else 0)

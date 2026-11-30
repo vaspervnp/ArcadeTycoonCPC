@@ -95,9 +95,9 @@ As years progress, old machines lose hype and new cabinet styles unlock (Woodgra
 * [x] Implement cursor/selection system (Keyboard + Kempston Joystick support) for placing arcade cabinets on valid grid tiles.
 
 ### Milestone 3: Customer AI & Core Economy (Weeks 5–7)
-* [ ] Implement state-machine AI for customers: *Spawn $\rightarrow$ Queue at Cashier $\rightarrow$ Pick Favorite Game $\rightarrow$ Walk to Cabinet $\rightarrow$ Play $\rightarrow$ Leave/Buy Snack*.
-* [ ] Implement simple A* or flow-field pathfinding around placed cabinets.
-* [ ] Build Drachma/Token economy, machine wear-and-tear, and end-of-day financial summary screen.
+* [x] Implement state-machine AI for customers: *Spawn $\rightarrow$ Queue at Cashier $\rightarrow$ Pick Favorite Game $\rightarrow$ Walk to Cabinet $\rightarrow$ Play $\rightarrow$ Leave/Buy Snack*.
+* [x] Implement simple A* or flow-field pathfinding around placed cabinets.
+* [x] Build Drachma/Token economy, machine wear-and-tear, and end-of-day financial summary screen.
 
 ### Milestone 4: Staff, Food, & Underground Mechanics (Weeks 8–10)
 * [ ] Add Electrician AI (walks to smoking/broken machines to fix them).

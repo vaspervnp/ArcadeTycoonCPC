@@ -171,3 +171,104 @@ pow10:
         dw 100, 0
         dw 10, 0
         dw 1, 0
+
+; -----------------------------------------------------------------------------
+; add32_16 -- (HL) += DE (16-bit). Clobbers A, HL.
+; -----------------------------------------------------------------------------
+add32_16:
+        ld a,(hl)
+        add a,e
+        ld (hl),a
+        inc hl
+        ld a,(hl)
+        adc a,d
+        ld (hl),a
+        inc hl
+        ld a,(hl)
+        adc a,0
+        ld (hl),a
+        inc hl
+        ld a,(hl)
+        adc a,0
+        ld (hl),a
+        ret
+
+; -----------------------------------------------------------------------------
+; mul16x8 -- HL * A -> E:HL (24-bit). Clobbers A, B, C, D.
+; -----------------------------------------------------------------------------
+mul16x8:
+        ex de,hl                        ; DE = multiplicand
+        ld hl,0
+        ld c,0                          ; result C:HL
+        ld b,8
+.l:     add hl,hl
+        rl c
+        rla                             ; next multiplier bit (MSB first)
+        jr nc,.n
+        add hl,de
+        jr nc,.n
+        inc c
+.n:     djnz .l
+        ld e,c
+        ret
+
+; -----------------------------------------------------------------------------
+; store24 -- (IY) = E:HL as a 32-bit value
+; -----------------------------------------------------------------------------
+store24:
+        ld (iy+0),l
+        ld (iy+1),h
+        ld (iy+2),e
+        ld (iy+3),0
+        ret
+
+; -----------------------------------------------------------------------------
+; div16x8 -- HL / C -> A = quotient (must fit 8 bits), HL = remainder
+; Clobbers B, DE.
+; -----------------------------------------------------------------------------
+div16x8:
+        ld e,c
+        ld d,0
+        ld b,0
+.l:     or a
+        sbc hl,de
+        jr c,.done
+        inc b
+        jr .l
+.done:  add hl,de
+        ld a,b
+        ret
+
+; -----------------------------------------------------------------------------
+; rand -- 16-bit xorshift (J. Metcalf). HL = new value, A = L. Clobbers nothing else.
+; -----------------------------------------------------------------------------
+rand:
+        ld hl,(rng_seed)
+        ld a,h
+        rra
+        ld a,l
+        rra
+        xor h
+        ld h,a
+        ld a,l
+        rra
+        ld a,h
+        rra
+        xor l
+        ld l,a
+        xor h
+        ld h,a
+        ld (rng_seed),hl
+        ld a,l
+        ret
+
+; -----------------------------------------------------------------------------
+; rand_below -- B = n (1-255) -> A = 0..n-1. Clobbers HL.
+; -----------------------------------------------------------------------------
+rand_below:
+        call rand
+        xor h
+.m:     cp b
+        ret c
+        sub b
+        jr .m

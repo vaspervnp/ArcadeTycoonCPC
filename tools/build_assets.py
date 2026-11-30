@@ -6,6 +6,7 @@ Inputs (made by tools/make_sprites.lua through Aseprite):
     assets/cabinets.png   16x32 masked sprites
     assets/cursor.png     16x16 masked sprites
     assets/people.png     8x16 masked sprites
+    assets/sign.png       8x8 masked 'out of order' sign
     tools/font_data.py    5x7 font
     src/strings.txt       English / Greek text
 
@@ -138,10 +139,14 @@ def build_font():
         if rows is None:
             rows = [".....", ".###.", ".#.#.", ".#.#.", ".#.#.", ".###.", "....."]
         out.append(0)  # blank top row: keeps HUD line 160 at pen 0
+        width = len(rows[0])
         for r in rows:
-            assert len(r) == 5, (ch, r)
+            assert len(r) == width in (5, 6), (ch, r)
             bits = int(r.replace("#", "1").replace(".", "0"), 2)
-            out.append(((bits << 3) | (bits << 2)) & 0xFF)  # bold, 6 px wide
+            if width == 5:
+                out.append(((bits << 3) | (bits << 2)) & 0xFF)  # bold, 6 px wide
+            else:
+                out.append((bits << 2) & 0xFF)                  # hand-made 6 px
     return out
 
 
@@ -204,6 +209,7 @@ def main():
     add_sheet("CABINET", "cabinets.png", 16, 32)
     add_sheet("CURSOR", "cursor.png", 16, 16)
     add_sheet("PERSON", "people.png", 8, 16)
+    add_sheet("SIGN", "sign.png", 8, 8)
     equ.append(f"GFX_BANK_SIZE equ {len(bank)}")
     equ.append(f"TILE_COUNT equ {n_tiles}")
     if len(bank) > 0x4000:

@@ -257,29 +257,99 @@ do
 end
 
 -------------------------------------------------------------------------------
--- PEOPLE (8x16, masked): 0 = cashier (cyan uniform), 1 = customer (red top)
+-- PEOPLE (8x16, masked)
+--   0      cashier (cyan uniform)
+--   1..3   customer type A (red top):   walk 1, walk 2, back view (playing)
+--   4..6   customer type B (green top)
+--   7..9   customer type C (yellow top, kid with a cap)
+-- h hair, s skin, t top, W top detail, p trousers
 -------------------------------------------------------------------------------
-local PERSON = {
+local HEAD_FRONT = {
   "..0hh0..",
   ".0hhhh0.",
   ".0ssss0.",
   ".00ss00.",
   ".0ssss0.",
   "..0ss0..",
+}
+local HEAD_BACK = {
+  "..0hh0..",
+  ".0hhhh0.",
+  ".0hhhh0.",
+  ".0hhhh0.",
+  ".0hhhh0.",
+  "..0ss0..",
+}
+local BODY_FRONT = {
   ".0tWWt0.",
   "0ttWWtt0",
   "0ttWWtt0",
   "0sttttS0",
   ".0tttt0.",
+}
+local BODY_BACK = {           -- arms forward on the controls
+  ".0tttt0.",
+  "0tttttt0",
+  "0tttttt0",
+  ".0tttt0.",
+  ".0tttt0.",
+}
+local LEGS_STAND = {
   ".0pppp0.",
   ".0pppp0.",
   ".0p00p0.",
   ".0p00p0.",
   ".00..00.",
 }
+local LEGS_STRIDE = {
+  ".0pppp0.",
+  ".0p00p0.",
+  "0p0..0p0",
+  "0p0..0p0",
+  "00....00",
+}
+local function person(head, body, legs)
+  local t = {}
+  for _, part in ipairs({ head, body, legs }) do
+    for _, r in ipairs(part) do t[#t + 1] = r end
+  end
+  return t
+end
+local FRONT1 = person(HEAD_FRONT, BODY_FRONT, LEGS_STAND)
+local FRONT2 = person(HEAD_FRONT, BODY_FRONT, LEGS_STRIDE)
+local BACK   = person(HEAD_BACK, BODY_BACK, LEGS_STAND)
+local CASHIER = { h = "F", s = "D", S = "D", t = "B", W = "7", p = "1" }
+local TYPES = {
+  { h = "0", s = "D", S = "D", t = "4", W = "6", p = "2" },  -- A: red top, jeans
+  { h = "5", s = "D", S = "D", t = "C", W = "7", p = "F" },  -- B: green top, ginger
+  { h = "2", s = "D", S = "D", t = "6", W = "4", p = "1" },  -- C: kid, blue cap
+}
 do
-  local spr, img = newSprite(16, 16)
-  paint(img, 0, 0, PERSON, { h = "F", s = "D", S = "D", t = "B", W = "7", p = "1" })
-  paint(img, 8, 0, PERSON, { h = "0", s = "D", S = "D", t = "4", W = "6", p = "2" })
+  local spr, img = newSprite(8 * 10, 16)
+  paint(img, 0, 0, FRONT1, CASHIER)
+  for i, colours in ipairs(TYPES) do
+    local x = 8 + (i - 1) * 24
+    paint(img, x, 0, FRONT1, colours)
+    paint(img, x + 8, 0, FRONT2, colours)
+    paint(img, x + 16, 0, BACK, colours)
+  end
   finish(spr, img, "people")
+end
+
+-------------------------------------------------------------------------------
+-- SIGN (8x8, masked): "out of order" note stuck on a broken cabinet's screen
+-------------------------------------------------------------------------------
+do
+  local spr, img = newSprite(8, 8)
+  paint(img, 0, 0, {
+    "47777774",
+    "74777747",
+    "77477477",
+    "77744777",
+    "77477477",
+    "74777747",
+    "47777774",
+    "........",
+  })
+  finish(spr, img, "sign")
 end

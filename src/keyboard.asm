@@ -16,11 +16,16 @@ ACT_NEXT        equ %01000000
 ACT_LANG        equ %10000000
 ACT_DIRS        equ %00001111
 
-; second action byte: direct machine select
-ACT2_SEL1       equ %00000001
+; second action byte
+ACT2_SEL1       equ %00000001       ; 1-4: pick a machine directly
 ACT2_SEL2       equ %00000010
 ACT2_SEL3       equ %00000100
 ACT2_SEL4       equ %00001000
+ACT2_SELS       equ %00001111
+ACT2_OPEN       equ %00010000       ; S: open the shop
+ACT2_REPAIR     equ %00100000       ; R: repair the machine under the cursor
+ACT2_PRICE_DN   equ %01000000       ; , : token price -5
+ACT2_PRICE_UP   equ %10000000       ; . : token price +5
 
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
 REPEAT_RATE     equ 3
@@ -83,6 +88,10 @@ key_table:
         db 8,%00000010, 1,ACT2_SEL2     ; 2
         db 7,%00000010, 1,ACT2_SEL3     ; 3
         db 7,%00000001, 1,ACT2_SEL4     ; 4
+        db 7,%00010000, 1,ACT2_OPEN     ; S
+        db 6,%00000100, 1,ACT2_REPAIR   ; R
+        db 4,%10000000, 1,ACT2_PRICE_DN ; ,
+        db 3,%10000000, 1,ACT2_PRICE_UP ; .
         db #FF
 
 ; -----------------------------------------------------------------------------

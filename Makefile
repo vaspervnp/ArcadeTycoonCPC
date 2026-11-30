@@ -6,7 +6,8 @@ IDSK     = iDSK
 PYTHON   = python3
 DSK      = build/ufadiko.dsk
 
-ASSET_PNG = assets/tiles.png assets/cabinets.png assets/cursor.png assets/people.png
+ASSET_PNG = assets/tiles.png assets/cabinets.png assets/cursor.png assets/people.png \
+            assets/sign.png
 ASSET_OUT = build/tiles.bin build/gfx1.bin build/gfx_equ.asm \
             build/font.bin build/strings.asm build/palette.asm
 SRC       = $(wildcard src/*.asm)

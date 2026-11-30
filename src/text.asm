@@ -60,11 +60,11 @@ get_str:
         ret
 
 ; -----------------------------------------------------------------------------
-; hud_addr -- D = column (0-39), E = HUD row (0-4) -> HL in the back buffer
+; hud_addr -- D = column (0-39), E = row below text_top -> HL in the back buffer
 ; -----------------------------------------------------------------------------
 hud_addr:
-        ld a,e
-        add a,HUD_ROW
+        ld a,(text_top)                 ; 20 for the HUD, 0 for full-screen pages
+        add a,e
         ld l,a
         ld h,0
         add hl,hl
@@ -204,4 +204,43 @@ hud_copy:
         ex af,af'
         dec a
         jr nz,.blk
+        ret
+
+; -----------------------------------------------------------------------------
+; print_right -- HL = text, D = column just past the last character, E = row
+; -----------------------------------------------------------------------------
+print_right:
+        push hl
+        ld b,0
+.len:   ld a,(hl)
+        or a
+        jr z,.go
+        inc hl
+        inc b
+        jr .len
+.go:    ld a,d
+        sub b
+        ld d,a
+        pop hl
+        jp print_text
+
+; print_id_right -- A = string id, D = right edge, E = row
+print_id_right:
+        push de
+        call get_str
+        pop de
+        jr print_right
+
+; -----------------------------------------------------------------------------
+; cls_back -- clear the whole back buffer
+; -----------------------------------------------------------------------------
+cls_back:
+        ld a,(back_hi)
+        ld h,a
+        ld l,0
+        ld d,h
+        ld e,1
+        ld (hl),0
+        ld bc,#3FFF
+        ldir
         ret

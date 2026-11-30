@@ -26,8 +26,9 @@ T_COUNTER_R     equ 12
 ; object codes
 OBJ_NONE        equ 0           ; 1..4 = cabinet type + 1
 OBJ_CABINET_MAX equ GFX_CABINET_COUNT
-OBJ_WALKWAY     equ #80         ; keep clear: queue / entrance
+OBJ_WALKWAY     equ #80         ; keep clear: queue / entrance (customers walk here)
 OBJ_CASHIER     equ #81         ; staff sprite, blocked
+OBJ_STAFF       equ #82         ; staff only, blocked
 
 ; Room 1, 1982: a narrow shop near Kamara. Floor cells (0/1) are filled with a
 ; checkerboard at init; everything else is fixed.
@@ -47,7 +48,7 @@ room1_tiles:
 ; fixed objects: column, row, code
 room1_objects:
         db 1,6, OBJ_CASHIER     ; cashier behind the counter
-        db 2,6, OBJ_WALKWAY     ; space behind the counter
+        db 2,6, OBJ_STAFF       ; space behind the counter
         db 1,8, OBJ_WALKWAY     ; token queue in front of the counter
         db 2,8, OBJ_WALKWAY
         db 4,8, OBJ_WALKWAY     ; inside the entrance
@@ -223,6 +224,28 @@ render_column:
         ld b,GFX_CABINET_H
         ld c,GFX_CABINET_W
         call blit_masked
+        pop de                          ; broken? stick the sign on it
+        push de
+        call map_index
+        ld bc,cond_map
+        add hl,bc
+        ld a,(hl)
+        or a
+        jr nz,.next
+        ld hl,GFX_SIGN
+        ld bc,GFX_SIGN_SIZE
+        call stage_sprite
+        pop de
+        push de
+        dec e
+        call sign_offset
+        ld a,h
+        or #40
+        ld h,a
+        ld de,stage_buf
+        ld b,GFX_SIGN_H
+        ld c,GFX_SIGN_W
+        call blit_masked
         jr .next
 .cashier:
         xor a
@@ -245,7 +268,7 @@ render_column:
         inc e
         ld a,e
         cp ROOM_H
-        jr nz,.obj
+        jp nz,.obj
         RAMCFG RAM_MAIN
         ret
 
