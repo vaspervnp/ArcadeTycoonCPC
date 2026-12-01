@@ -105,6 +105,8 @@ MSG_NOKANTINA | PUT IN A KANTINA FIRST               | ΒΑΛΕ ΠΡΩΤΑ ΚΑ�
 MSG_STOCKFULL | NO MORE ROOM IN THE KANTINA          | ΔΕ ΧΩΡΑΕΙ ΑΛΛΟ ΣΤΗΝ ΚΑΝΤΙΝΑ
 MSG_THIRSTY  | NO DRINKS LEFT! F:FRAPPE J:JUICE      | ΤΕΛΕΙΩΣΑΝ ΤΑ ΠΟΤΑ! F:ΦΡΑΠΕ J:ΧΥΜΟΣ
 MSG_HUNGRY   | NO FOOD LEFT! B:BOUGATSA K:TOAST      | ΤΕΛΕΙΩΣΕ ΤΟ ΦΑΓΗΤΟ! B:ΜΠΟΥΓΑΤΣΑ K:ΤΟΣΤ
+MSG_NOSNACK  | NO KANTINA! BUY ONE FOR SNACKS         | ΔΕΝ ΕΧΕΙΣ ΚΑΝΤΙΝΑ! ΑΓΟΡΑΣΕ ΜΙΑ
+MSG_KBUSY    | THE KANTINA IS FULL! PUT IN ANOTHER   | Η ΚΑΝΤΙΝΑ ΓΕΜΙΣΕ! ΒΑΛΕ ΚΙ ΑΛΛΗ
 MSG_KID      | A KID SNUCK INTO THE BASEMENT!        | ΠΙΤΣΙΡΙΚΟΣ ΜΠΗΚΕ ΣΤΟ ΥΠΟΓΕΙΟ!
 MSG_FIXED    | THE ELECTRICIAN FIXED A MACHINE       | Ο ΜΑΣΤΟΡΑΣ ΕΦΤΙΑΞΕ ΕΝΑ ΜΗΧΑΝΗΜΑ
 MSG_POLICE   | POLICE ON THE WAY!                    | ΕΡΧΕΤΑΙ Η ΑΣΤΥΝΟΜΙΑ!

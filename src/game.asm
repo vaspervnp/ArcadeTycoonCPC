@@ -283,6 +283,7 @@ msg_sfx:
         db STR_MSG_LOW_T, SFX_BELL,     STR_MSG_LOW_J, SFX_BELL
         db STR_MSG_OUT_F, SFX_ERROR,    STR_MSG_OUT_B, SFX_ERROR
         db STR_MSG_OUT_T, SFX_ERROR,    STR_MSG_OUT_J, SFX_ERROR
+        db STR_MSG_NOSNACK, SFX_ERROR,  STR_MSG_KBUSY, SFX_ERROR
         db #FF
 
 ; set_msg_val -- A = message, (msg_val) = amount in drachmas shown after it

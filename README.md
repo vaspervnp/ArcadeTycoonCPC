@@ -567,6 +567,7 @@ tools/font_data.py       5×7 font
 tools/test_headless.py   automated boot + play test
 tools/manual_shots.py    screenshots for the manuals (docs/img), both languages
 tools/make_manuals.py    docs/manual_*.md -> PDF (headless Chrome / Edge)
+tools/make_video.py      a ten-minute captioned video in English (make video)
 tools/cpcectest.py       CPCEC test on all five CRTC types
 tools/cpcecshot.sh       runs CPCEC headless: keys in, frames out
 ```

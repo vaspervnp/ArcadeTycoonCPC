@@ -283,11 +283,17 @@ def month_test(c, sym, cash):
     print("fast forward to the end of the month:")
     tap(c, " ")
     check(byte("fast") == 1, "fast forward on")
-    for _ in range(400):
-        c.run_frames(25)
-        frames += 25
+    st = strings()
+    msgs = set()
+    for _ in range(2000):
+        c.run_frames(5)
+        frames += 5
+        msgs.add(byte("msg_id"))
         if c.mode == 1 and byte("phase") == 1 and byte("full_hud"):
             break
+    check(st["STR_MSG_NOSNACK"] in msgs, "no kantina yet: hungry ones are told to buy one")
+    check(not msgs & {st["STR_MSG_HUNGRY"], st["STR_MSG_THIRSTY"]},
+          "and never 'NO FOOD LEFT' without a kantina")
     check(byte("full_hud") == 1, f"month report page shown (after ~{frames} frames)")
     takings = u32("m_takings")
     bills = u32("m_bills")

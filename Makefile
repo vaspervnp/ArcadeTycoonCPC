@@ -77,6 +77,10 @@ docs: $(DSK)
 manuals:
 	$(PYTHON) tools/make_manuals.py
 
+# A ten-minute captioned video of the game in English (build/video/)
+video: $(DSK)
+	$(PYTHON) tools/make_video.py
+
 # Real emulators
 run-cpcec: $(DSK)
 	$(HOME)/tools/cpcec/cpcec -m2 $(DSK)
@@ -90,4 +94,4 @@ run-winape: $(DSK)
 clean:
 	rm -f build/*.bin build/*.asm build/*.bas build/*.dsk build/*.sym build/*.png
 
-.PHONY: all sprites test cpcec docs manuals run-cpcec run-rvm run-winape clean
+.PHONY: all sprites test cpcec docs manuals video run-cpcec run-rvm run-winape clean

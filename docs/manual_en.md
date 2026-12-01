@@ -217,7 +217,9 @@ You can order while the shop is open too (but while the police are on the way, *
 pays the fakelaki). When something is down to its last three portions, the message
 line warns you and gives the key, for example *FRAPPE RUNNING LOW! F: ORDER MORE*, and
 again when the last one goes. If a drink or a food runs out completely, thirsty or
-hungry customers go home (*NO DRINKS LEFT! F:FRAPPE J:JUICE*). Anything still low at
+hungry customers go home (*NO DRINKS LEFT! F:FRAPPE J:JUICE*). The same happens
+without a kantina (*NO KANTINA! BUY ONE FOR SNACKS*) and when every place at the
+counter is taken (*THE KANTINA IS FULL! PUT IN ANOTHER*). Anything still low at
 the end of the month is the first thing you hear about in the next prep.
 
 ![Running low on frappé](img/low_en.png)

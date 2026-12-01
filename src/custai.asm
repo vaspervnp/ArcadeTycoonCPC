@@ -1004,6 +1004,32 @@ redraw_cell:
 go_kantina:
         ld (ix+CU_WANT),a
         call cust_release
+        ld hl,obj_map                   ; first kantina with a free front
+        ld bc,0                         ; (B: a kantina at all, C: the cell)
+.scan:  ld a,(hl)
+        cp ITEM_KANTINA+1
+        jr nz,.n
+        ld b,1
+        push hl
+        ld e,c
+        ld d,0
+        ld hl,walk_map+ROOM_W
+        add hl,de
+        ld a,(hl)
+        pop hl
+        or a
+        jr nz,.free
+.n:     inc hl
+        inc c
+        ld a,c
+        cp WORLD-ROOM_W
+        jr nz,.scan
+        ld a,b
+        or a
+        ld a,STR_MSG_NOSNACK            ; no kantina: nothing to order either
+        jr z,.m
+        ld c,#FF                        ; a kantina, but no free front
+.free:  push bc
         ld a,(ix+CU_WANT)
         call stock_ptr
         ld a,(hl)
@@ -1016,27 +1042,14 @@ go_kantina:
         ld a,(hl)
         or a
         jr z,.none
-.stock:
-        ld hl,obj_map                   ; first kantina with a free front
-        ld c,0
-.scan:  ld a,(hl)
-        cp ITEM_KANTINA+1
-        jr nz,.n
-        push hl
-        ld e,c
-        ld d,0
-        ld hl,walk_map+ROOM_W
-        add hl,de
-        ld a,(hl)
-        pop hl
-        or a
-        jr nz,.found
-.n:     inc hl
-        inc c
+.stock: pop bc
         ld a,c
-        cp WORLD-ROOM_W
-        jr nz,.scan
-.none:  ld a,(ix+CU_WANT)
+        cp #FF
+        jr nz,.found
+        ld a,STR_MSG_KBUSY
+        jr .m
+.none:  pop bc
+        ld a,(ix+CU_WANT)
         dec a                           ; drinks (1, 4) -> 0, 3
         and 1
         ld a,STR_MSG_THIRSTY
