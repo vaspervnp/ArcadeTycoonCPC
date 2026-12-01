@@ -24,6 +24,7 @@ Outputs (build/):
 All PNGs are indexed: palette index == CPC pen. Index 16 is "transparent".
 """
 import os
+import re
 import sys
 import unicodedata
 
@@ -206,9 +207,14 @@ def build_strings(far_base):
     far = bytearray()
     if len(ids) > 255:
         sys.exit(f"{len(ids)} strings: ids are a byte and 255 is NO_MSG")
+    def squeeze(data):
+        # a run of 2-31 spaces is stored as one byte, its length (glyph codes
+        # start at 32); get_str expands it again
+        return re.sub(rb" {2,31}", lambda m: bytes([len(m.group())]), data)
+
     for i, rows in enumerate(lines):
-        en = b"\0".join(r[0] for r in rows)
-        gr = b"\0".join(r[1] for r in rows)
+        en = squeeze(b"\0".join(r[0] for r in rows))
+        gr = squeeze(b"\0".join(r[1] for r in rows))
         for j, data in enumerate((en, gr)):
             if i < far_first:
                 addr = TEXT_BASE + len(blob)

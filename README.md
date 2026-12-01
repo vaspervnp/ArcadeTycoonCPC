@@ -259,7 +259,7 @@ RUN"UFADIKO
 | Action | Keys |
 |---|---|
 | Move cursor | Cursor keys, joystick, or Q/A/O/P |
-| Buy the selected item | SPACE, RETURN, COPY, fire 1 |
+| Buy the selected item | SPACE, COPY, fire 1 |
 | Sell the item under the cursor (half price back) | DEL, CLR |
 | Next item for this floor | TAB, fire 2 |
 | Pick an arcade cabinet directly | 1–4 |
@@ -280,12 +280,22 @@ RUN"UFADIKO
 | English / Greek (any time, also on the report and title page) | L |
 | Title page: new game / load | 1 / 2 |
 | Help: every key on one page (any screen) | f1 (keypad) |
+| Menu of what can be done now (shop, prep or open) / close it | RETURN or ENTER / ESC |
 | Starter page: choose three cabinets / go | 1–4 / SPACE |
 
 The help line at the bottom of the prep screen cycles through six pages of keys, and
 **f1** shows them all on one page from any screen (title, starter page, shop, decor,
 report); the game waits until f1 or SPACE. In English, SPACE turns to a second page
 that explains the Greek words in the game (ufadiko, marka, fakelaki, kagouras, ...).
+
+**RETURN / ENTER** in the shop opens a menu of what can be done at that moment, with
+each entry's key: only what makes sense now (sell and repair over a machine, hire or
+fire, orders once there is a kantina, the wall only with the cursor in a locked room,
+hide and fakelaki first while the police are coming). Arrows choose, RETURN / ENTER
+(or SPACE, fire) does it, ESC closes; choosing an entry presses its key for the main
+loop ([src/menu.asm](src/menu.asm)). The labels are rows of one string, and runs of
+spaces in the text are stored as one byte (string ids are a byte, and bank &C4 is
+nearly full).
 
 The cursor is green on a free floor cell and red where you cannot build (walls, counter,
 the cashier, and the walkway cells kept clear at the door and the token queue).
@@ -537,6 +547,8 @@ src/playerakg.asm        Arkos Tracker 3 AKG player (unmodified)
 src/path.asm             walkable map, BFS distance fields
 src/custai.asm           customers and electrician: state machines, movement, money
 src/decor.asm            decor page, smoke and air quality
+src/help.asm             f1: the keys page, and the Greek words (in English)
+src/menu.asm             RETURN / ENTER: the menu of what can be done now
 src/sim.asm              open month: clock, arrivals, heat, raids, month report page
 src/events.asm           calendar: inflation, eras, events, the euro, the law
 src/title.asm            title page, loading pages, save/load

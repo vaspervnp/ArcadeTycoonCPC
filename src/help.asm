@@ -9,7 +9,7 @@
 ; afterwards.
 ; =============================================================================
 
-HELP_KEYS       equ 14              ; rows of keys
+HELP_KEYS       equ 15              ; rows of keys
 GLOSS_ROWS      equ 18              ; rows of Greek words
 HELP_TOP        equ 3               ; screen row of the first row
 HELP_FOOT       equ 22              ; screen row of the way on

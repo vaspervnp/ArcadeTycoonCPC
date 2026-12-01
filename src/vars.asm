@@ -18,6 +18,7 @@ act_edge:       defs ACT_BYTES  ; newly pressed: byte 1, 2, 3, 4
 act2_edge       equ act_edge+1
 act3_edge       equ act_edge+2
 act4_edge       equ act_edge+3
+act5_edge       equ act_edge+4
 rep_timer:      defs 1
 
 ; text
@@ -27,6 +28,14 @@ str_row:        defs 1          ; get_row: which row of a page of text
 low_flags:      defs 4          ; frappe/bougatsa/toast/juice ran low this month
 sr_msg:         defs 1          ; stock_remind's answer
 in_help:        defs 1          ; 1 while the f1 page is up (for the tests)
+in_menu:        defs 1          ; 1 while the ENTER menu is up (for the tests)
+menu_list:      defs 24         ; the menu: its label rows, in order
+menu_n:         defs 1          ;   how many
+menu_sel:       defs 1          ;   the one chosen
+menu_top:       defs 1          ;   the first one on screen
+menu_bb:        defs 1          ;   which of mb_sel / mb_top is the back buffer
+mb_sel:         defs 2          ;   the choice each buffer shows
+mb_top:         defs 2          ;   and its scroll
 help_pg:        defs 1          ; 0 the keys, 1 the Greek words (English only)
 hp_id:          defs 1          ; draw_help: the page's string,
 hp_gap:         defs 1          ;   a blank line after its first row?

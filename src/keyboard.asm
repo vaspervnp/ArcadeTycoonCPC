@@ -46,7 +46,9 @@ ACT4_JUICE      equ %00010000       ; J: order Amita Motion
 ACT4_DECOR      equ %00100000       ; D: decor and amenities
 ACT4_CASHIER    equ %01000000       ; C: a second cashier
 ACT4_HELP       equ %10000000       ; f1: the help page, from any screen
-ACT_BYTES       equ 4
+ACT5_MENU       equ %00000001       ; RETURN / ENTER: the menu, and its choice
+ACT5_ESC        equ %00000010       ; ESC: out of the menu
+ACT_BYTES       equ 5
 
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
 REPEAT_RATE     equ 3
@@ -104,7 +106,6 @@ key_table:
         db 3,%00001000, 0,ACT_RIGHT     ; P
         db 5,%10000000, 0,ACT_PLACE     ; SPACE
         db 9,%00100000, 0,ACT_PLACE     ; fire 1
-        db 2,%00000100, 0,ACT_PLACE     ; RETURN
         db 1,%00000010, 0,ACT_PLACE     ; COPY
         db 9,%10000000, 0,ACT_SELL      ; DEL
         db 2,%00000001, 0,ACT_SELL      ; CLR
@@ -135,6 +136,9 @@ key_table:
         db 7,%00100000, 3,ACT4_DECOR    ; D
         db 7,%01000000, 3,ACT4_CASHIER  ; C
         db 1,%00100000, 3,ACT4_HELP     ; f1 (keypad 1)
+        db 2,%00000100, 4,ACT5_MENU     ; RETURN
+        db 0,%01000000, 4,ACT5_MENU     ; ENTER (keypad)
+        db 8,%00000100, 4,ACT5_ESC      ; ESC
         db #FF
 
 ; -----------------------------------------------------------------------------

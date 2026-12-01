@@ -67,9 +67,9 @@ HELP2        | TAB:ITEM V:FLOOR U:DIG W:SAVE L:ΕΛ     | TAB:ΕΙΔΟΣ V:ΟΡ�
 HELP3        | E:ELECTRICIAN G:GUARD T:LOOKOUT C:TILL | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡ T:ΤΣΙΛΙΑΣ C:ΤΑΜΙΑΣ
 HELP4        | F:FRAPPE B:BOUGATSA K:TOAST J:JUICE   | F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ K:ΤΟΣΤ J:ΧΥΜΟΣ
 HELP5        | X: KNOCK DOWN A WALL, RENT THE NEXT ROOM | X: ΓΚΡΕΜΙΣΕ ΤΟΙΧΟ, ΝΟΙΚΙΑΣΕ ΤΟ ΔΙΠΛΑΝΟ
-HELP6        | D:DECOR M:RADIO L:ΕΛΛΗΝΙΚΑ F1:ALL KEYS | D:ΔΙΑΚΟΣΜΗΣΗ M:ΡΑΔΙΟ L:EN F1:ΒΟΗΘΕΙΑ
-HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO F1:HELP      | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ F1:ΒΟΗΘΕΙΑ
-HELP_HEAT    | SPC:FAST V:FLOOR F1:HELP              | SPC:ΓΡΗΓ V:ΟΡΟΦ F1:ΒΟΗΘ
+HELP6        | ENTER:MENU F1:ALL KEYS D:DECOR M:RADIO | ENTER:ΜΕΝΟΥ F1:ΒΟΗΘΕΙΑ D:ΔΙΑΚ M:ΡΑΔΙΟ
+HELP_OPEN    | SPC:FAST V:FLOOR ENTER:MENU F1:HELP   | SPC:ΓΡΗΓΟΡΑ ENTER:ΜΕΝΟΥ F1:ΒΟΗΘΕΙΑ
+HELP_HEAT    | ENTER:MENU F1:HELP                    | ENTER:ΜΕΝΟΥ F1:ΒΟΗΘΕΙΑ
 HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
 HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 
@@ -206,6 +206,15 @@ MSG_BOUNCED  | THE GUARD THREW OUT A KAGOURAS        | Ο ΠΟΡΤΙΕΡΗΣ Π�
 # ---- far text: kept in the sprite bank &C4 (see build_assets.py) ----------
 # Everything after this line lives in bank &C4, behind the sprites; the
 # pointer table for all strings stays in &C7.
+# the kantina running low / out: the key to order more (in this order)
+MSG_LOW_F    | FRAPPE RUNNING LOW! F: ORDER MORE     | ΤΕΛΕΙΩΝΕΙ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_B    | BOUGATSA RUNNING LOW! B: ORDER MORE   | ΤΕΛΕΙΩΝΕΙ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_T    | TOAST RUNNING LOW! K: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_J    | JUICE RUNNING LOW! J: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_F    | NO FRAPPE LEFT! F: ORDER MORE         | ΤΕΛΕΙΩΣΕ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_B    | NO BOUGATSA LEFT! B: ORDER MORE       | ΤΕΛΕΙΩΣΕ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_T    | NO TOAST LEFT! K: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_J    | NO JUICE LEFT! J: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
 @C4
 # f1: the help page, one string of rows (HELP_KEYS = 14 rows of keys in help.asm)
 HELP_PAGE    | HELP: ALL THE KEYS | ΒΟΗΘΕΙΑ: ΟΛΑ ΤΑ ΠΛΗΚΤΡΑ
@@ -223,6 +232,7 @@ HELP_PAGE    | HELP: ALL THE KEYS | ΒΟΗΘΕΙΑ: ΟΛΑ ΤΑ ΠΛΗΚΤΡΑ
 +            | H     HIDE (RAID)   B     FAKELAKI | H     ΚΡΥΨΙΜΟ       B     ΦΑΚΕΛΑΚΙ
 +            | W     SAVE          M     RADIO | W     ΑΠΟΘΗΚΕΥΣΗ    M     ΡΑΔΙΟ
 +            | L     ΕΛΛΗΝΙΚΑ      F1    THIS PAGE | L     ENGLISH       F1    ΒΟΗΘΕΙΑ
++            | ENTER MENU          ESC   CLOSE MENU | ENTER ΜΕΝΟΥ         ESC   ΚΛΕΙΣΙΜΟ
 +            | SPACE: THE GREEK WORDS   F1: BACK | F1 Ή SPACE: ΠΙΣΩ
 # f1, second page (English only): the Greek words; GLOSS_ROWS in help.asm
 GLOSS_PAGE   | THE GREEK WORDS IN THE GAME | -
@@ -245,15 +255,40 @@ GLOSS_PAGE   | THE GREEK WORDS IN THE GAME | -
 +            | ZEIBEKIKO   A SOLO DANCE, ARMS OUT | -
 +            | MAGKIA      COOL, SWAGGER | -
 +            | SPACE / F1: BACK | -
-# the kantina running low / out: the key to order more (in this order)
-MSG_LOW_F    | FRAPPE RUNNING LOW! F: ORDER MORE     | ΤΕΛΕΙΩΝΕΙ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
-MSG_LOW_B    | BOUGATSA RUNNING LOW! B: ORDER MORE   | ΤΕΛΕΙΩΝΕΙ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
-MSG_LOW_T    | TOAST RUNNING LOW! K: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
-MSG_LOW_J    | JUICE RUNNING LOW! J: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
-MSG_OUT_F    | NO FRAPPE LEFT! F: ORDER MORE         | ΤΕΛΕΙΩΣΕ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
-MSG_OUT_B    | NO BOUGATSA LEFT! B: ORDER MORE       | ΤΕΛΕΙΩΣΕ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
-MSG_OUT_T    | NO TOAST LEFT! K: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
-MSG_OUT_J    | NO JUICE LEFT! J: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
+# RETURN / ENTER: the menu, one string of rows (the M_ rows in menu.asm)
+MENU_PAGE    | WHAT NOW? | ΤΙ ΚΑΝΟΥΜΕ ΤΩΡΑ;
++            | BUY THE SELECTED ITEM        SPACE | ΑΓΟΡΑ ΤΟΥ ΕΙΔΟΥΣ             SPACE
++            | SELL THE MACHINE HERE          DEL | ΠΟΥΛΗΜΑ ΤΟΥ ΜΗΧΑΝΗΜΑΤΟΣ        DEL
++            | REPAIR THE MACHINE HERE          R | ΕΠΙΣΚΕΥΗ ΤΟΥ ΜΗΧΑΝΗΜΑΤΟΣ         R
++            | NEXT ITEM TO BUY               TAB | ΕΠΟΜΕΝΟ ΕΙΔΟΣ                  TAB
++            | TOKEN PRICE UP                   . | ΜΑΡΚΑ ΑΚΡΙΒΟΤΕΡΗ                 .
++            | TOKEN PRICE DOWN                 , | ΜΑΡΚΑ ΦΘΗΝΟΤΕΡΗ                  ,
++            | OPEN THE SHOP                    S | ΑΝΟΙΓΜΑ ΤΟΥ ΜΑΓΑΖΙΟΥ             S
++            | FAST FORWARD                 SPACE | ΓΡΗΓΟΡΑ                      SPACE
++            | NORMAL SPEED                 SPACE | ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ            SPACE
++            | LOOK AT THE OTHER FLOOR          V | Ο ΑΛΛΟΣ ΟΡΟΦΟΣ                   V
++            | DIG THE SECRET BASEMENT          U | ΣΚΑΨΙΜΟ ΥΠΟΓΕΙΟΥ                 U
++            | KNOCK DOWN THE WALL HERE         X | ΓΚΡΕΜΙΣΜΑ ΤΟΥ ΤΟΙΧΟΥ ΕΔΩ         X
++            | DECOR AND AMENITIES              D | ΔΙΑΚΟΣΜΗΣΗ ΚΑΙ ΑΝΕΣΕΙΣ           D
++            | HIRE AN ELECTRICIAN              E | ΠΡΟΣΛΗΨΗ ΜΑΣΤΟΡΑ                 E
++            | FIRE THE ELECTRICIAN             E | ΑΠΟΛΥΣΗ ΤΟΥ ΜΑΣΤΟΡΑ              E
++            | HIRE A GUARD                     G | ΠΡΟΣΛΗΨΗ ΠΟΡΤΙΕΡΗ                G
++            | FIRE THE GUARD                   G | ΑΠΟΛΥΣΗ ΤΟΥ ΠΟΡΤΙΕΡΗ             G
++            | HIRE A LOOKOUT                   T | ΠΡΟΣΛΗΨΗ ΤΣΙΛΙΑΔΟΡΟΥ             T
++            | FIRE THE LOOKOUT                 T | ΑΠΟΛΥΣΗ ΤΟΥ ΤΣΙΛΙΑΔΟΡΟΥ          T
++            | HIRE A SECOND CASHIER            C | ΠΡΟΣΛΗΨΗ 2ΟΥ ΤΑΜΙΑ               C
++            | FIRE THE SECOND CASHIER          C | ΑΠΟΛΥΣΗ ΤΟΥ 2ΟΥ ΤΑΜΙΑ            C
++            | ORDER 10 FRAPPES                 F | 10 ΦΡΑΠΕΔΕΣ                      F
++            | ORDER 10 BOUGATSES               B | 10 ΜΠΟΥΓΑΤΣΕΣ                    B
++            | ORDER 10 TOASTS                  K | 10 ΤΟΣΤ                          K
++            | ORDER 10 AMITA MOTION            J | 10 ΧΥΜΟΙ AMITA MOTION            J
++            | HIDE THE MACHINES!               H | ΚΡΥΨΙΜΟ ΜΗΧΑΝΗΜΑΤΩΝ!             H
++            | PAY A FAKELAKI                   B | ΦΑΚΕΛΑΚΙ                         B
++            | SAVE THE GAME                    W | ΑΠΟΘΗΚΕΥΣΗ                       W
++            | RADIO ON / OFF                   M | ΡΑΔΙΟ ON / OFF                   M
++            | ΕΛΛΗΝΙΚΑ                         L | ENGLISH                          L
++            | HELP: ALL THE KEYS              F1 | ΒΟΗΘΕΙΑ: ΟΛΑ ΤΑ ΠΛΗΚΤΡΑ         F1
++            | ARROWS: CHOOSE  ENTER: DO IT  ESC: BACK | ΒΕΛΑΚΙΑ: ΕΠΙΛΟΓΗ  ENTER: ΟΚ  ESC: ΠΙΣΩ
 END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
 END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
 END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.

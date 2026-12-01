@@ -63,6 +63,15 @@ game_main:
 .loop:  ld hl,loop_count
         inc (hl)
         call input_update
+        ld a,(act5_edge)                ; RETURN / ENTER: the menu of what can
+        and ACT5_MENU                   ; be done now; its choice presses
+        jr z,.nomenu                    ; that key for this pass
+        call menu_screen
+        push af
+        call enter_shop
+        pop af
+        call c,menu_press
+.nomenu:
         ld a,(act_edge)                 ; L works in every phase
         and ACT_LANG
         jr z,.nolang

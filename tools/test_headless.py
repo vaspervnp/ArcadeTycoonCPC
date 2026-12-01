@@ -14,7 +14,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.environ.get("CPCEMU", os.path.expanduser("~/cpcemu")))
-from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, KEY_F1, JOY_FIRE, _lib  # noqa: E402
+from cpc import (CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, KEY_F1,  # noqa: E402
+                 KEY_ENTER, KEY_ESC, JOY_FIRE, _lib)
+M_BUY, M_PRICE_UP, M_OPEN, M_HIDE, M_BRIBE = 1, 5, 7, 26, 27   # menu.asm label rows
 
 T_STAIRS_DOWN = 13
 OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
@@ -178,6 +180,30 @@ def help_close(c, sym, key=KEY_F1):
             break
         c.run_frames(2)
     c.run_frames(40)
+
+
+def menu_open(c, sym):
+    """RETURN, then wait until the menu is on screen -> its label rows."""
+    press(c, KEY_ENTER)
+    for _ in range(100):
+        if c.read_ram(sym["in_menu"], 1)[0] and c.read_ram(sym["full_hud"], 1)[0]:
+            break
+        c.run_frames(2)
+    c.run_frames(30)
+    n = c.read_ram(sym["menu_n"], 1)[0]
+    return list(c.read_ram(sym["menu_list"], n))
+
+
+def menu_pick(c, sym, row):
+    """Down to the entry with label row `row`, RETURN; wait until it is gone."""
+    entries = list(c.read_ram(sym["menu_list"], c.read_ram(sym["menu_n"], 1)[0]))
+    for _ in range(entries.index(row)):
+        press(c, KEY_DOWN, 4)
+    press(c, KEY_ENTER)
+    for _ in range(100):
+        if not c.read_ram(sym["in_menu"], 1)[0]:
+            break
+        c.run_frames(2)
 
 
 def check_split(c):
@@ -447,7 +473,10 @@ def basement_test(c, sym, cash):
           f"police siren on channel C (period {r[4]}, volume {r[10]})")
     c.run_frames(8)
     shot(c, "11_alert")
-    tap(c, "H")
+    entries = menu_open(c, sym)
+    check(entries[:2] == [M_HIDE, M_BRIBE], f"police: the menu starts with hide and fakelaki ({entries[:3]})")
+    menu_pick(c, sym, M_HIDE)
+    run_loops(c, 4)
     check(byte("alarm") == 0 and byte("bsmt_closed") == 1 and byte("heat") == 0,
           "hidden: no alarm, basement shut, heat gone")
     fines = u32("m_fines")
@@ -531,7 +560,7 @@ def era_test(c, sym, cash):
     check(games[:3072] == open(os.path.join(ROOT, "build", "era82.bin"), "rb").read(),
           "ERA82 cabinets still in slot 0")
     check(byte("news") == st["STR_ERA1"], "era news on the HUD")
-    check(c.mode == 0, "shop back on screen")
+    check(byte("full_hud") == 0 and byte("in_title") == 0, "shop back on screen")
     shot(c, "14_1986")
 
     print("the catalogue in January 1986 (fire 2 = TAB):")
@@ -795,6 +824,23 @@ def main():
     check(c.read_ram(sym["in_help"], 1)[0] == 0 and c.read_ram(sym["full_hud"], 1)[0] == 0
           and c.read_ram(sym["phase"], 1)[0] == 0, "SPACE: back to the shop")
     check(cash() == before, "and that SPACE bought nothing")
+
+    print("RETURN: the menu of what can be done now:")
+    entries = menu_open(c, sym)
+    check(c.read_ram(sym["in_menu"], 1)[0] == 1 and entries[0] == M_BUY and M_OPEN in entries
+          and M_HIDE not in entries, f"the prep menu ({len(entries)} entries)")
+    shot(c, "03c_menu_gr")
+    press(c, KEY_ESC)
+    run_loops(c, 6)
+    check(c.read_ram(sym["in_menu"], 1)[0] == 0 and c.read_ram(sym["full_hud"], 1)[0] == 0
+          and cash() == before, "ESC: back to the shop, nothing done")
+    price = c.read_ram(sym["token_price"], 1)[0]
+    menu_open(c, sym)
+    menu_pick(c, sym, M_PRICE_UP)
+    run_loops(c, 6)
+    check(c.read_ram(sym["token_price"], 1)[0] == price + 5,
+          f"choosing 'token price up' does what . does ({price} -> {c.read_ram(sym['token_price'], 1)[0]})")
+    tap(c, ",")
 
     month_test(c, sym, cash)
     basement_test(c, sym, cash)

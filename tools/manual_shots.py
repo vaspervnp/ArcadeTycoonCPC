@@ -108,6 +108,10 @@ def play(lang):
     poke("cur_x", 5); poke("cur_y", 4)
     th.run_loops(c, 10)
     snap("shop_big")
+    th.menu_open(c, sym)                         # the ENTER menu
+    snap("menu")
+    th.press(c, th.KEY_ESC)
+    th.run_loops(c, 10)
 
     tap(c, "D")                                  # decor: neon and posters
     c.run_frames(10)

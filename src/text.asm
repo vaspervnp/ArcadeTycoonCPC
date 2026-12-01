@@ -84,11 +84,21 @@ get_row:
         djnz .skip
 .row:   ld de,strbuf
 .cp:    ld a,(hl)
-        ld (de),a
         inc hl
-        inc de
+        cp ' '
+        jr nc,.ch                       ; a glyph
         or a
-        jr nz,.cp
+        jr z,.end
+        ld b,a                          ; 2-31: a run of that many spaces
+        ld a,' '
+.sp:    ld (de),a
+        inc de
+        djnz .sp
+        jr .cp
+.ch:    ld (de),a
+        inc de
+        jr .cp
+.end:   ld (de),a
         RAMCFG RAM_MAIN
         ld hl,strbuf
         ret

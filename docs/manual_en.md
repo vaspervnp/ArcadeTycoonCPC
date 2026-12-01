@@ -42,8 +42,9 @@ ahead of the police. You have twenty years. In July 2002 **Law 3037/2002** bans
 electronic games in public places, and every ufadiko in Greece closes for good. How
 rich will you be by then?
 
-The game is in **English and Greek**. Press **L** at any time to switch, and
-**F1** at any time for a page with every key.
+The game is in **English and Greek**. Press **L** at any time to switch, **F1** at
+any time for a page with every key, and **ENTER** in the shop for a menu of what you
+can do.
 
 ## Getting started
 
@@ -78,6 +79,19 @@ three of them. Press **1–4** to pick or drop each one (picked ones are yellow)
 150.000 drachmas.
 
 ![The starter page](img/starters_en.png)
+
+### The menu: ENTER
+
+**ENTER** (RETURN, or ENTER on the keypad) opens a menu of everything you can do at
+that moment, with the key for each. It only lists what makes sense right now: *sell*
+and *repair* only with the cursor on a machine, *hire* or *fire* depending on who
+works for you, the snack orders only once you have a kantina, *knock down the wall
+here* only with the cursor in a room you haven't rented, *hide* and *fakelaki* (at the
+top) only while the police are on the way. Choose with the **arrows** (or the joystick)
+and press **ENTER** (or SPACE, or fire) to do it; **ESC** closes the menu. While it is
+up, the game waits.
+
+![The menu](img/menu_en.png)
 
 ### Help: F1
 
@@ -137,7 +151,7 @@ You can still go on, but you can't buy anything until money comes in again.
 
 ## Machines
 
-**SPACE** (or RETURN, COPY, fire) buys the item shown on the HUD and puts it under
+**SPACE** (or COPY, fire) buys the item shown on the HUD and puts it under
 the cursor. **TAB** (or fire 2) steps through everything you can buy for this floor,
 and **1–4** jump straight to an arcade cabinet. The message line shows each game's
 one-line description. **DEL** sells the machine under the cursor for half what it
@@ -413,7 +427,7 @@ disc in the drive: era packs and the title picture are loaded from it during the
 | Action | Keys |
 |---|---|
 | Move the cursor | cursor keys, joystick, or Q / A / O / P |
-| Buy the item shown | SPACE, RETURN, COPY, fire 1 |
+| Buy the item shown | SPACE, COPY, fire 1 |
 | Sell the machine under the cursor | DEL, CLR |
 | Next item for this floor | TAB, fire 2 |
 | Pick an arcade cabinet directly | 1–4 |
@@ -435,6 +449,7 @@ disc in the drive: era packs and the title picture are loaded from it during the
 | Title page: new game / load | 1 / 2 |
 | Starter page: pick three / go | 1–4 / SPACE |
 | Help: every key (any time) | F1 |
+| Menu of what you can do now (shop) / close it | ENTER / ESC |
 
 ## Tips from the old hands
 
