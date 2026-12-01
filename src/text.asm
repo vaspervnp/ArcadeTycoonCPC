@@ -44,6 +44,14 @@ set_pen:
 ; Call with RAM_MAIN paged in; leaves it paged in.
 ; -----------------------------------------------------------------------------
 get_str:
+        ld b,0
+; get_row -- A = string id, B = row: row B of a page of text (the '+' rows
+; in strings.txt) -> HL = text, as get_str
+get_row:
+        push af
+        ld a,b
+        ld (str_row),a
+        pop af
         cp STR_FAR_FIRST                ; carry: the text is in &C7 with
         push af                         ; the table, else in &C4
         ld l,a
@@ -65,7 +73,16 @@ get_str:
         pop af
         jr c,.near
         RAMCFG RAM_SPRITES              ; the descriptions: behind the sprites
-.near:  ld de,strbuf
+.near:  ld a,(str_row)                  ; skip to the row asked for
+        or a
+        jr z,.row
+        ld b,a
+.skip:  ld a,(hl)
+        inc hl
+        or a
+        jr nz,.skip
+        djnz .skip
+.row:   ld de,strbuf
 .cp:    ld a,(hl)
         ld (de),a
         inc hl

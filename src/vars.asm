@@ -23,6 +23,14 @@ rep_timer:      defs 1
 ; text
 numbuf:         defs 24
 strbuf:         defs 48         ; get_str copies the text here from bank &C7
+str_row:        defs 1          ; get_row: which row of a page of text
+low_flags:      defs 4          ; frappe/bougatsa/toast/juice ran low this month
+sr_msg:         defs 1          ; stock_remind's answer
+in_help:        defs 1          ; 1 while the f1 page is up (for the tests)
+help_pg:        defs 1          ; 0 the keys, 1 the Greek words (English only)
+hp_id:          defs 1          ; draw_help: the page's string,
+hp_gap:         defs 1          ;   a blank line after its first row?
+hp_rows:        defs 1          ;   and how many rows (after hp_gap)
 fmt_tmp:        defs 4
 fmt_sep:        defs 1
 text_top:       defs 1          ; first text row: 20 (HUD) or 0 (report page)

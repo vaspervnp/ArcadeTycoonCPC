@@ -85,6 +85,11 @@ four about 300.000.
 * **Kagoures:** one grown-up in eight is a *kagouras*. Now and then when he loses he
   kicks the machine (5% wear, and it can break it outright). A guard throws them out at
   the door.
+* **Running low:** when a snack is down to its last three portions, and again when
+  it runs out, the message line says so with the key that orders more (*FRAPPE RUNNING
+  LOW! F: ORDER MORE*). F, B, K and J order while the shop is open too (B pays the
+  fakelaki instead while the police are on the way), and anything still low at the end
+  of the month is the first message of the next prep.
 * **Breakdowns** come in three kinds: a snapped joystick, a jammed coin slot or a burnt-out
   monitor.
 
@@ -274,9 +279,13 @@ RUN"UFADIKO
 | Next month (on the report) | SPACE |
 | English / Greek (any time, also on the report and title page) | L |
 | Title page: new game / load | 1 / 2 |
+| Help: every key on one page (any screen) | f1 (keypad) |
 | Starter page: choose three cabinets / go | 1–4 / SPACE |
 
-The help line at the bottom of the prep screen cycles through six pages of keys.
+The help line at the bottom of the prep screen cycles through six pages of keys, and
+**f1** shows them all on one page from any screen (title, starter page, shop, decor,
+report); the game waits until f1 or SPACE. In English, SPACE turns to a second page
+that explains the Greek words in the game (ufadiko, marka, fakelaki, kagouras, ...).
 
 The cursor is green on a free floor cell and red where you cannot build (walls, counter,
 the cashier, and the walkway cells kept clear at the door and the token queue).

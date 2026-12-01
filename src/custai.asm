@@ -102,6 +102,7 @@ MAX_RETRY       equ 3
 GAMBLE_BET      equ 100             ; per play on a froutaki / poker
 FRAPPE_PRICE    equ 50
 BOUGATSA_PRICE  equ 80
+LOW_STOCK       equ 3               ; portions left: time to order more
 TOAST_PRICE     equ 100             ; ham and cheese
 JUICE_PRICE     equ 40              ; Amita Motion
 MAX_TOKENS      equ 60              ; per visit
@@ -1076,6 +1077,8 @@ cust_ate:
         or a
         jr z,.gone                      ; somebody got the last one
         dec (hl)
+        ld a,(hl)
+        call stock_warn                 ; running low / out: say so
         ld a,(ix+CU_WANT)
         dec a
         add a,a
@@ -1106,6 +1109,56 @@ cust_ate:
         or a
         jp nz,cust_choose
 .gone:  jp cust_leave
+
+; stock_warn -- A = portions left of what IX just had. At LOW_STOCK and at
+; none, the message line says so with the key that orders more, and the item
+; is remembered for the next prep (stock_remind)
+stock_warn:
+        or a
+        ld b,STR_MSG_OUT_F-1
+        jr z,.say
+        cp LOW_STOCK
+        ret nz
+        ld b,STR_MSG_LOW_F-1
+.say:   ld e,(ix+CU_WANT)
+        ld d,0
+        ld hl,low_flags-1
+        add hl,de
+        ld (hl),1
+        ld a,e
+        add a,b
+        jp set_msg
+
+; stock_remind -- -> A = a message for the prep after a month in which
+; something ran low and is still low (NO_MSG if none); forgets them all
+stock_remind:
+        ld a,NO_MSG
+        ld (sr_msg),a
+        ld c,WANT_JUICE                 ; last to first: the first one wins
+.it:    ld e,c
+        ld d,0
+        ld hl,low_flags-1
+        add hl,de
+        ld a,(hl)
+        ld (hl),0
+        or a
+        jr z,.n
+        ld a,c
+        call stock_ptr
+        ld a,(hl)
+        ld b,STR_MSG_OUT_F-1
+        or a
+        jr z,.got
+        cp LOW_STOCK+1
+        jr nc,.n
+        ld b,STR_MSG_LOW_F-1
+.got:   ld a,c
+        add a,b
+        ld (sr_msg),a
+.n:     dec c
+        jr nz,.it
+        ld a,(sr_msg)
+        ret
 
 ; frappe_stamina -- a frappe: the stamina for FRAPPE_TOKENS more, bought on
 ; the spot (tokens * price * crowd)

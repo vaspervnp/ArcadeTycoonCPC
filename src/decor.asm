@@ -37,6 +37,12 @@ decor_page:
         ld a,(act4_edge)
         and ACT4_MUSIC
         call nz,music_toggle
+        ld a,(act4_edge)                ; f1: the help page
+        and ACT4_HELP
+        jr z,.nohelp
+        call help_screen
+        jr .draw
+.nohelp:
         ld a,(act2_edge)                ; 1-4: buy
         and ACT2_SELS
         jr z,.nosel

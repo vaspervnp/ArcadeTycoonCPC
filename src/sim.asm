@@ -637,6 +637,14 @@ show_report:
         ld a,(act_edge)
         and ACT_PLACE
         jr nz,.next
+        ld a,(act4_edge)                ; f1: the help page, then this one again
+        and ACT4_HELP
+        jr z,.nohelp
+        call help_screen
+        call draw_report
+        call scr_flip
+        jr .wait
+.nohelp:
         ld a,(act_edge)
         and ACT_LANG                    ; L redraws the page in the other language
         jr z,.wait
@@ -676,6 +684,9 @@ show_report:
         ld a,STR_BANKRUPT
         jr nz,.msg
         ld a,(news)
+        cp NO_MSG
+        jr nz,.msg
+        call stock_remind               ; something ran low last month?
         cp NO_MSG
         jr nz,.msg
         ld a,STR_MSG_NEWMONTH

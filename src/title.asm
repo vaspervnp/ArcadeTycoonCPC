@@ -22,8 +22,11 @@ page_show:
 
 ; centre -- A = string id, E = row: print it centred in pen (already set)
 centre:
+        ld b,0
+; centre_row -- the same for row B of a page of text
+centre_row:
         push de
-        call get_str
+        call get_row
         pop de
         push hl
         ld b,0
@@ -97,6 +100,12 @@ title_page:
         ld a,(act4_edge)                ; M: radio
         and ACT4_MUSIC
         call nz,music_toggle
+        ld a,(act4_edge)                ; f1: the help page
+        and ACT4_HELP
+        jr z,.nohelp
+        call help_screen
+        jp .draw
+.nohelp:
         ld a,(act2_edge)
         bit 0,a
         ld a,0
@@ -142,6 +151,12 @@ starter_page:
         ld a,(act4_edge)
         and ACT4_MUSIC
         call nz,music_toggle
+        ld a,(act4_edge)                ; f1: the help page
+        and ACT4_HELP
+        jr z,.nohelp
+        call help_screen
+        jr .draw
+.nohelp:
         ld a,(act2_edge)                ; 1-4: toggle
         and ACT2_SELS
         jr z,.nosel

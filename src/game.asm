@@ -71,6 +71,13 @@ game_main:
         ld (language),a
         call hud_changed
 .nolang:
+        ld a,(act4_edge)                ; f1: the help page, in every phase
+        and ACT4_HELP
+        jr z,.nohelp
+        call help_screen
+        call enter_shop
+        jp .loop
+.nohelp:
         ld a,(act3_edge)                ; V: the other floor, in every phase
         and ACT3_VIEW
         call nz,toggle_view
@@ -106,9 +113,17 @@ game_main:
         ld a,(act3_edge)
         and ACT3_HIDE
         call nz,raid_hide
-        ld a,(act3_edge)
-        and ACT3_B
-        call nz,raid_bribe
+        ld a,(act3_edge)                ; B: a fakelaki for the police, or
+        and ACT3_B                      ; else more bougatsa
+        jr z,.nob
+        ld a,(alarm)
+        or a
+        jr z,.ordb
+        call raid_bribe
+        jr .nob
+.ordb:  ld a,WANT_BOUGATSA
+        call order_stock
+.nob:   call open_orders                ; F, K, J: the kantina, while open too
         call sim_run
         call draw_frame
         ld a,(go_report)
@@ -179,6 +194,14 @@ after_load:
 start_common:
         xor a
         ld (phase),a
+        ld hl,low_flags
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
         ld a,HELP_TICKS
         ld (help_timer),a
         call cust_reset
@@ -247,6 +270,10 @@ msg_sfx:
         db STR_MSG_OPENED, SFX_BELL,    STR_MSG_NEWGAME, SFX_BELL
         db STR_MSG_SAVED, SFX_BELL,     STR_MSG_HIDDEN, SFX_HIDE
         db STR_MSG_RAIDED, SFX_RAID
+        db STR_MSG_LOW_F, SFX_BELL,     STR_MSG_LOW_B, SFX_BELL
+        db STR_MSG_LOW_T, SFX_BELL,     STR_MSG_LOW_J, SFX_BELL
+        db STR_MSG_OUT_F, SFX_ERROR,    STR_MSG_OUT_B, SFX_ERROR
+        db STR_MSG_OUT_T, SFX_ERROR,    STR_MSG_OUT_J, SFX_ERROR
         db #FF
 
 ; set_msg_val -- A = message, (msg_val) = amount in drachmas shown after it
@@ -813,6 +840,22 @@ order_stock:
         inc h
 .m:     ld a,(hl)
         jp set_msg_num
+
+; open_orders -- F / K / J while the shop is open (B is in the main loop)
+open_orders:
+        ld a,(act3_edge)
+        and ACT3_FRAPPE
+        ld a,WANT_FRAPPE
+        call nz,order_stock
+        ld a,(act4_edge)
+        and ACT4_TOAST
+        ld a,WANT_TOAST
+        call nz,order_stock
+        ld a,(act4_edge)
+        and ACT4_JUICE
+        ld a,WANT_JUICE
+        ret z
+        jp order_stock
 
 stock_cost:
         dw STOCK_COST_F, STOCK_COST_B, STOCK_COST_T, STOCK_COST_J

@@ -162,7 +162,12 @@ def build_strings(far_base):
 
     Strings after the '@C4' line in strings.txt are stored in the sprite bank
     (&C4), behind the sprites, at far_base; the pointer table for every
-    string stays in &C7, and get_str pages the right bank for the copy."""
+    string stays in &C7, and get_str pages the right bank for the copy.
+
+    A line whose ID is '+' adds a row to the string above it: a page of text
+    under one id (string ids are a byte, and there are few left). The rows
+    are stored one after the other, 0-terminated, English rows then Greek;
+    get_row fetches row n."""
     ids, lines = [], []
     far_first = None
     path = os.path.join(ROOT, "src", "strings.txt")
@@ -177,9 +182,15 @@ def build_strings(far_base):
             parts = [p.strip() for p in line.split("|")]
             if len(parts) != 3:
                 sys.exit(f"strings.txt:{n}: need 'ID | English | Greek'")
+            row = (encode(parts[1], f"strings.txt:{n}"),
+                   encode(parts[2], f"strings.txt:{n}"))
+            if parts[0] == "+":
+                if not lines:
+                    sys.exit(f"strings.txt:{n}: a '+' row with no string above it")
+                lines[-1].append(row)
+                continue
             ids.append(parts[0])
-            lines.append((encode(parts[1], f"strings.txt:{n}"),
-                          encode(parts[2], f"strings.txt:{n}")))
+            lines.append([row])
     # The text lives in extra RAM bank &C7 at TEXT_BASE (loaded by the BASIC
     # loader as TEXT.BIN): a table of (english, greek) pointers per string id,
     # then the 0-terminated strings.
@@ -193,7 +204,11 @@ def build_strings(far_base):
     equ.append(f"STR_FAR_FIRST equ {far_first}   ; from here on the text is in bank &C4")
     blob = bytearray(len(ids) * 4)
     far = bytearray()
-    for i, (en, gr) in enumerate(lines):
+    if len(ids) > 255:
+        sys.exit(f"{len(ids)} strings: ids are a byte and 255 is NO_MSG")
+    for i, rows in enumerate(lines):
+        en = b"\0".join(r[0] for r in rows)
+        gr = b"\0".join(r[1] for r in rows)
         for j, data in enumerate((en, gr)):
             if i < far_first:
                 addr = TEXT_BASE + len(blob)

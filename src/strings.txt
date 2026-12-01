@@ -67,9 +67,9 @@ HELP2        | TAB:ITEM V:FLOOR U:DIG W:SAVE L:ΕΛ     | TAB:ΕΙΔΟΣ V:ΟΡ�
 HELP3        | E:ELECTRICIAN G:GUARD T:LOOKOUT C:TILL | E:ΜΑΣΤΟΡΑΣ G:ΠΟΡΤΙΕΡ T:ΤΣΙΛΙΑΣ C:ΤΑΜΙΑΣ
 HELP4        | F:FRAPPE B:BOUGATSA K:TOAST J:JUICE   | F:ΦΡΑΠΕ B:ΜΠΟΥΓΑΤΣΑ K:ΤΟΣΤ J:ΧΥΜΟΣ
 HELP5        | X: KNOCK DOWN A WALL, RENT THE NEXT ROOM | X: ΓΚΡΕΜΙΣΕ ΤΟΙΧΟ, ΝΟΙΚΙΑΣΕ ΤΟ ΔΙΠΛΑΝΟ
-HELP6        | D: DECOR   M: RADIO ON/OFF   L: ΕΛΛΗΝΙΚΑ | D: ΔΙΑΚΟΣΜΗΣΗ  M: ΡΑΔΙΟ  L: ENGLISH
-HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO L:ΕΛ          | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ L:EN
-HELP_HEAT    | SPC:FAST V:FLOOR M:RADIO              | SPC:ΓΡΗΓ V:ΟΡΟΦ M:ΡΑΔΙΟ
+HELP6        | D:DECOR M:RADIO L:ΕΛΛΗΝΙΚΑ F1:ALL KEYS | D:ΔΙΑΚΟΣΜΗΣΗ M:ΡΑΔΙΟ L:EN F1:ΒΟΗΘΕΙΑ
+HELP_OPEN    | SPC:FAST V:FLOOR M:RADIO F1:HELP      | SPC:ΓΡΗΓΟΡΑ V:ΟΡΟΦΟΣ M:ΡΑΔΙΟ F1:ΒΟΗΘΕΙΑ
+HELP_HEAT    | SPC:FAST V:FLOOR F1:HELP              | SPC:ΓΡΗΓ V:ΟΡΟΦ F1:ΒΟΗΘ
 HELP_ALERT   | POLICE! H:HIDE MACHINES B:FAKELAKI     | ΑΣΤΥΝΟΜΙΑ! H:ΚΡΥΨΙΜΟ B:ΦΑΚΕΛΑΚΙ
 HEAT         | HEAT:                                 | ΡΙΣΚΟ:
 
@@ -103,8 +103,8 @@ MSG_FRAPPE   | FRAPPES IN THE FRIDGE:                | ΦΡΑΠΕΔΕΣ ΣΤΟ �
 MSG_BOUGATSA | BOUGATSES ON THE TRAY:                | ΜΠΟΥΓΑΤΣΕΣ ΣΤΟΝ ΠΑΓΚΟ:
 MSG_NOKANTINA | PUT IN A KANTINA FIRST               | ΒΑΛΕ ΠΡΩΤΑ ΚΑΝΤΙΝΑ
 MSG_STOCKFULL | NO MORE ROOM IN THE KANTINA          | ΔΕ ΧΩΡΑΕΙ ΑΛΛΟ ΣΤΗΝ ΚΑΝΤΙΝΑ
-MSG_THIRSTY  | NOTHING LEFT TO DRINK - THEY GO HOME  | ΤΕΛΕΙΩΣΑΝ ΤΑ ΠΟΤΑ - ΦΕΥΓΟΥΝ
-MSG_HUNGRY   | NOTHING LEFT TO EAT - THEY GO HOME    | ΤΕΛΕΙΩΣΕ ΤΟ ΦΑΓΗΤΟ - ΦΕΥΓΟΥΝ
+MSG_THIRSTY  | NO DRINKS LEFT! F:FRAPPE J:JUICE      | ΤΕΛΕΙΩΣΑΝ ΤΑ ΠΟΤΑ! F:ΦΡΑΠΕ J:ΧΥΜΟΣ
+MSG_HUNGRY   | NO FOOD LEFT! B:BOUGATSA K:TOAST      | ΤΕΛΕΙΩΣΕ ΤΟ ΦΑΓΗΤΟ! B:ΜΠΟΥΓΑΤΣΑ K:ΤΟΣΤ
 MSG_KID      | A KID SNUCK INTO THE BASEMENT!        | ΠΙΤΣΙΡΙΚΟΣ ΜΠΗΚΕ ΣΤΟ ΥΠΟΓΕΙΟ!
 MSG_FIXED    | THE ELECTRICIAN FIXED A MACHINE       | Ο ΜΑΣΤΟΡΑΣ ΕΦΤΙΑΞΕ ΕΝΑ ΜΗΧΑΝΗΜΑ
 MSG_POLICE   | POLICE ON THE WAY!                    | ΕΡΧΕΤΑΙ Η ΑΣΤΥΝΟΜΙΑ!
@@ -207,6 +207,53 @@ MSG_BOUNCED  | THE GUARD THREW OUT A KAGOURAS        | Ο ΠΟΡΤΙΕΡΗΣ Π�
 # Everything after this line lives in bank &C4, behind the sprites; the
 # pointer table for all strings stays in &C7.
 @C4
+# f1: the help page, one string of rows (HELP_KEYS = 14 rows of keys in help.asm)
+HELP_PAGE    | HELP: ALL THE KEYS | ΒΟΗΘΕΙΑ: ΟΛΑ ΤΑ ΠΛΗΚΤΡΑ
++            | ARROWS / JOYSTICK / Q A O P: MOVE | ΒΕΛΑΚΙΑ / JOYSTICK / Q A O P: ΚΙΝΗΣΗ
++            | SPACE BUY           DEL   SELL | SPACE ΑΓΟΡΑ         DEL   ΠΩΛΗΣΗ
++            | TAB   NEXT ITEM     1-4   PICK A GAME | TAB   ΑΛΛΟ ΕΙΔΟΣ    1-4   ΠΑΙΧΝΙΔΙ
++            | R     REPAIR        , .   TOKEN PRICE | R     ΕΠΙΣΚΕΥΗ      , .   ΤΙΜΗ ΜΑΡΚΑΣ
++            | S     OPEN SHOP     SPACE FAST (OPEN) | S     ΑΝΟΙΓΜΑ       SPACE ΓΡΗΓΟΡΑ
++            | V     OTHER FLOOR   U     DIG BASEMENT | V     ΑΛΛΟΣ ΟΡΟΦΟΣ  U     ΥΠΟΓΕΙΟ
++            | X     KNOCK A WALL  D     DECOR | X     ΓΚΡΕΜΙΣΜΑ     D     ΔΙΑΚΟΣΜΗΣΗ
++            | E     ELECTRICIAN   G     GUARD | E     ΜΑΣΤΟΡΑΣ      G     ΠΟΡΤΙΕΡΗΣ
++            | T     LOOKOUT       C     2ND CASHIER | T     ΤΣΙΛΙΑΔΟΡΟΣ   C     2ΟΣ ΤΑΜΙΑΣ
++            | F     FRAPPE        B     BOUGATSA | F     ΦΡΑΠΕΣ        B     ΜΠΟΥΓΑΤΣΑ
++            | K     TOAST         J     AMITA JUICE | K     ΤΟΣΤ          J     ΧΥΜΟΣ AMITA
++            | H     HIDE (RAID)   B     FAKELAKI | H     ΚΡΥΨΙΜΟ       B     ΦΑΚΕΛΑΚΙ
++            | W     SAVE          M     RADIO | W     ΑΠΟΘΗΚΕΥΣΗ    M     ΡΑΔΙΟ
++            | L     ΕΛΛΗΝΙΚΑ      F1    THIS PAGE | L     ENGLISH       F1    ΒΟΗΘΕΙΑ
++            | SPACE: THE GREEK WORDS   F1: BACK | F1 Ή SPACE: ΠΙΣΩ
+# f1, second page (English only): the Greek words; GLOSS_ROWS in help.asm
+GLOSS_PAGE   | THE GREEK WORDS IN THE GAME | -
++            | UFADIKO     ARCADE (FROM THE UFO GAMES) | -
++            | MARKA       A TOKEN FOR THE MACHINES | -
++            | DRACHMA     GREEK MONEY UNTIL 2002 | -
++            | DEI (ΔΕΗ)   THE ELECTRICITY COMPANY | -
++            | KANTINA     THE SNACK BAR | -
++            | FRAPPE      SHAKEN ICED COFFEE | -
++            | BOUGATSA    CUSTARD PIE, FOR BREAKFAST | -
++            | FROUTAKI    FRUIT MACHINE (ILLEGAL) | -
++            | BARBOUTI    A DICE GAME FOR MONEY | -
++            | FAKELAKI    'LITTLE ENVELOPE': A BRIBE | -
++            | KAGOURAS    LOUD SHOW-OFF, 'KANGAROO' | -
++            | TSILIADOROS THE LOOKOUT | -
++            | KAMARA      THE ARCH, THESSALONIKI | -
++            | KAMAKI      'HARPOON': A TOURIST CHASER | -
++            | PERIPTERO   STREET KIOSK | -
++            | KAFENEIO    OLD MEN'S COFFEE HOUSE | -
++            | ZEIBEKIKO   A SOLO DANCE, ARMS OUT | -
++            | MAGKIA      COOL, SWAGGER | -
++            | SPACE / F1: BACK | -
+# the kantina running low / out: the key to order more (in this order)
+MSG_LOW_F    | FRAPPE RUNNING LOW! F: ORDER MORE     | ΤΕΛΕΙΩΝΕΙ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_B    | BOUGATSA RUNNING LOW! B: ORDER MORE   | ΤΕΛΕΙΩΝΕΙ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_T    | TOAST RUNNING LOW! K: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
+MSG_LOW_J    | JUICE RUNNING LOW! J: ORDER MORE      | ΤΕΛΕΙΩΝΟΥΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_F    | NO FRAPPE LEFT! F: ORDER MORE         | ΤΕΛΕΙΩΣΕ Ο ΦΡΑΠΕΣ! F: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_B    | NO BOUGATSA LEFT! B: ORDER MORE       | ΤΕΛΕΙΩΣΕ Η ΜΠΟΥΓΑΤΣΑ! B: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_T    | NO TOAST LEFT! K: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΤΑ ΤΟΣΤ! K: ΠΑΡΑΓΓΕΛΙΑ
+MSG_OUT_J    | NO JUICE LEFT! J: ORDER MORE          | ΤΕΛΕΙΩΣΑΝ ΟΙ ΧΥΜΟΙ! J: ΠΑΡΑΓΓΕΛΙΑ
 END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
 END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
 END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.

@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.environ.get("CPCEMU", os.path.expanduser("~/cpcemu")))
-from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, JOY_FIRE, _lib  # noqa: E402
+from cpc import CPC, KEY_RIGHT, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_DELETE, KEY_F1, JOY_FIRE, _lib  # noqa: E402
 
 T_STAIRS_DOWN = 13
 OBJ_GUARD, OBJ_LOOKOUT = 0x83, 0x84
@@ -150,6 +150,34 @@ def tap(c, key):
     run_loops(c, 2)
     c.key_up(key)
     run_loops(c, 2)
+
+
+def press(c, key, after=12):
+    """Press and release a key by frames (for pages outside the main loop)."""
+    c.key_down(key)
+    c.run_frames(6)
+    c.key_up(key)
+    c.run_frames(after)
+
+
+def help_open(c, sym):
+    """f1, then wait until the help page is on screen."""
+    press(c, KEY_F1)
+    for _ in range(50):
+        if c.read_ram(sym["in_help"], 1)[0] and c.read_ram(sym["full_hud"], 1)[0]:
+            break
+        c.run_frames(2)
+    c.run_frames(4)
+
+
+def help_close(c, sym, key=KEY_F1):
+    """f1 (or SPACE) on the help page, then wait until it has gone."""
+    press(c, key)
+    for _ in range(100):
+        if not c.read_ram(sym["in_help"], 1)[0]:
+            break
+        c.run_frames(2)
+    c.run_frames(40)
 
 
 def check_split(c):
@@ -393,6 +421,21 @@ def basement_test(c, sym, cash):
     shot(c, "10_basement_open")
     tap(c, "V")
 
+    print("the kantina running low, while open:")
+    st = strings()
+    poke("juice_stock", 0)
+    poke("frappe_stock", 4)
+    run_until(lambda: byte("msg_id") == st["STR_MSG_LOW_F"], 3000, 2)
+    check(byte("msg_id") == st["STR_MSG_LOW_F"] and byte("low_flags") == 1,
+          "three frappes left: FRAPPE RUNNING LOW! F: ORDER MORE")
+    poke("frappe_stock", 1)
+    run_until(lambda: byte("msg_id") == st["STR_MSG_OUT_F"], 3000, 2)
+    check(byte("msg_id") == st["STR_MSG_OUT_F"], "the last one: NO FRAPPE LEFT! F: ORDER MORE")
+    supplies = u32("m_supplies")
+    tap(c, "F")
+    check(byte("frappe_stock") >= 9 and u32("m_supplies") - supplies == 5000,
+          f"F orders ten more while open ({byte('frappe_stock')}, {u32('m_supplies') - supplies})")
+
     print("police: hide the machines (H):")
     poke("heat", 255)
     run_until(lambda: byte("alarm") == 1, 2000)
@@ -411,6 +454,8 @@ def basement_test(c, sym, cash):
     check(fines == 0, "hiding costs nothing")
 
     print("finish the month:")
+    poke("frappe_stock", 2)                      # still low at the end of it
+    poke("low_flags", 1)
     tap(c, " ")
     run_until(lambda: byte("full_hud") == 1, 4000, 25)
     check(byte("full_hud") == 1, "report shown")
@@ -419,6 +464,8 @@ def basement_test(c, sym, cash):
     shot(c, "12_report_m4")
     tap(c, " ")
     c.run_frames(30)
+    check(byte("msg_id") in (st["STR_MSG_LOW_F"], st["STR_MSG_OUT_F"]),
+          "the next prep reminds you to order frappe")
 
     print("next month: a fakelaki (B), then a raid that gets through:")
     c.write_ram(sym["money"], (2_000_000).to_bytes(4, "little"))
@@ -665,6 +712,23 @@ def main():
     check(c.read_ram(sym["in_title"], 1)[0] == 1, "title page shown")
     check(c.read_ram(sym["music_on"], 1)[0] == 1, "title music playing")
     shot(c, "00_title")
+    print("f1 on the title page:")
+    help_open(c, sym)
+    check(c.read_ram(sym["in_help"], 1)[0] == 1 and c.read_ram(sym["full_hud"], 1)[0] == 1,
+          "the help page")
+    shot(c, "00c_help")
+    press(c, " ")                                # SPACE: page 2, the Greek words
+    for _ in range(50):
+        if c.read_ram(sym["help_pg"], 1)[0] == 1:
+            break
+        c.run_frames(2)
+    c.run_frames(40)
+    check(c.read_ram(sym["in_help"], 1)[0] == 1 and c.read_ram(sym["help_pg"], 1)[0] == 1,
+          "SPACE: page 2, the Greek words (English only)")
+    shot(c, "00d_glossary")
+    help_close(c, sym, " ")
+    check(c.read_ram(sym["in_help"], 1)[0] == 0 and c.read_ram(sym["in_title"], 1)[0] == 1,
+          "SPACE again: back to the title page")
     c.key_down("2"); c.run_frames(6); c.key_up("2")       # Load, but no save yet
     for _ in range(100):
         c.run_frames(10)
@@ -720,6 +784,17 @@ def main():
     check(lang is None or c.read_ram(lang, 1)[0] == 1, "language = Greek")
     c.run_frames(10)
     shot(c, "03_greek")
+
+    print("f1 in the shop:")
+    before = cash()
+    help_open(c, sym)
+    check(c.read_ram(sym["in_help"], 1)[0] == 1, "the help page, in Greek")
+    shot(c, "03b_help_gr")
+    help_close(c, sym, " ")
+    run_loops(c, 6)
+    check(c.read_ram(sym["in_help"], 1)[0] == 0 and c.read_ram(sym["full_hud"], 1)[0] == 0
+          and c.read_ram(sym["phase"], 1)[0] == 0, "SPACE: back to the shop")
+    check(cash() == before, "and that SPACE bought nothing")
 
     month_test(c, sym, cash)
     basement_test(c, sym, cash)

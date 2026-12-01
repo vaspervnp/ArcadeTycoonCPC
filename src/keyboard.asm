@@ -45,6 +45,7 @@ ACT4_TOAST      equ %00001000       ; K: order toast
 ACT4_JUICE      equ %00010000       ; J: order Amita Motion
 ACT4_DECOR      equ %00100000       ; D: decor and amenities
 ACT4_CASHIER    equ %01000000       ; C: a second cashier
+ACT4_HELP       equ %10000000       ; f1: the help page, from any screen
 ACT_BYTES       equ 4
 
 REPEAT_DELAY    equ 8           ; loop iterations before auto-repeat starts
@@ -133,6 +134,7 @@ key_table:
         db 5,%00100000, 3,ACT4_JUICE    ; J
         db 7,%00100000, 3,ACT4_DECOR    ; D
         db 7,%01000000, 3,ACT4_CASHIER  ; C
+        db 1,%00100000, 3,ACT4_HELP     ; f1 (keypad 1)
         db #FF
 
 ; -----------------------------------------------------------------------------

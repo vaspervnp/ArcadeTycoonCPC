@@ -5,8 +5,8 @@
 
 Plays a short game in the headless emulator once per language: title page,
 starter page, the first shop, a bigger shop with all four rooms, a kantina
-and the staff, the decor page, the basement, the shop open, a police alert
-and the month report. Then a second game is moved on through the calendar:
+and the staff, the decor page, the basement, the shop open, the frappe
+running low, a police alert and the month report, and the f1 help page. Then a second game is moved on through the calendar:
 1986 and its new games, 2002 and the euro, the ending. The Revive8bit
 loading screen is copied from the test run in build/shots/.
 """
@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_headless as th  # noqa: E402
-from test_headless import JOY_FIRE, KEY_DOWN, KEY_LEFT, KEY_RIGHT, tap  # noqa: E402
+from test_headless import JOY_FIRE, KEY_DOWN, KEY_LEFT, KEY_RIGHT, help_close, help_open, tap  # noqa: E402
 
 IMG = os.path.join(th.ROOT, "docs", "img")
 
@@ -53,6 +53,14 @@ def play(lang):
     g = Game(lang)
     c, sym, byte, poke, snap, until = g.c, g.sym, g.byte, g.poke, g.snap, g.until
     snap("title")
+    help_open(c, sym)                            # the f1 help page
+    snap("help")
+    if lang == "en":                             # page 2: the Greek words
+        c.key_down(" "); c.run_frames(6); c.key_up(" ")
+        until(lambda: byte("help_pg") == 1)
+        c.run_frames(40)
+        snap("glossary")
+    help_close(c, sym)
 
     c.key_down("1"); c.run_frames(6); c.key_up("1")
     until(lambda: byte("in_starter") == 1)
@@ -113,6 +121,14 @@ def play(lang):
     tap(c, "S")                                  # open for business
     c.run_frames(900)
     snap("open")
+    poke("juice_stock", 0)                       # the frappe running low
+    poke("frappe_stock", 4)
+    st = th.strings()
+    found = until(lambda: byte("msg_id") == st["STR_MSG_LOW_F"], 6000, 1)
+    c.run_frames(12)                             # the HUD redraws it (both buffers)
+    print("  low-stock warning", "seen" if found else "NOT seen", byte("msg_id"))
+    snap("low")
+    tap(c, "F")
     poke("heat", 255)                            # the police
     until(lambda: byte("alarm") == 1, 2000, 1)
     c.run_frames(10)

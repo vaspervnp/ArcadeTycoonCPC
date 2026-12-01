@@ -42,7 +42,8 @@ ahead of the police. You have twenty years. In July 2002 **Law 3037/2002** bans
 electronic games in public places, and every ufadiko in Greece closes for good. How
 rich will you be by then?
 
-The game is in **English and Greek**. Press **L** at any time to switch.
+The game is in **English and Greek**. Press **L** at any time to switch, and
+**F1** at any time for a page with every key.
 
 ## Getting started
 
@@ -67,6 +68,7 @@ Then the title page appears:
 | **2** | Load the saved game from the disc |
 | **L** | Ελληνικά / English |
 | **M** | Music on / off |
+| **F1** | Help: every key on one page |
 
 ### Your first three cabinets
 
@@ -76,6 +78,20 @@ three of them. Press **1–4** to pick or drop each one (picked ones are yellow)
 150.000 drachmas.
 
 ![The starter page](img/starters_en.png)
+
+### Help: F1
+
+**F1** (the **f1** key on the numeric keypad) opens a page with every key in the
+game, from any screen: the title page, the shop (closed or open), the decor page and
+the month report. While it is up, the game waits.
+
+**SPACE** turns to a second page: the Greek words in the game, from *ufadiko* to
+*magkia*, each with a few words of explanation. **SPACE** again, or **F1** from either
+page, takes you back where you were. (In Greek the help is the keys page only.)
+
+![The help page](img/help_en.png)
+
+![Page 2: the Greek words](img/glossary_en.png)
 
 ## The screen
 
@@ -181,8 +197,16 @@ floor. Each key orders ten portions, and every portion serves a whole crowd:
 
 Frappé and juice quench thirst; bougatsa and toast are food. A **frappé** keeps a
 player going: they buy four more tokens on the spot. Customers who come in during the
-morning are hungry, so food sells best early in the day. When the stock runs out,
-thirsty and hungry customers go home.
+morning are hungry, so food sells best early in the day.
+
+You can order while the shop is open too (but while the police are on the way, **B**
+pays the fakelaki). When something is down to its last three portions, the message
+line warns you and gives the key, for example *FRAPPE RUNNING LOW! F: ORDER MORE*, and
+again when the last one goes. If a drink or a food runs out completely, thirsty or
+hungry customers go home (*NO DRINKS LEFT! F:FRAPPE J:JUICE*). Anything still low at
+the end of the month is the first thing you hear about in the next prep.
+
+![Running low on frappé](img/low_en.png)
 
 ## Growing the shop
 
@@ -410,6 +434,7 @@ disc in the drive: era packs and the title picture are loaded from it during the
 | English / Greek (any time) | L |
 | Title page: new game / load | 1 / 2 |
 | Starter page: pick three / go | 1–4 / SPACE |
+| Help: every key (any time) | F1 |
 
 ## Tips from the old hands
 
