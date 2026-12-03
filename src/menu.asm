@@ -11,6 +11,10 @@
 ;
 ; The labels are the rows of one string, STR_MENU_PAGE: row 0 the title,
 ; rows M_BUY..M_HELP the entries (label and key), row M_FOOT the keys.
+;
+; BUY opens a second list (menu_kind 1): everything that can go on the floor
+; in view, with today's price. The one chosen becomes the item to buy and
+; goes in at the cursor (as SPACE); ESC goes back to the first list.
 ; =============================================================================
 
 M_BUY           equ 1
@@ -40,8 +44,11 @@ M_RADIO         equ 29
 M_LANG          equ 30
 M_HELP          equ 31
 M_FOOT          equ 32
+M_BUY_TITLE     equ 33              ; the title of the list of things to buy
 
-MENU_MAX        equ 24              ; entries at most (menu_list)
+KEY_SPACE       equ 0*8+4           ; what buying from the list presses
+
+MENU_MAX        equ ITEM_COUNT      ; entries at most (menu_list)
 MENU_VIS        equ 18              ; entries on screen at once
 MENU_ROW1        equ 3               ; screen row of the first
 MENU_LEN        equ 34              ; characters in a row (label + key)
@@ -65,12 +72,16 @@ menu_key:
 ; cleared; the caller redraws the shop.
 ; -----------------------------------------------------------------------------
 menu_screen:
+        xor a
+        ld (menu_kind),a
         call menu_build
         ld a,1
         ld (in_menu),a
         xor a
-        ld (menu_sel),a
+.sel:   ld (menu_sel),a                 ; A = the entry chosen at first
+        xor a
         ld (menu_top),a
+        call menu_scroll
 .page:  call draw_menu                  ; the whole page, into both buffers
         ld a,1
         ld (full_hud),a
@@ -97,7 +108,7 @@ menu_screen:
         jr .page
 .nl:    ld a,(act5_edge)
         and ACT5_ESC
-        jr nz,.esc
+        jp nz,.esc
         ld a,(act5_edge)
         and ACT5_MENU
         jr nz,.pick
@@ -115,22 +126,58 @@ menu_screen:
         dec (hl)
         call menu_scroll
 .nu:    bit 1,c                         ; ACT_DOWN
-        jr z,.w
+        jr z,.nd
         ld a,(menu_n)
         dec a
         cp (hl)
-        jr z,.w
+        jr z,.nd
         inc (hl)
         call menu_scroll
-        jr .w
+.nd:    bit 2,c                         ; ACT_LEFT: a page up
+        jr z,.nl2
+        ld a,(hl)
+        sub MENU_VIS-1
+        jr nc,.pu
+        xor a
+.pu:    ld (hl),a
+        call menu_scroll
+.nl2:   bit 3,c                         ; ACT_RIGHT: a page down
+        jp z,.w
+        ld a,(menu_n)
+        dec a
+        ld b,a
+        ld a,(hl)
+        add a,MENU_VIS-1
+        cp b
+        jr c,.pd
+        ld a,b
+.pd:    ld (hl),a
+        call menu_scroll
+        jp .w
 
-.pick:  ld a,(menu_sel)                 ; the entry -> its key
+.pick:  ld a,(menu_sel)                 ; the entry
         ld e,a
         ld d,0
         ld hl,menu_list
         add hl,de
         ld e,(hl)
-        ld hl,menu_key
+        ld a,(menu_kind)
+        or a
+        jr nz,.item
+        ld a,e
+        cp M_BUY
+        jr nz,.key
+        ld a,1                          ; BUY: the list of what to buy
+        ld (menu_kind),a
+        call buy_build
+        jp .sel
+.item:  ld a,e                          ; a thing to buy: it, at the cursor
+        ld (sel_machine),a
+        call menu_out
+        ld a,KEY_SPACE
+        scf
+        ret
+.key:   ld hl,menu_key                  ; -> its key
         add hl,de
         ld a,(hl)
         push af
@@ -138,7 +185,15 @@ menu_screen:
         pop af
         scf
         ret
-.esc:   call menu_out
+.esc:   ld a,(menu_kind)                ; from the list of things to buy:
+        or a                            ; back to the first list, on BUY
+        jr z,.quit
+        xor a
+        ld (menu_kind),a
+        call menu_build
+        xor a
+        jp .sel
+.quit:  call menu_out
         or a
         ret
 
@@ -189,22 +244,31 @@ menu_sync:
         ld (hl),a
         ret
 
-; menu_scroll -- keep the chosen entry on screen
+; menu_scroll -- keep the chosen entry on screen, a page at a time: off the
+; bottom it becomes the top one, off the top the bottom one (a scroll redraws
+; every row; a move within the page only two)
 menu_scroll:
         ld a,(menu_top)
         ld b,a
         ld a,(menu_sel)
         cp b
         jr nc,.lo
-        ld (menu_top),a                 ; above the window
+        sub MENU_VIS-1                  ; above: at the bottom
+        jr nc,.set
+        xor a
+.set:   ld (menu_top),a
         ret
-.lo:    sub MENU_VIS-1                  ; below it?
-        ret c
+.lo:    sub b
+        cp MENU_VIS
+        ret c                           ; on screen
+        ld a,(menu_n)                   ; below: at the top, but no empty
+        sub MENU_VIS                    ; rows at the end
+        ld b,a
+        ld a,(menu_sel)
         cp b
-        ret c
-        ret z
-        ld (menu_top),a
-        ret
+        jr c,.set
+        ld a,b
+        jr .set
 
 ; menu_press -- A = act byte * 8 + bit: as if that key had just been pressed
 menu_press:
@@ -357,6 +421,83 @@ menu_build:
         ld a,M_JUICE
         jp madd
 
+; -----------------------------------------------------------------------------
+; buy_build -- what can go on the floor in view and is out yet -> menu_list
+; (item ids), in catalogue order. A = the entry of the item selected now
+; -----------------------------------------------------------------------------
+buy_build:
+        xor a
+        ld (menu_n),a
+        ld (bb_sel),a
+        ld c,a                          ; C = item
+.n:     ld a,c
+        ld hl,item_floor
+        call item_byte
+        ld hl,view
+        cp (hl)
+        jr nz,.skip
+        ld a,c
+        call item_age
+        jr c,.skip
+        ld a,(sel_machine)              ; the selected one: start on it
+        cp c
+        jr nz,.add
+        ld a,(menu_n)
+        ld (bb_sel),a
+.add:   ld a,c
+        call madd
+.skip:  inc c
+        ld a,c
+        cp ITEM_COUNT
+        jr nz,.n
+        ld a,(bb_sel)
+        ret
+
+; item_label -- A = item -> strbuf: its name, then its price at the right,
+; MENU_LEN characters in all
+item_label:
+        push af
+        call price_now
+        ex de,hl
+        call fmt_money
+        ld hl,numbuf                    ; B = length of the price
+        ld b,0
+.pl:    ld a,(hl)
+        or a
+        jr z,.pd
+        inc hl
+        inc b
+        jr .pl
+.pd:    pop af
+        push bc
+        add a,STR_GAME0
+        call get_str
+        pop bc
+        ld a,MENU_LEN-1                 ; the name, cut or padded to the price
+        sub b
+        ld b,a
+        ld hl,strbuf
+.nm:    ld a,(hl)
+        or a
+        jr z,.fill
+        inc hl
+        djnz .nm
+        jr .num
+.fill:  ld (hl),' '
+        inc hl
+        djnz .fill
+.num:   ld (hl),' '
+        inc hl
+        ex de,hl
+        ld hl,numbuf
+.cp:    ld a,(hl)
+        ld (de),a
+        inc hl
+        inc de
+        or a
+        jr nz,.cp
+        ret
+
 ; madd2 -- A = 0 / not: entry B, or B+1 (hire / fire, fast / normal)
 madd2:
         or a
@@ -393,8 +534,12 @@ draw_menu:
         call cls_back
         ld a,1                          ; the title
         call set_pen
-        ld a,STR_MENU_PAGE
+        ld a,(menu_kind)                ; (what to buy: its own title)
+        or a
         ld b,0
+        jr z,.t
+        ld b,M_BUY_TITLE
+.t:     ld a,STR_MENU_PAGE
         ld e,1
         call centre_row
         ld a,3                          ; the keys
@@ -477,7 +622,13 @@ menu_entry:
         ld hl,menu_list
         add hl,de
         ld b,(hl)
-        ld a,STR_MENU_PAGE
+        ld a,(menu_kind)
+        or a
+        jr z,.lab
+        ld a,b                          ; a thing to buy: name and price
+        call item_label
+        jr .padded
+.lab:   ld a,STR_MENU_PAGE
         call get_row
         ld b,MENU_LEN+1
 .len:   ld a,(hl)

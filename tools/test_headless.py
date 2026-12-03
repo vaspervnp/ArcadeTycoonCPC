@@ -472,9 +472,11 @@ def basement_test(c, sym, cash):
     poke("heat", 255)
     run_until(lambda: byte("alarm") == 1, 2000)
     check(byte("alarm") == 1, "raid alert")
-    run_until(lambda: byte("sfx_len") == 0, 60, 1)  # an effect has channel C first
-    c.run_frames(2)
-    r = c.psg_regs()
+    for _ in range(150):                 # an effect (a coin, a bleep) has
+        c.run_frames(1)                  # channel C first: the siren between
+        r = c.psg_regs()
+        if r[4] in (150, 200) and byte("sfx_len") == 0:
+            break
     check(r[4] in (150, 200) and r[5] == 0 and r[10] == 11 and not r[7] & 4,
           f"police siren on channel C (period {r[4]}, volume {r[10]})")
     c.run_frames(8)
@@ -847,6 +849,40 @@ def main():
     check(c.read_ram(sym["token_price"], 1)[0] == price + 5,
           f"choosing 'token price up' does what . does ({price} -> {c.read_ram(sym['token_price'], 1)[0]})")
     tap(c, ",")
+
+    print("the menu: BUY lists what can be bought, and buys the one chosen:")
+    def menu_wait(cond):
+        for _ in range(100):
+            if cond():
+                break
+            c.run_frames(2)
+        c.run_frames(30)
+    byte = lambda n: c.read_ram(sym[n], 1)[0]
+    before = cash()
+    menu_open(c, sym)                             # BUY is the first entry
+    press(c, KEY_ENTER)
+    menu_wait(lambda: byte("menu_kind") == 1)
+    items = list(c.read_ram(sym["menu_list"], byte("menu_n")))
+    check(byte("in_menu") == 1 and items == [0, 1, 2, 3, 40],
+          f"January 1982, ground floor: the four games and the kantina ({items})")
+    check(items[byte("menu_sel")] == byte("sel_machine"), "it starts on the item selected now")
+    shot(c, "03d_buy_list_gr")
+    press(c, KEY_ESC)
+    menu_wait(lambda: byte("menu_kind") == 0)
+    check(byte("in_menu") == 1 and byte("menu_sel") == 0, "ESC: back to the first list, on BUY")
+    press(c, KEY_ENTER)
+    menu_wait(lambda: byte("menu_kind") == 1)
+    for _ in range(items.index(3) - byte("menu_sel")):
+        press(c, KEY_DOWN, 4)
+    press(c, KEY_ENTER)
+    menu_wait(lambda: byte("in_menu") == 0)
+    run_loops(c, 6)
+    check(byte("sel_machine") == 3 and c.read_ram(obj + 73, 1)[0] == 4
+          and cash() == before - 160000,
+          f"Galaxias '82 chosen and placed at the cursor ({before} -> {cash()})")
+    tap(c, KEY_DELETE)                            # (as it was: no third machine)
+    c.write_ram(money, before.to_bytes(4, "little"))
+    run_loops(c, 6)
 
     month_test(c, sym, cash)
     basement_test(c, sym, cash)

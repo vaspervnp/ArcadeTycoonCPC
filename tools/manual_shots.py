@@ -110,6 +110,11 @@ def play(lang):
     snap("shop_big")
     th.menu_open(c, sym)                         # the ENTER menu
     snap("menu")
+    th.press(c, th.KEY_ENTER)                    # BUY: the list of what to buy
+    c.run_frames(80)
+    snap("buy_list")
+    th.press(c, th.KEY_ESC)
+    c.run_frames(80)
     th.press(c, th.KEY_ESC)
     th.run_loops(c, 10)
 

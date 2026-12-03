@@ -29,7 +29,9 @@ low_flags:      defs 4          ; frappe/bougatsa/toast/juice ran low this month
 sr_msg:         defs 1          ; stock_remind's answer
 in_help:        defs 1          ; 1 while the f1 page is up (for the tests)
 in_menu:        defs 1          ; 1 while the ENTER menu is up (for the tests)
-menu_list:      defs 24         ; the menu: its label rows, in order
+menu_list:      defs 44         ; the menu: its label rows, in order
+menu_kind:      defs 1          ; 0: what to do, 1: what to buy
+bb_sel:         defs 1          ; buy_build: the entry of the selected item
 menu_n:         defs 1          ;   how many
 menu_sel:       defs 1          ;   the one chosen
 menu_top:       defs 1          ;   the first one on screen

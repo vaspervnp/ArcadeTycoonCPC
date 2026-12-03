@@ -259,7 +259,7 @@ GLOSS_PAGE   | THE GREEK WORDS IN THE GAME | -
 +            | SPACE / F1: BACK | -
 # RETURN / ENTER: the menu, one string of rows (the M_ rows in menu.asm)
 MENU_PAGE    | WHAT NOW? | ΤΙ ΚΑΝΟΥΜΕ ΤΩΡΑ;
-+            | BUY THE SELECTED ITEM        SPACE | ΑΓΟΡΑ ΤΟΥ ΕΙΔΟΥΣ             SPACE
++            | BUY... (CHOOSE WHAT)         SPACE | ΑΓΟΡΑ... (ΔΙΑΛΕΞΕ ΤΙ)        SPACE
 +            | SELL THE MACHINE HERE          DEL | ΠΟΥΛΗΜΑ ΤΟΥ ΜΗΧΑΝΗΜΑΤΟΣ        DEL
 +            | REPAIR THE MACHINE HERE          R | ΕΠΙΣΚΕΥΗ ΤΟΥ ΜΗΧΑΝΗΜΑΤΟΣ         R
 +            | NEXT ITEM TO BUY               TAB | ΕΠΟΜΕΝΟ ΕΙΔΟΣ                  TAB
@@ -291,6 +291,7 @@ MENU_PAGE    | WHAT NOW? | ΤΙ ΚΑΝΟΥΜΕ ΤΩΡΑ;
 +            | ΕΛΛΗΝΙΚΑ                         L | ENGLISH                          L
 +            | HELP: ALL THE KEYS              F1 | ΒΟΗΘΕΙΑ: ΟΛΑ ΤΑ ΠΛΗΚΤΡΑ         F1
 +            | ARROWS: CHOOSE  ENTER: DO IT  ESC: BACK | ΒΕΛΑΚΙΑ: ΕΠΙΛΟΓΗ  ENTER: ΟΚ  ESC: ΠΙΣΩ
++            | WHAT TO BUY? IT GOES AT THE CURSOR | ΤΙ ΑΓΟΡΑΖΟΥΜΕ; ΜΠΑΙΝΕΙ ΣΤΟΝ ΚΕΡΣΟΡΑ
 END_L1       | ELECTRONIC GAMES ARE BANNED IN PUBLIC | ΤΕΛΟΣ ΤΑ ΗΛΕΚΤΡΟΝΙΚΑ ΠΑΙΧΝΙΔΙΑ
 END_L2       | THE UFADIKO CLOSES ITS DOORS FOR GOOD | ΤΟ ΟΥΦΑΔΙΚΟ ΚΛΕΙΝΕΙ ΓΙΑ ΠΑΝΤΑ
 END_L3       | AND THE MACHINES GO FOR SCRAP.        | ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΠΑΝΕ ΓΙΑ ΣΙΔΕΡΑ.

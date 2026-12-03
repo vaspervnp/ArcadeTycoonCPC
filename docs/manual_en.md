@@ -93,6 +93,13 @@ up, the game waits.
 
 ![The menu](img/menu_en.png)
 
+The first entry, *buy*, opens a second list: everything that can go on the floor you
+are looking at, with today's price. Choose one with the **arrows** and press **ENTER**:
+it is bought and goes in at the cursor, so put the cursor on a free spot first. In a long
+list **LEFT** and **RIGHT** turn a page; **ESC** takes you back to the first list.
+
+![Choosing what to buy](img/buy_list_en.png)
+
 ### Help: F1
 
 **F1** (the **f1** key on the numeric keypad) opens a page with every key in the
